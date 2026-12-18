@@ -59,3 +59,9 @@
 !/tests/share.test.mjs
 !/tests/e2e.mjs
 !/tests/package.json
+
+# Sudoku app
+!/sudoku.webmanifest
+!/sudoku-sw.js
+!/assets/sudoku-512.png
+!/tests/sudoku-app.test.mjs

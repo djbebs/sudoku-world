@@ -9,17 +9,28 @@
 - Players pick a nickname (14 characters max), identified by an anonymous Firebase ID. No registration.
 - The ranking lives in a popup opened by the **🏆 Leaderboard** button (first header row, right of the logo). Two levels of navigation: **This device** | **Worldwide** (live, updates by itself), then **Easy | Medium | Hard | Daily**. A line under the difficulty pills says what the list is: **This device** → *My game history* / *Historique de mes parties* (every game saved here, so the same player can appear several times), **Worldwide** → *Best score per player* / *Meilleur score par joueur* (one row per player and difficulty: only the personal best is kept, top 20). Daily also names its UTC day on a second line. Browsing them never touches the game being played (the timer keeps running). The popup closes with a click outside, a click on an empty spot of the card, the ✕, or Esc; tabs, pills, buttons and a list that scrolls never close it. The last tab and difficulty are remembered for the session.
 - A **Share** button (first header row, next to 🏆, plus a discreet invitation on the win screen) opens a popup with **Facebook**, **Messenger**, **WhatsApp** and **Copy link**, in French or English. The game is free, with no ads: *No ads. Just Sudoku.* / *Zéro pub. Juste du Sudoku.* See "Sharing and link preview" below.
-- **The game is the first page**: it opens straight on today's Daily Challenge (or, once that one is done, on a regular Easy game); the calendar of daily challenges is one tap away behind the 📅 button next to **Daily Challenge** (its **Play** button comes back to the Daily).
+- **The game is the first page**: it resumes an unfinished grid or opens today's Daily Challenge (or, once that one is done, on a regular Easy game); the calendar of daily challenges is one tap away behind the 📅 button next to **Daily Challenge** (its **Play** button comes back to the Daily).
 - The controls above the grid are organised in three short lines (a computer shows them in full, a phone keeps them compact):
   1. the logo, then **🏆 Leaderboard** and **Share** (icon + text on a computer, icon only on a phone, each with a translated `aria-label`), then the **EN | FR** switch and the day/night button;
   2. the **difficulty** group (Easy | Medium | Hard), the **daily-challenge** group (the 📅 calendar and **Daily Challenge** are two buttons with two actions, drawn as one group) and **New Game**;
-  3. **Time**, **Best** and **Mistakes** (♥♥♥) on one line, then the grid right below.
+  3. **Time**, **Best** and **Mistakes** (♥♥♥) and the symbols button on one line, then the grid right below.
   The header is a little wider than the 480 px grid on a computer (the longest French / English labels need it); on a phone it is the same 480 px column as the grid, scaled to the screen like the rest of the game, but its buttons and text are sized in *screen* pixels (`--u` in the CSS = one screen pixel, derived from the scale `--fit`), so 🏆 / Share / EN-FR / theme stay at least 44 px high and the text stays readable on a 320 px phone. Nothing about the game logic, the saves or Firebase changed.
 - The pencil-marks mode is a labelled two-state button, **✏️ Candidates** (*Candidats*), under the digit keys: neutral when OFF, violet with a ticked box when ON (so the state never relies on colour alone), `aria-pressed` for assistive technology, at least 44 × 44 px on screen at any phone width, Day and Night themes. The first time it is switched on, a small tip under the button explains it; it is shown once (`localStorage` key `sudoku-cand-tip`) and never again. The `N` key still toggles it.
 
 Stack: Firebase **Firestore** + **Anonymous Authentication** + optional **App Check**, Firebase modular SDK, vanilla HTML/CSS/JS, hosted for free on **GitHub Pages**. No framework, no build step.
 
 ---
+
+## Testing symbols and home-screen installation
+
+Open `sudoku.html` from the extracted branch to try the game. For installation and offline startup, serve the repository over HTTPS or run `python3 -m http.server 8000 --bind 127.0.0.1` from the checkout and open <http://localhost:8000/sudoku.html> on that computer. A phone needs its own secure origin. Use a separate test origin and avoid submitting scores to the live leaderboard.
+
+* Use the button next to the hearts to switch between digits, letters A–I, Objects, Aviation and Minimal. The three SVG packs all start with a helicopter. Puzzles, checks, scores, candidates and daily challenges use the same internal values. Physical number keys still work in all packs.
+* Choose an empty cell then a key, or pick a filled cell or keypad symbol first to repeat it. A bar below the active key indicates repeat mode. Tap the source again or press Escape to release it. A filled cell never counts as a wrong attempt when tapped.
+* The last unfinished game with a move is saved locally. The puzzle is regenerated from its seed and checked before resuming. Starting another game replaces that slot. Daily games expire at UTC midnight. Theme, language and symbol preferences are local to the current browser profile.
+* The first mobile visit offers installation. Later waits seven days. The close button dismisses future offers. Installation is still available in the symbols menu. The browser may offer a native prompt or require manual steps. Apple users can follow the Safari guide. App windows hide the offer.
+* A service worker preloads the Sudoku files on the first connected visit. After activation, test offline reloads at the main game URL and language links. The worldwide scoreboard requires connectivity. The worker leaves unrelated games and cross-origin requests alone. Increment its cache version when changing the file list.
+* Run `npm run test:app` in `tests` after installing the test dependencies. These tests run the game script in a simulated DOM and exercise the worker against a mock cache. Also check the native installation flow and touch layout on devices before release.
 
 ## 1. Files
 
