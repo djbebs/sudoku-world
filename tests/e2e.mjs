@@ -1266,9 +1266,10 @@ await step('phone 390 px (EN, FR and PL), touch: buttons fit, popup fits, share 
 console.log('\nCandidates button\n');
 const NO_FIREBASE = "export const firebaseConfig = { apiKey: 'YOUR_API_KEY', authDomain: 'x', projectId: 'YOUR_PROJECT_ID', appId: 'YOUR_APP_ID' }; export const appCheckSiteKey = '';";
 // A fresh player (own context) on the game screen, online features off: these tests are about the keypad only
-async function candPage(viewport, { lang = 'en', tap = false } = {}) {
+async function candPage(viewport, { lang = 'en', tap = false, badgeDate } = {}) {
   const ctx = await browserB.createBrowserContext();
   const P = await ctx.newPage();
+  if (badgeDate) await P.evaluateOnNewDocument(now => { Date.now = () => now; }, badgeDate);
   await P.setViewport(viewport);
   P.on('pageerror', e => problems.push(`[cand] pageerror: ${e.message}`));
   P.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/i.test(m.text())) problems.push(`[cand] console.error: ${m.text()}`); });
@@ -1658,7 +1659,7 @@ await step('"NEW" tag on the PL button (game header and calendar screen): shown 
     return { is: b.classList.contains('is-new'), text: b.textContent.trim(), content: cs.content, events: cs.pointerEvents, aria: b.getAttribute('aria-label') };
   }));
   for (const [vp, where] of [[{ width: 1280, height: 800 }, 'computer'], [{ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, 'phone'], [{ width: 320, height: 568, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, 'narrow phone']]) {
-    const { ctx, P } = await candPage(vp, { lang: 'fr' });
+    const { ctx, P } = await candPage(vp, { lang: 'fr', badgeDate: Date.UTC(2026, 10, 10) });
     const T = await tags(P);
     assert.equal(T.length, 2, `${where}: one PL button in the game header, one on the calendar screen`);
     for (const x of T) {
@@ -1678,7 +1679,7 @@ await step('"NEW" tag on the PL button (game header and calendar screen): shown 
   }
   // it stays whatever the player does: every language (also Polish), after a click on PL, after a reload (F5), and nothing is remembered about it
   for (const first of ['en', 'fr', 'pl']) {
-    const { ctx, P } = await candPage({ width: 1280, height: 800 }, { lang: first });
+    const { ctx, P } = await candPage({ width: 1280, height: 800 }, { lang: first, badgeDate: Date.UTC(2026, 10, 10) });
     assert.deepEqual((await tags(P)).map(x => x.is), [true, true], `${first}: shown from the first visit`);
     for (const l of ['pl', 'en', 'fr', 'pl']) {
       await P.click(`#header .lang-toggle [data-lang="${l}"]`);
@@ -1690,7 +1691,7 @@ await step('"NEW" tag on the PL button (game header and calendar screen): shown 
   }
   // a month after the launch it is gone for everybody
   {
-    const { ctx, P } = await candPage({ width: 1280, height: 800 }, { lang: 'fr' });
+    const { ctx, P } = await candPage({ width: 1280, height: 800 }, { lang: 'fr', badgeDate: Date.UTC(2026, 10, 10) });
     assert.deepEqual((await tags(P)).map(x => x.is), [true, true]);
     await P.evaluateOnNewDocument(() => { Date.now = () => Date.UTC(2027, 0, 1); });
     await P.reload({ waitUntil: 'load' }); await enterGame(P);

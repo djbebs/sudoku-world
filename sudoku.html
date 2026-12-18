@@ -576,11 +576,12 @@ h1 {
   background: linear-gradient(135deg, #7700ff, #ff00aa);
   color: #fff;
 }
-/* "NEW" tag on the PL button (class added at load, for a month, see "Language toggle" in the script): a small amber pill straddling the top edge, above the button's own width so it never touches its neighbours.
+/* Release badges (one month, see updateFeatureBadges): a small amber pill straddling the top edge, above the button's own width so it never touches its neighbours.
    Decorative only: the empty alternative text keeps screen readers from reading it, and clicks go through to the button */
-.lang-toggle button { position: relative; }
-.lang-toggle button.is-new::after {
+.lang-toggle button, [data-new-label] { position: relative; }
+.lang-toggle button.is-new::after, .is-new[data-new-label]::before {
   content: 'NEW'; content: 'NEW' / '';
+  white-space: nowrap; z-index: 1;
   position: absolute; top: -7px; left: 50%; transform: translateX(-50%);
   padding: 1px 4px; border-radius: 6px;
   background: linear-gradient(135deg, #ffb300, #ffd54a); color: #2a1500;
@@ -588,6 +589,20 @@ h1 {
   box-shadow: 0 1px 4px rgba(0,0,0,0.4);
   pointer-events: none;
 }
+
+/* Use ::before to leave the symbol selector's arrow intact. */
+.is-new[data-new-label]::before {
+  content: attr(data-new-label); content: attr(data-new-label) / '';
+  top: -6px; font-size: 9px;
+}
+body.stack #symbols-open.is-new::before, body.stack #install-now.is-new::before {
+  top: calc(-5 * var(--u)); font-size: calc(9 * var(--u));
+  padding: calc(1 * var(--u)) calc(3 * var(--u));
+}
+#options .is-new[data-new-label]::before { left: 12px; transform: none; }
+#options #pick-help.is-new { padding-top: 10px; border-top: 1px solid var(--edge); }
+#options #pick-help.is-new::before { left: 0; }
+#options #install-menu.is-new::before { left: 50%; transform: translateX(-50%); }
 
 /* ── DAY MODE ── */
 body.day {
@@ -767,7 +782,7 @@ body.day #ov-saved { color: #007a3d; }
 body.day .lang-toggle { background: rgba(80,50,20,0.07); border-color: rgba(80,50,20,0.14); }
 body.day .lang-toggle button { color: rgba(44,31,14,0.55); }
 body.day .lang-toggle button.active { color: #fff; }
-body.day .lang-toggle button.is-new::after { box-shadow: 0 1px 4px rgba(80,50,20,0.35); }
+body.day .lang-toggle button.is-new::after, body.day .is-new[data-new-label]::before { box-shadow: 0 1px 4px rgba(80,50,20,0.35); }
 
 /* day theme: the new header groups (same beige tints as the pills they replace) */
 body.day #diff-btns { background: rgba(80,50,20,0.07); border-color: rgba(80,50,20,0.14); }
@@ -1666,13 +1681,6 @@ body.day .preview .symbol-icon { color: #006277; }
     <g id="art-butterfly"><path d="m12 3 4 6 4-6m-4 6v17"/><path fill="currentColor" stroke="none" d="M15 13C1-5-3 11 6 17c-8 9 4 17 9 6Zm2 0C31-5 35 11 26 17c8 9-4 17-9 6Z"/></g>
     <g id="art-cactus"><path class="tint" d="M13 29v-8Q3 21 3 14v-3a2.6 2.6 0 0 1 5.2 0v3q0 2 4.8 2V6a3 3 0 0 1 6 0v13q5 0 5-3v-3a2.5 2.5 0 0 1 5 0v4q0 7-10 7v5Z"/></g>
     <g id="art-guitar"><path class="tint" d="M4 27c-3-3-2-8 1-9 5-1 3-6 8-6s9 6 6 10c-2 2-4 0-5 4-1 4-7 4-10 1Z"/><path d="M17 15 28 4m-4 0 4 4"/><circle cx="12" cy="20" r="2"/></g>
-    <g id="art-plane"><path fill="currentColor" stroke="none" d="M13.5 12C13.5-1 18.5-1 18.5 12L30 19v4l-11.5-4v6l4 3v2L16 29l-6.5 1v-2l4-3v-6L2 23v-4Z"/></g>
-    <g id="art-chute"><path class="tint" d="M3 15a13 12 0 0 1 26 0q-4-4-8 0-5-4-10 0-4-4-8 0Z"/><path d="M11 15Q11 5 16 3q5 2 5 12M3 15l11 11m15-11L18 26m-7-11 4 11m6-11-4 11m-3 2h4"/></g>
-    <g id="art-compass"><circle cx="16" cy="16" r="13"/><path fill="currentColor" stroke="none" d="m7 25 5-13 13-5-5 13Z"/><circle cx="16" cy="16" r="2" stroke="none" fill="var(--face)"/></g>
-    <g id="art-globe"><circle class="tint" cx="16" cy="16" r="13"/><ellipse cx="16" cy="16" rx="6" ry="13"/><path d="M4 12h24M4 20h24"/></g>
-    <g id="art-satellite"><path class="tint" d="m10 15 6-6 7 7-6 6Zm-8-6 7-7 4 4-7 7Zm17 17 7-7 4 4-7 7Z"/><path d="m9 9 14 14m-17-4 7 7q-8 2-7-7Zm17-11 4-4"/></g>
-    <g id="art-cloud"><path fill="currentColor" d="M8 25a6 6 0 0 1-1-12 9 9 0 0 1 17 1 5.5 5.5 0 0 1 0 11Z"/></g>
-    <g id="art-case"><rect class="tint" x="3" y="9" width="26" height="17" rx="3"/><path d="M11 9V5h10v4m-12 0v17M23 9v17M9 27v1m14-1v1"/></g>
     <g id="art-mountain"><path d="M2 27 13 5l6 12 4-6 7 16ZM9 14l4 3 4-3"/></g>
     <g id="art-star"><path d="m16 3 4 8 9 1-6.5 7 1.5 9-8-4-8 4 1.5-9L3 12l9-1Z"/></g>
     <g id="art-leaf"><path d="M8 25C-1 9 17 9 27 3c1 14-2 27-19 22Zm-4 4 16-16"/></g>
@@ -1687,7 +1695,7 @@ body.day .preview .symbol-icon { color: #006277; }
   </div>
   <section id="symbol-panel">
     <div id="pack-list"></div>
-    <p data-i18n="pickHelp"></p>
+    <p id="pick-help"><span data-i18n="pickHelp"></span> <span data-i18n="resumeHelp"></span></p>
     <button class="install-action" id="install-menu" data-i18n="install"></button>
   </section>
   <section id="install-panel" hidden>
@@ -1733,9 +1741,12 @@ const plPlural = (n, one, few, many) => n === 1 ? one : (n % 10 >= 2 && n % 10 <
 const I18N = {
   en: {
     symbolTip: 'Mark possible symbols in an empty square.',
-    symbols: 'Symbols', digits: 'Numbers', letters: 'Letters', objects: 'Odd objects', aviation: 'Aviation', premium: 'Minimal', erase: 'Erase',
-    iconNames: {heli:'Helicopter', rocket:'Rocket', mushroom:'Mushroom', gem:'Diamond', anchor:'Anchor', key:'Key', butterfly:'Butterfly', cactus:'Cactus', guitar:'Guitar', plane:'Plane', chute:'Parachute', compass:'Compass', globe:'Globe', satellite:'Satellite', cloud:'Cloud', case:'Suitcase', mountain:'Mountain', star:'Star', leaf:'Leaf', flash:'Lightning', music:'Music'},
-    pickHelp: 'Tap an empty cell, then a key. To repeat a symbol, pick it on the board or keypad first. Tap it again to release it.',
+    symbols: 'Symbols', digits: 'Numbers', letters: 'Letters', objects: 'Odd objects', premium: 'Minimal', erase: 'Erase',
+    iconNames: {heli:'Helicopter', rocket:'Rocket', mushroom:'Mushroom', gem:'Diamond', anchor:'Anchor', key:'Key', butterfly:'Butterfly', cactus:'Cactus', guitar:'Guitar', mountain:'Mountain', star:'Star', leaf:'Leaf', flash:'Lightning', music:'Music'},
+    newLabel: 'NEW',
+    pickHelp: 'Tap a symbol to highlight all matches. Pick a cell first to enter once, or a symbol first to repeat it. Tap the same key to stop.',
+    resumeHelp: 'Your game is saved on this device. You can play offline after the first download.',
+    scoreSaveError: 'Unable to save locally. Previous scores are unchanged.',
     shortcut: 'Sudoku on your home screen', install: 'Install Sudoku', later: 'Later', never: 'Don’t ask again',
     ios: ['Open this page in Safari and tap Share. You may find it under More (…).', 'Choose Add to Home Screen.', 'Turn on Open as Web App if available and tap Add.'],
     android: ['In Chrome, open the ⋮ menu.', 'Choose Install and create shortcut or Add to Home screen.', 'Confirm with Install or Add.'],
@@ -1796,9 +1807,12 @@ const I18N = {
   },
   fr: {
     symbolTip: 'Indique les symboles possibles dans une case vide.',
-    symbols: 'Symboles', digits: 'Chiffres', letters: 'Lettres', objects: 'Objets insolites', aviation: 'Aviation', premium: 'Minimaliste', erase: 'Effacer',
-    iconNames: {heli:'Hélicoptère', rocket:'Fusée', mushroom:'Champignon', gem:'Diamant', anchor:'Ancre', key:'Clé', butterfly:'Papillon', cactus:'Cactus', guitar:'Guitare', plane:'Avion', chute:'Parachute', compass:'Boussole', globe:'Globe', satellite:'Satellite', cloud:'Nuage', case:'Valise', mountain:'Montagne', star:'Étoile', leaf:'Feuille', flash:'Éclair', music:'Musique'},
-    pickHelp: 'Touchez une case vide, puis une touche. Pour répéter un symbole, choisissez-le d’abord dans la grille ou sur le clavier. Retouchez-le pour le libérer.',
+    symbols: 'Symboles', digits: 'Chiffres', letters: 'Lettres', objects: 'Objets insolites', premium: 'Minimaliste', erase: 'Effacer',
+    iconNames: {heli:'Hélicoptère', rocket:'Fusée', mushroom:'Champignon', gem:'Diamant', anchor:'Ancre', key:'Clé', butterfly:'Papillon', cactus:'Cactus', guitar:'Guitare', mountain:'Montagne', star:'Étoile', leaf:'Feuille', flash:'Éclair', music:'Musique'},
+    newLabel: 'NOUVEAU',
+    pickHelp: 'Touchez un symbole pour surligner ses occurrences. Sélectionnez une case pour jouer une fois ou un symbole pour le répéter. Retouchez la même touche pour arrêter.',
+    resumeHelp: 'La partie est sauvegardée sur cet appareil. Vous pouvez jouer hors ligne après le premier chargement.',
+    scoreSaveError: 'Enregistrement local impossible. Vos scores précédents sont conservés.',
     shortcut: 'Sudoku sur l’écran d’accueil', install: 'Installer Sudoku', later: 'Plus tard', never: 'Ne plus proposer',
     ios: ['Dans Safari, touchez Partager. Selon la version, ouvrez d’abord le menu Plus (…).', 'Choisissez « Sur l’écran d’accueil ».', 'Activez « Ouvrir comme app web » si proposé, puis touchez Ajouter.'],
     android: ['Dans Chrome, ouvrez le menu ⋮.', 'Choisissez « Installer et créer un raccourci » ou « Ajouter à l’écran d’accueil ».', 'Confirmez avec Installer ou Ajouter.'],
@@ -1859,9 +1873,12 @@ const I18N = {
   },
   pl: {
     symbolTip: 'Zaznacz możliwe symbole w pustym polu.',
-    symbols: 'Symbole', digits: 'Cyfry', letters: 'Litery', objects: 'Różności', aviation: 'Lotnictwo', premium: 'Minimalizm', erase: 'Wymaż',
-    iconNames: {heli:'Helikopter', rocket:'Rakieta', mushroom:'Grzyb', gem:'Diament', anchor:'Kotwica', key:'Klucz', butterfly:'Motyl', cactus:'Kaktus', guitar:'Gitara', plane:'Samolot', chute:'Spadochron', compass:'Kompas', globe:'Globus', satellite:'Satelita', cloud:'Chmura', case:'Walizka', mountain:'Góra', star:'Gwiazda', leaf:'Liść', flash:'Błyskawica', music:'Muzyka'},
-    pickHelp: 'Dotknij pustego pola, potem klawisza. Aby powtórzyć symbol, najpierw wybierz go na planszy lub klawiaturze. Dotknij go ponownie, aby anulować wybór.',
+    symbols: 'Symbole', digits: 'Cyfry', letters: 'Litery', objects: 'Różności', premium: 'Minimalizm', erase: 'Wymaż',
+    iconNames: {heli:'Helikopter', rocket:'Rakieta', mushroom:'Grzyb', gem:'Diament', anchor:'Kotwica', key:'Klucz', butterfly:'Motyl', cactus:'Kaktus', guitar:'Gitara', mountain:'Góra', star:'Gwiazda', leaf:'Liść', flash:'Błyskawica', music:'Muzyka'},
+    newLabel: 'NOWOŚĆ',
+    pickHelp: 'Dotknij symbolu, aby podświetlić wszystkie jego wystąpienia. Wybierz najpierw pole, aby wpisać symbol raz, lub symbol, aby go powtarzać. Dotknij klawisza ponownie, aby zakończyć.',
+    resumeHelp: 'Gra jest zapisywana na tym urządzeniu. Po pierwszym pobraniu możesz grać offline.',
+    scoreSaveError: 'Nie udało się zapisać wyniku na urządzeniu. Poprzednie wyniki pozostały bez zmian.',
     shortcut: 'Sudoku na ekranie głównym', install: 'Zainstaluj Sudoku', later: 'Później', never: 'Nie pytaj ponownie',
     ios: ['W Safari stuknij Udostępnij. W razie potrzeby otwórz menu Więcej (…).', 'Wybierz „Do ekranu początkowego”.', 'Włącz opcję otwierania jako aplikacji internetowej, jeśli jest dostępna, i stuknij Dodaj.'],
     android: ['W Chrome otwórz menu ⋮.', 'Wybierz instalację aplikacji lub opcję „Dodaj do ekranu głównego”.', 'Stuknij Zainstaluj lub Dodaj.'],
@@ -1963,7 +1980,6 @@ function getDailyDateStr() {
 const packs = {
   digits: null, letters: null,
   objects: ['heli','rocket','mushroom','gem','anchor','key','butterfly','cactus','guitar'],
-  aviation: ['heli','plane','rocket','chute','compass','globe','satellite','cloud','case'],
   premium: ['heli','gem','anchor','key','mountain','star','leaf','flash','music'],
 };
 const tones = ['#ff79c7','#ffa568','#ffe277','#baf16b','#65edbb','#66ebeb','#66caff','#98aeff','#c99aff'];
@@ -1980,6 +1996,20 @@ function symbolName(v, mode = pack) {
 function symbolHTML(v, mode = pack) {
   if (!packs[mode]) return symbolName(v, mode);
   return `<svg aria-hidden="true" viewBox="0 0 32 32" class="symbol-icon" data-pack="${mode}" style="--tone:${tones[v-1]}"><use href="#art-${packs[mode][v-1]}"/></svg>`;
+}
+
+// Same rule as the Polish launch: one calendar month for everyone, even
+// after use. No per-player flag. Refresh after language changes and at UTC rollover.
+const featuresStart = Date.UTC(2026, 11, 18);
+const featuresEnd = Date.UTC(2027, 0, 18);
+function updateFeatureBadges(now = Date.now()) {
+  const active = now >= featuresStart && now < featuresEnd;
+  const targets = '#symbols-open, #pack-list [data-mode]:not([data-mode="digits"]), #pick-help, #install-now, #install-menu';
+  document.querySelectorAll(targets).forEach(el => {
+    el.classList.toggle('is-new', active);
+    if (active) el.setAttribute('data-new-label', t('newLabel'));
+    else el.removeAttribute('data-new-label');
+  });
 }
 
 function renderPacks() {
@@ -2003,6 +2033,7 @@ function renderPacks() {
     };
     byId('pack-list').append(btn);
   }
+  updateFeatureBadges();
   document.querySelectorAll('.num-btn').forEach(btn => {
     const v = +btn.dataset.v;
     if (v) btn.innerHTML = symbolHTML(v);
@@ -2669,7 +2700,6 @@ function drawBigSplat(v) {
 // the ranking on screen is independent of the game being played.
 // ══════════════════════════════════════════════════════════════
 const SCORE_SHOW = 10;
-const SCORE_KEEP = 100;
 const LB_LEVELS = ['easy', 'medium', 'hard', 'daily'];
 
 function scoreKeyFor(level) {
@@ -2685,10 +2715,11 @@ try { const saved = sessionStorage.getItem('sudoku-lb-level'); if (LB_LEVELS.inc
 function lbLevelNow() { return lbLevel || (dailyMode ? 'daily' : difficulty); }
 function lbDailyDate() { return (dailyMode && dailyDate) || getDailyDateStr(); }   // the date of the Daily puzzle being played, else today (UTC)
 
+function isScore(s) { return s && typeof s.time === 'number' && typeof s.hearts === 'number'; }
 function loadScores(key) {
   try {
     const list = JSON.parse(localStorage.getItem(key));
-    return Array.isArray(list) ? list.filter(s => s && typeof s.time === 'number' && typeof s.hearts === 'number') : [];
+    return Array.isArray(list) ? list.filter(isScore) : [];
   } catch (_) { return []; }
 }
 
@@ -2755,14 +2786,21 @@ ovForm.addEventListener('submit', e => {
   if (!pendingScore) return;
   const ps = pendingScore;
   const name = ovName.value.trim().slice(0, 14) || t('anonymous');
-  localStorage.setItem('sudoku-player-name', name);
-
   const entry = { id: Date.now(), name, time: ps.time, hearts: ps.hearts, date: getDailyDateStr() };
-  const list = loadScores(ps.key);
-  list.push(entry);
-  list.sort(cmpScore);
-  localStorage.setItem(ps.key, JSON.stringify(list.slice(0, SCORE_KEEP)));
-  const rank = list.indexOf(entry) + 1;
+  let rank;
+  try {
+    // Never truncate history or replace unreadable data with an empty list.
+    // Only the displayed leaderboard is limited to SCORE_SHOW entries.
+    const history = JSON.parse(localStorage.getItem(ps.key) ?? '[]');
+    if (!Array.isArray(history)) throw new Error('Invalid score history');
+    history.push(entry);
+    rank = history.filter(isScore).sort(cmpScore).indexOf(entry) + 1;
+    localStorage.setItem('sudoku-player-name', name);
+    localStorage.setItem(ps.key, JSON.stringify(history));
+  } catch (_) {
+    ovOnlineEl.textContent = t('scoreSaveError');
+    return;
+  }
   pendingScore = null;
 
   ovInfo.rank = rank;
@@ -3228,6 +3266,7 @@ setInterval(() => {
   const today = getDailyDateStr();
   if (today !== _lastDailyDate) {
     _lastDailyDate = today;
+    updateFeatureBadges();
     updateDailyBtn();
     if (dailyMode) startDailyChallenge();
     renderHome();
@@ -3787,6 +3826,7 @@ function syncInstall() {
   }
   const installed = launched || installChoice === 'installed';
   byId('install-menu').hidden = !webApp || installed;
+  byId('pick-help').querySelector('[data-i18n="resumeHelp"]').hidden = !webApp;
   const snoozed = installChoice === 'never' || Number(installChoice) > Date.now();
   offer.hidden = !webApp || installed || snoozed || installPlatform === 'desktop';
   fitScreen();

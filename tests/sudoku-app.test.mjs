@@ -70,7 +70,7 @@ test('tap a cell first, then select from grid or keypad and repeat, erase, switc
   assert.equal(js('board.flat()')[targets[0]],n);
 });
 
-test('five packs change symbols, candidates and keyboard together, with no loss of state', () => {
+test('four modes change symbols, candidates and keyboard together, with no loss of state', () => {
   const {js, find, click, cell, key, mode, document, Event} = game();
   const i = js('puzzle.flat().indexOf(0)');
   cell(i); click('#notes-toggle'); key(1); key(6);
@@ -79,7 +79,7 @@ test('five packs change symbols, candidates and keyboard together, with no loss 
   const before=js(state);
   for (const lang of ['en','pl','fr']) {
     click('#header [data-lang='+lang+']');
-    for (const name of ['digits','objects','aviation','premium','letters']) {
+    for (const name of ['digits','objects','premium','letters']) {
       mode(name);
       assert.equal(js(state),before);
       const labels=[...document.querySelectorAll('.num-btn:not(.erase-btn)')].map(b=>b.getAttribute('aria-label'));
@@ -109,7 +109,7 @@ test('reload an unfinished random or daily game, preserve preferences, discard c
     const indexes=js('puzzle.flat().flatMap((d,i)=>d?[]:[i])');
     cell(indexes[0]); key(js('solution.flat()')[indexes[0]]);
     cell(indexes[1]); click('#notes-toggle'); key(4);
-    click('#header .theme-toggle'); mode('aviation');
+    click('#header .theme-toggle'); mode('objects');
     js('timerSecs=127; saveProgress()');
     const state='JSON.stringify([pack,isDayMode,board,puzzle,notes.flat().map(s=>[...s]),timerSecs,difficulty,dailyMode,notesMode])';
     const restored=game({storage});
@@ -196,4 +196,77 @@ test('a wrong guess costs one heart, switching filled squares never costs anothe
   for (const i of givens) cell(i);
   assert.equal(js('mistakes'),1);
   assert.equal(game({storage}).js('mistakes'),1);
+});
+
+test('four modes, two helicopters, and translated one-month badges independent of clicks', () => {
+  const storage=new Map([['sudoku-pack','aviation']]);
+  const {js,click,find,mode,document}=game({storage});
+  assert.equal(js('pack'),'digits');
+  assert.equal(find('[data-mode="aviation"]'),null);
+  assert.equal(document.querySelectorAll('#pack-list button').length,4);
+  assert.equal(document.querySelectorAll('#pack-list use[href="#art-heli"]').length,2);
+  const start=Date.UTC(2026,11,18), end=Date.UTC(2027,0,18);
+  const tagged=()=>[...document.querySelectorAll('[data-new-label]')];
+  js('updateFeatureBadges('+ (start-1) +')');
+  assert.equal(tagged().length,0);
+  js('Date.now=()=>'+start+'; updateFeatureBadges()');
+  for(const [lang,label] of [['fr','NOUVEAU'],['en','NEW'],['pl','NOWOŚĆ']]) {
+    click('#header [data-lang='+lang+']');
+    mode('objects');
+    assert.equal(tagged().length,7);
+    for(const sel of ['#symbols-open','#pick-help','#install-now','#install-menu','[data-mode=letters]','[data-mode=objects]','[data-mode=premium]']) {
+      assert.equal(find(sel).getAttribute('data-new-label'),label);
+      assert.ok(find(sel).classList.contains('is-new'));
+    }
+    assert.ok(!find('[data-mode=digits]').hasAttribute('data-new-label'));
+    assert.equal(find('#symbols-open').getAttribute('aria-label'),js("t('symbols')+' · '+t(pack)"));
+  }
+  js('updateFeatureBadges('+ (end-1) +')');
+  assert.equal(tagged().length,7);
+  js('Date.now=()=>'+end+'; updateFeatureBadges()');
+  mode('premium');
+  assert.equal(tagged().length,0);
+  assert.equal([...storage.keys()].filter(k=>/new/i.test(k)).length,0);
+});
+
+test('existing histories, best times, daily results and online queue survive updates and reloads', () => {
+  const previous=Array.from({length:100},(_,i)=>({id:i+1,name:'Test',time:i+20,hearts:2,date:'2026-11-10'}));
+  const raw=JSON.stringify(previous);
+  const entries=[
+    ...['easy','medium','hard'].flatMap(d=>[['sudoku-scores-'+d,raw],['sudoku-best-'+d,'20']]),
+    ['sudoku-daily-2026-11-10-done','1'],['sudoku-daily-2026-11-10-best','20'],
+    ['sudoku-scores-daily-2026-11-10',raw],['sudoku-online-queue','[{"board":"medium","time":120}]'],
+    ['sudoku-player-name','Test'],['sudoku-online-synced','Test|uid']
+  ];
+  const storage=new Map(entries);
+  const {click,mode,js,cell,key:press}=game({storage});
+  for(const name of ['objects','letters','premium','digits']) mode(name);
+  click('#header [data-lang=en]'); click('#header .theme-toggle');
+  click('#install-later'); click('[data-diff=medium]'); click('#newbtn');
+  const move=js('puzzle.flat().indexOf(0)');
+  cell(move); press(js('solution.flat()')[move]);
+  assert.ok(storage.has('sudoku-progress-v1'));
+  const reload=game({storage});
+  for(const [key,value] of entries) assert.equal(storage.get(key),value,key);
+  const key='sudoku-scores-medium';
+  assert.equal(reload.js('scoreKey()'),key);
+  reload.js('timerSecs=350; doWin(); ovName.value="Test"');
+  reload.find('#ov-form').dispatchEvent(new reload.Event('submit'));
+  const saved=JSON.parse(storage.get(key));
+  assert.equal(saved.length,101);
+  assert.deepEqual(saved.slice(0,100),previous);
+  assert.equal(saved[100].time,350);
+  assert.equal(reload.document.querySelectorAll('#sb-list .sb-row').length,10);
+  for(const [k,value] of entries) if(k!==key) assert.equal(storage.get(k),value,k);
+});
+
+test('an unreadable local history is never overwritten', () => {
+  const key='sudoku-scores-easy';
+  const storage=new Map([[key,'[incomplete']]);
+  const {js,find,Event}=game({storage});
+  js('newGame(null,42); timerSecs=180; doWin(); ovName.value="Test"');
+  find('#ov-form').dispatchEvent(new Event('submit'));
+  assert.equal(storage.get(key),'[incomplete');
+  assert.ok(js('pendingScore !== null'));
+  assert.ok(find('#ov-online').textContent.includes('conservés'));
 });
