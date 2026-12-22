@@ -908,19 +908,7 @@ body.stack #home { margin: auto 0; }
 #home :focus-visible { outline: 2px solid #00ccff; outline-offset: 3px; }
 body.day #home :focus-visible { outline-color: #0077aa; }
 
-#home-top { display: flex; align-items: center; gap: 10px; }
-.home-chip {
-  display: flex; align-items: center; gap: 8px;
-  margin-right: auto;
-  height: 34px; padding: 0 14px 0 10px;
-  background: #12122a;
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 10px;
-  font-size: 0.95rem; font-weight: 800; font-variant-numeric: tabular-nums;
-}
-.home-chip svg { width: 18px; height: 18px; color: #ffcc00; filter: drop-shadow(0 0 5px rgba(255,204,0,0.45)); }
-body.day .home-chip { background: #ddd5c8; border-color: rgba(80,50,20,0.1); }
-body.day .home-chip svg { color: #c98a00; filter: none; }
+#home-top { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 
 #home-hero {
   display: grid; grid-template-columns: 1fr 1fr; align-items: center;
@@ -1506,12 +1494,6 @@ body.tablet:not(.side-pad) .note .season-art { width: 18px; height: 18px; }
 <!-- HOME: calendar of daily challenges, opened by 📅 in the game header (Play → today's Daily Challenge) -->
 <div id="home">
   <div id="home-top">
-    <div class="home-chip" data-i18n-title="totalTip">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>
-      </svg>
-      <span id="home-total">0</span>
-    </div>
     <div class="lang-toggle" role="group" data-i18n-aria="language" aria-label="Language">
       <button type="button" data-lang="en">EN</button>
       <button type="button" data-lang="fr">FR</button>
@@ -1879,13 +1861,11 @@ const I18N = {
     // home (calendar)
     homeTag: 'Sudoku · Daily challenge', play: 'Play', resume: 'Resume', replay: 'Play again',
     allGames: 'All games', calendar: 'Calendar', prevMonth: 'Previous month', nextMonth: 'Next month',
-    totalTip: 'Daily challenges completed',
     weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     dayBoard: label => label + ': see the leaderboard', dayEmpty: 'No scores for this day.',
     dayDone:    (label, today) => label + ', completed' + (today ? ' (today)' : ''),
     dayToday:   label => label + ', today: play the daily challenge',
     monthCount: (n, total) => n + ' of ' + total + ' this month',
-    totalCount: n => n + (n === 1 ? ' challenge' : ' challenges') + ' completed in total',
     // worldwide leaderboard
     tabLocal: 'This device', tabWorld: 'Worldwide', subLocal: 'My game history', subWorld: 'Best score per player', refresh: 'Refresh',
     close: 'Close', lbLevels: 'Difficulty',
@@ -1946,13 +1926,11 @@ const I18N = {
     // home (calendar)
     homeTag: 'Sudoku · Défi du jour', play: 'Jouer', resume: 'Continuer', replay: 'Rejouer',
     allGames: 'Tous les jeux', calendar: 'Calendrier', prevMonth: 'Mois précédent', nextMonth: 'Mois suivant',
-    totalTip: 'Défis du jour terminés',
     weekdays: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'],
     dayBoard: label => label + NBSP + ': voir le classement', dayEmpty: 'Aucun score pour ce jour.',
     dayDone:    (label, today) => label + ', terminé' + (today ? ' (aujourd’hui)' : ''),
     dayToday:   label => label + ', aujourd’hui' + NBSP + ': jouer le défi',
     monthCount: (n, total) => n + ' sur ' + total + ' ce mois-ci',
-    totalCount: n => n + (n > 1 ? ' défis terminés' : ' défi terminé') + ' au total',
     // worldwide leaderboard
     tabLocal: 'Cet appareil', tabWorld: 'Monde', subLocal: 'Historique de mes parties', subWorld: 'Meilleur score par joueur', refresh: 'Actualiser',
     close: 'Fermer', lbLevels: 'Difficulté',
@@ -2013,13 +1991,11 @@ const I18N = {
     // home (calendar)
     homeTag: 'Sudoku · Wyzwanie dnia', play: 'Graj', resume: 'Kontynuuj', replay: 'Zagraj ponownie',
     allGames: 'Wszystkie gry', calendar: 'Kalendarz', prevMonth: 'Poprzedni miesiąc', nextMonth: 'Następny miesiąc',
-    totalTip: 'Ukończone wyzwania dnia',
     weekdays: ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So'],
     dayBoard: label => label + ': zobacz ranking', dayEmpty: 'Brak wyników z tego dnia.',
     dayDone:    (label, today) => label + ', ukończone' + (today ? ' (dziś)' : ''),
     dayToday:   label => label + ', dziś: zagraj w wyzwanie dnia',
     monthCount: (n, total) => n + ' z ' + total + ' w tym miesiącu',
-    totalCount: n => 'Łącznie ukończono ' + n + ' ' + plPlural(n, 'wyzwanie', 'wyzwania', 'wyzwań'),
     // worldwide leaderboard
     tabLocal: 'To urządzenie', tabWorld: 'Świat', subLocal: 'Historia moich gier', subWorld: 'Najlepszy wynik każdego gracza', refresh: 'Odśwież',
     close: 'Zamknij', lbLevels: 'Poziom trudności',
@@ -3682,9 +3658,6 @@ function renderHome(animate) {
   const countEl = document.getElementById('home-count');
   countEl.textContent = doneThisMonth + ' / ' + daysInMonth;
   countEl.setAttribute('aria-label', t('monthCount')(doneThisMonth, daysInMonth));
-  const totalEl = document.getElementById('home-total');
-  totalEl.textContent = done.size;
-  totalEl.setAttribute('aria-label', t('totalCount')(done.size));
 
   homePlayEl.textContent = t(isDailyInProgress() ? 'resume' : todayDone ? 'replay' : 'play');
   homePrevEl.setAttribute('aria-label', t('prevMonth'));
