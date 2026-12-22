@@ -135,7 +135,7 @@ async function getMine(board) {
   const d = snap.data();
   // rank = 1 + number of players with a strictly faster time (ties are not broken here)
   const faster = await fs.getCountFromServer(fs.query(fs.collection(db, 'scores'), fs.where('board', '==', board), fs.where('time', '<', d.time)));
-  return { nickname: d.nickname, time: d.time, mistakes: d.mistakes, rank: faster.data().count + 1 };
+  return { nickname: d.nickname, time: d.time, mistakes: d.mistakes, ts: d.ts ? d.ts.toMillis() : null, rank: faster.data().count + 1 };
 }
 
 async function writeScore(sub, S) {
@@ -220,7 +220,7 @@ function subscribe(board, cb) {
       if (cancelled) return;
       const entries = snap.docs.map((d, i) => {
         const x = d.data({ serverTimestamps: 'estimate' });
-        return { rank: i + 1, uid: x.uid, nickname: x.nickname, time: x.time, mistakes: x.mistakes, me: x.uid === uid };
+        return { rank: i + 1, uid: x.uid, nickname: x.nickname, time: x.time, mistakes: x.mistakes, ts: x.ts ? x.ts.toMillis() : null, me: x.uid === uid };
       });
       cb({ state: 'ok', entries, fromCache: snap.metadata.fromCache });
     }, err => { if (!cancelled) cb({ state: classify(err) === 'offline' ? 'offline' : 'error', code: err.code }); });

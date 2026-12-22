@@ -731,6 +731,16 @@ body.day .lb-lvl.daily-lvl.active { background: linear-gradient(135deg, #ff9900,
 .sb-row:nth-child(2) .sb-rank { color: #c8d0d8; }
 .sb-row:nth-child(3) .sb-rank { color: #e08a4a; }
 .sb-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-who { min-width: 0; }
+.sb-who-top { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 6px; min-width: 0; }   /* no room: the badge goes under the name, which is never cut for it */
+.sb-who-top .sb-name { min-width: 0; max-width: 100%; }
+.sb-when { margin-top: 1px; font-size: 0.64rem; font-weight: 600; color: rgba(255,255,255,0.6); }
+.sb-new {
+  flex: none; padding: 1px 5px; border-radius: 6px;
+  background: linear-gradient(135deg, #ffb300, #ffd54a); color: #2a1500;
+  font-size: 0.55rem; font-weight: 800; letter-spacing: 0.04em; line-height: 1.35;
+}
+body.day .sb-when { color: rgba(44,31,14,0.72); }
 .sb-time { font-weight: 800; font-variant-numeric: tabular-nums; }
 .sb-heart { font-size: 0.8rem; color: #ff00aa; }
 .sb-heart.lost { color: rgba(255,255,255,0.14); }
@@ -2955,8 +2965,21 @@ function loadScores(key) {
 // Fastest time first; on equal time, more hearts left wins; then earliest
 function cmpScore(a, b) { return a.time - b.time || b.hearts - a.hearts || a.id - b.id; }
 
-// One scoreboard row (local and worldwide lists look the same)
-function scoreRowEl(rankText, nameText, seconds, heartsLeft, isMe) {
+// Worldwide rows also say when the score was made (server time, shown in the visitor's time zone)
+const NEW_ENTRY_MS = 48 * 3600 * 1000;   // how long an entry keeps its NEW badge
+function fmtWhen(ts, now = Date.now()) {
+  const d = new Date(ts), n = new Date(now);
+  const midnight = x => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate());
+  const days = Math.max(0, Math.round((midnight(n) - midnight(d)) / 86400000));
+  if (days <= 1) {
+    const word = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(-days, 'day');
+    return word[0].toLocaleUpperCase(lang) + word.slice(1) + ', ' + d.toLocaleTimeString(lang === 'en' ? 'en-GB' : lang, { hour: '2-digit', minute: '2-digit' });
+  }
+  return d.toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+// One scoreboard row. `ts` (worldwide only) adds the date, and the NEW badge while the entry is recent
+function scoreRowEl(rankText, nameText, seconds, heartsLeft, isMe, ts) {
   const li = document.createElement('li');
   li.className = 'sb-row' + (isMe ? ' me' : '');
 
@@ -2982,7 +3005,26 @@ function scoreRowEl(rankText, nameText, seconds, heartsLeft, isMe) {
     hearts.appendChild(heart);
   }
 
-  li.append(rank, name, time, hearts);
+  let who = name;
+  if (ts) {
+    who = document.createElement('span');
+    who.className = 'sb-who';
+    const top = document.createElement('div');
+    top.className = 'sb-who-top';
+    top.append(name);
+    // The Daily board restarts every day, so everything on it is recent: no badge there
+    if (lbLevelNow() !== 'daily' && Date.now() - ts < NEW_ENTRY_MS) {
+      const badge = document.createElement('span');
+      badge.className = 'sb-new';
+      badge.textContent = t('newLabel');
+      top.append(badge);
+    }
+    const when = document.createElement('div');
+    when.className = 'sb-when';
+    when.textContent = fmtWhen(ts);
+    who.append(top, when);
+  }
+  li.append(rank, who, time, hearts);
   return li;
 }
 
@@ -3787,13 +3829,13 @@ function renderOnline() {
   else if (info.state === 'offline')     { msg = t('olOffline'); warn = true; }
   else if (info.state === 'error')       { msg = t('olError'); warn = true; }
   else {
-    info.entries.forEach(e => olListEl.appendChild(scoreRowEl(e.rank, e.nickname, e.time, 3 - e.mistakes, e.me)));
+    info.entries.forEach(e => olListEl.appendChild(scoreRowEl(e.rank, e.nickname, e.time, 3 - e.mistakes, e.me, e.ts)));
     if (olMine && !info.entries.some(e => e.me)) {
       const gap = document.createElement('li');
       gap.className = 'ol-gap';
       gap.textContent = '⋮';
       gap.setAttribute('aria-hidden', 'true');
-      olListEl.append(gap, scoreRowEl('#' + olMine.rank, olMine.nickname, olMine.time, 3 - olMine.mistakes, true));
+      olListEl.append(gap, scoreRowEl('#' + olMine.rank, olMine.nickname, olMine.time, 3 - olMine.mistakes, true, olMine.ts));
     }
     if (!navigator.onLine) { msg = t('olOffline'); warn = true; }          // rows below (if any) are the last ones received
     else if (info.fromCache && !info.entries.length) {
