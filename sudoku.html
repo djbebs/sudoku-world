@@ -600,8 +600,6 @@ body.stack #symbols-open.is-new::before, body.stack #install-now.is-new::before 
   padding: calc(1 * var(--u)) calc(3 * var(--u));
 }
 #options .is-new[data-new-label]::before { left: 12px; transform: none; }
-#options #pick-help.is-new { padding-top: 10px; border-top: 1px solid var(--edge); }
-#options #pick-help.is-new::before { left: 0; }
 #options #install-menu.is-new::before { left: 50%; transform: translateX(-50%); }
 
 /* ── DAY MODE ── */
@@ -1381,6 +1379,7 @@ body.day .preview .symbol-icon { color: #006277; }
 #install-steps li::marker { font-weight: 800; color: var(--accent); }
 #options .install-action, #install-offer .install-action { color: var(--face); background: var(--accent); padding: 0 12px; }
 #options .install-action { width: 100%; }
+#options #install-menu { margin-top: 18px; }
 #options button:hover, #install-offer button:hover, #symbols-open:hover { filter: brightness(1.13); }
 #install-offer:not([hidden]) { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
 #install-offer { width: 480px; font-size: max(15px, calc(13px / var(--fit))); margin-bottom: 10px; padding: 10px; }
@@ -1787,7 +1786,6 @@ body.tablet:not(.side-pad) .note .season-art { width: 18px; height: 18px; }
   </div>
   <section id="symbol-panel">
     <div id="pack-list"></div>
-    <p id="pick-help"><span data-i18n="pickHelp"></span> <span data-i18n="resumeHelp"></span></p>
     <button class="install-action" id="install-menu" data-i18n="install"></button>
   </section>
   <section id="install-panel" hidden>
@@ -1836,8 +1834,6 @@ const I18N = {
     symbols: 'Symbols', digits: 'Numbers', letters: 'Letters', objects: 'Odd objects', seasonCaption: 'Seasonal', erase: 'Erase',
     iconNames: {heli:'Helicopter', rocket:'Rocket', mushroom:'Mushroom', gem:'Diamond', anchor:'Anchor', key:'Key', butterfly:'Butterfly', cactus:'Cactus', guitar:'Guitar'},
     newLabel: 'NEW',
-    pickHelp: 'Tap a symbol to highlight all matches. Pick a cell first to enter once, or a symbol first to repeat it. Tap the same key to stop.',
-    resumeHelp: 'Your game is saved on this device. You can play offline after the first download.',
     scoreSaveError: 'Unable to save locally. Previous scores are unchanged.',
     shortcut: 'Sudoku on your home screen', install: 'Install Sudoku', later: 'Later', never: 'Don’t ask again',
     ios: ['Open this page in Safari and tap Share. You may find it under More (…).', 'Choose Add to Home Screen.', 'Turn on Open as Web App if available and tap Add.'],
@@ -1901,8 +1897,6 @@ const I18N = {
     symbols: 'Symboles', digits: 'Chiffres', letters: 'Lettres', objects: 'Objets insolites', seasonCaption: 'De saison', erase: 'Effacer',
     iconNames: {heli:'Hélicoptère', rocket:'Fusée', mushroom:'Champignon', gem:'Diamant', anchor:'Ancre', key:'Clé', butterfly:'Papillon', cactus:'Cactus', guitar:'Guitare'},
     newLabel: 'NOUVEAU',
-    pickHelp: 'Touchez un symbole pour surligner ses occurrences. Sélectionnez une case pour jouer une fois ou un symbole pour le répéter. Retouchez la même touche pour arrêter.',
-    resumeHelp: 'La partie est sauvegardée sur cet appareil. Vous pouvez jouer hors ligne après le premier chargement.',
     scoreSaveError: 'Enregistrement local impossible. Vos scores précédents sont conservés.',
     shortcut: 'Sudoku sur l’écran d’accueil', install: 'Installer Sudoku', later: 'Plus tard', never: 'Ne plus proposer',
     ios: ['Dans Safari, touchez Partager. Selon la version, ouvrez d’abord le menu Plus (…).', 'Choisissez « Sur l’écran d’accueil ».', 'Activez « Ouvrir comme app web » si proposé, puis touchez Ajouter.'],
@@ -1966,8 +1960,6 @@ const I18N = {
     symbols: 'Symbole', digits: 'Cyfry', letters: 'Litery', objects: 'Różności', seasonCaption: 'Sezonowe', erase: 'Wymaż',
     iconNames: {heli:'Helikopter', rocket:'Rakieta', mushroom:'Grzyb', gem:'Diament', anchor:'Kotwica', key:'Klucz', butterfly:'Motyl', cactus:'Kaktus', guitar:'Gitara'},
     newLabel: 'NOWOŚĆ',
-    pickHelp: 'Dotknij symbolu, aby podświetlić wszystkie jego wystąpienia. Wybierz najpierw pole, aby wpisać symbol raz, lub symbol, aby go powtarzać. Dotknij klawisza ponownie, aby zakończyć.',
-    resumeHelp: 'Gra jest zapisywana na tym urządzeniu. Po pierwszym pobraniu możesz grać offline.',
     scoreSaveError: 'Nie udało się zapisać wyniku na urządzeniu. Poprzednie wyniki pozostały bez zmian.',
     shortcut: 'Sudoku na ekranie głównym', install: 'Zainstaluj Sudoku', later: 'Później', never: 'Nie pytaj ponownie',
     ios: ['W Safari stuknij Udostępnij. W razie potrzeby otwórz menu Więcej (…).', 'Wybierz „Do ekranu początkowego”.', 'Włącz opcję otwierania jako aplikacji internetowej, jeśli jest dostępna, i stuknij Dodaj.'],
@@ -2216,7 +2208,7 @@ const featuresEnd = Date.UTC(2027, 0, 18);
 function updateFeatureBadges(now = Date.now()) {
   const launch = now >= featuresStart && now < featuresEnd;
   const seasonalLaunch = now >= Date.UTC(2026, 11, 22) && now < Date.UTC(2027, 0, 22);
-  const targets = '#symbols-open, #pack-list [data-mode]:not([data-mode="digits"]), #pick-help, #install-now, #install-menu';
+  const targets = '#symbols-open, #pack-list [data-mode]:not([data-mode="digits"]), #install-now, #install-menu';
   document.querySelectorAll(targets).forEach(el => {
     const active = el.dataset.mode === 'seasonal' ? seasonalLaunch :
       launch || (seasonalLaunch && el.id === 'symbols-open');
@@ -4130,7 +4122,6 @@ function syncInstall() {
   }
   const installed = launched || installChoice === 'installed';
   byId('install-menu').hidden = !webApp || installed;
-  byId('pick-help').querySelector('[data-i18n="resumeHelp"]').hidden = !webApp;
   const snoozed = installChoice === 'never' || Number(installChoice) > Date.now();
   offer.hidden = !webApp || installed || snoozed || installPlatform === 'desktop';
   fitScreen();
