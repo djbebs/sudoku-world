@@ -1018,6 +1018,10 @@ body.day #home-weekdays { color: rgba(44,31,14,0.65); background: rgba(119,0,255
   background: rgba(0,204,255,0.1);
   box-shadow: 0 0 0 2px #00ccff, 0 0 16px rgba(0,204,255,0.4);
 }
+button.hm-day { cursor: pointer; }   /* past days open their leaderboard */
+button.hm-day:not(.today) { transition: background 0.2s, transform 0.15s; }
+button.hm-day:not(.today):not(.done):hover { background: rgba(127,90,255,0.22); }
+button.hm-day:not(.today):active { transform: scale(0.94); }
 button.hm-day.today { cursor: pointer; transition: box-shadow 0.2s, transform 0.15s; }
 button.hm-day.today:hover  { box-shadow: 0 0 0 2px #00ccff, 0 0 26px rgba(0,204,255,0.65); transform: scale(1.06); }
 button.hm-day.today:active { transform: scale(0.94); }
@@ -1877,6 +1881,7 @@ const I18N = {
     allGames: 'All games', calendar: 'Calendar', prevMonth: 'Previous month', nextMonth: 'Next month',
     totalTip: 'Daily challenges completed',
     weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    dayBoard: label => label + ': see the leaderboard', dayEmpty: 'No scores for this day.',
     dayDone:    (label, today) => label + ', completed' + (today ? ' (today)' : ''),
     dayToday:   label => label + ', today: play the daily challenge',
     monthCount: (n, total) => n + ' of ' + total + ' this month',
@@ -1943,6 +1948,7 @@ const I18N = {
     allGames: 'Tous les jeux', calendar: 'Calendrier', prevMonth: 'Mois précédent', nextMonth: 'Mois suivant',
     totalTip: 'Défis du jour terminés',
     weekdays: ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'],
+    dayBoard: label => label + NBSP + ': voir le classement', dayEmpty: 'Aucun score pour ce jour.',
     dayDone:    (label, today) => label + ', terminé' + (today ? ' (aujourd’hui)' : ''),
     dayToday:   label => label + ', aujourd’hui' + NBSP + ': jouer le défi',
     monthCount: (n, total) => n + ' sur ' + total + ' ce mois-ci',
@@ -2009,6 +2015,7 @@ const I18N = {
     allGames: 'Wszystkie gry', calendar: 'Kalendarz', prevMonth: 'Poprzedni miesiąc', nextMonth: 'Następny miesiąc',
     totalTip: 'Ukończone wyzwania dnia',
     weekdays: ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So'],
+    dayBoard: label => label + ': zobacz ranking', dayEmpty: 'Brak wyników z tego dnia.',
     dayDone:    (label, today) => label + ', ukończone' + (today ? ' (dziś)' : ''),
     dayToday:   label => label + ', dziś: zagraj w wyzwanie dnia',
     monthCount: (n, total) => n + ' z ' + total + ' w tym miesiącu',
@@ -2952,7 +2959,9 @@ function scoreKey() {   // where the game being played saves its result
 let lbLevel = null;
 try { const saved = sessionStorage.getItem('sudoku-lb-level'); if (LB_LEVELS.includes(saved)) lbLevel = saved; } catch (_) { /* storage blocked: not remembered */ }
 function lbLevelNow() { return lbLevel || (dailyMode ? 'daily' : difficulty); }
-function lbDailyDate() { return (dailyMode && dailyDate) || getDailyDateStr(); }   // the date of the Daily puzzle being played, else today (UTC)
+let lbPastDay = null;   // 'YYYY-MM-DD' while the popup shows a past day picked in the calendar (display only, never used to save a score)
+let lbBefore = null;    // the tab and difficulty to go back to when that popup closes
+function lbDailyDate() { return lbPastDay || (dailyMode && dailyDate) || getDailyDateStr(); }   // the date of the Daily puzzle being played, else today (UTC)
 
 function isScore(s) { return s && typeof s.time === 'number' && typeof s.hearts === 'number'; }
 function loadScores(key) {
@@ -3033,19 +3042,23 @@ function scoreRowEl(rankText, nameText, seconds, heartsLeft, isMe, ts) {
 // active pill says it); Daily adds the UTC day of its board.
 function renderSub() {
   sbSubEl.textContent = t(worldShown() ? 'subWorld' : 'subLocal');
-  sbDateEl.textContent = lbLevelNow() === 'daily' ? lbDailyDate() + ' (UTC)' : '';
+  sbDateEl.textContent = lbLevelNow() !== 'daily' ? '' : lbPastDay
+    ? new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(lbPastDay + 'T00:00:00Z'))
+    : lbDailyDate() + ' (UTC)';
 }
 
 function renderScores(highlightId) {
   sbHighlight = highlightId === undefined ? null : highlightId;
   const level = lbLevelNow();
-  const list = loadScores(scoreKeyFor(level)).sort(cmpScore).slice(0, SCORE_SHOW);
+  const pastDaily = lbPastDay && level === 'daily';
+  const list = loadScores(pastDaily ? 'sudoku-scores-daily-' + lbPastDay : scoreKeyFor(level)).sort(cmpScore).slice(0, SCORE_SHOW);
   renderSub();
   document.querySelectorAll('#sb-levels button').forEach(b => {
     const on = b.dataset.level === level;
     b.classList.toggle('active', on);
     b.setAttribute('aria-selected', on);
   });
+  sbEmpty.innerHTML = t(pastDaily ? 'dayEmpty' : 'sbEmpty');   // fixed translated string
   sbEmpty.style.display = list.length ? 'none' : 'block';
   sbList.textContent = '';
   list.forEach((s, i) => sbList.appendChild(scoreRowEl(i + 1, s.name, s.time, s.hearts, s.id === highlightId)));
@@ -3632,15 +3645,11 @@ function renderHome(animate) {
     if (isDone && isToday) todayDone = true;
 
     const label = dateFmt.format(new Date(Date.UTC(homeY, homeM, d)));
-    const cell = document.createElement(isToday ? 'button' : 'span');
+    const cell = document.createElement(isFuture ? 'span' : 'button');
     cell.className = 'hm-day' + (isDone ? ' done' : '') + (isToday ? ' today' : '') + (isFuture ? ' future' : '');
     cell.style.setProperty('--i', lead + d);
     if (isDone) {
       cell.innerHTML = STAR_SVG;
-      if (!isToday) {
-        cell.setAttribute('role', 'img');
-        cell.setAttribute('aria-label', t('dayDone')(label, false));
-      }
     } else {
       cell.textContent = d;
     }
@@ -3649,6 +3658,11 @@ function renderHome(animate) {
       cell.setAttribute('aria-current', 'date');
       cell.setAttribute('aria-label', isDone ? t('dayDone')(label, true) : t('dayToday')(label));
       cell.addEventListener('click', playFromHome);
+    } else if (!isFuture) {
+      const day = homeY + '-' + mm + '-' + String(d).padStart(2, '0');
+      cell.type = 'button';
+      cell.setAttribute('aria-label', t('dayBoard')(isDone ? t('dayDone')(label, false) : label));
+      cell.addEventListener('click', () => openPastDay(day));
     }
     const li = document.createElement('li');
     li.appendChild(cell);
@@ -3840,7 +3854,7 @@ function renderOnline() {
     if (!navigator.onLine) { msg = t('olOffline'); warn = true; }          // rows below (if any) are the last ones received
     else if (info.fromCache && !info.entries.length) {
       if (info.slow) { msg = t('olSlow'); warn = true; } else { msg = t('olLoading'); spin = true; }
-    } else if (!info.entries.length) { msg = t('olEmpty'); html = true; }
+    } else if (!info.entries.length) { msg = t(lbPastDay && lbLevelNow() === 'daily' ? 'dayEmpty' : 'olEmpty'); html = true; }
   }
 
   if (spin) {
@@ -3958,9 +3972,26 @@ function openLb(level) {
   lbScrollEl.scrollTop = 0;
 }
 
+// Calendar: a past day opens the Daily leaderboard of that day, worldwide first
+function openPastDay(day) {
+  if (!lbModal.hidden) return;
+  lbBefore = { level: lbLevel, tab: sbTab };
+  lbPastDay = day;
+  lbLevel = 'daily';
+  sbTab = 'world';
+  applyTab();
+  openLb();
+}
+
 function closeLb() {
   if (lbModal.hidden) return;
   hidePopup(lbModal);
+  if (lbPastDay) {             // back to the usual ranking for the 🏆 button
+    lbPastDay = null;
+    lbLevel = lbBefore.level;
+    sbTab = lbBefore.tab;
+    applyTab();
+  }
   syncOnline();                // off screen: stop listening (saves Firestore reads)
 }
 
