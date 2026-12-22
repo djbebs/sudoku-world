@@ -368,3 +368,31 @@ test('seasonal mode follows the calendar without resetting cells, marks, scores 
   assert.equal(storage.get('sudoku-pack'),'seasonal');
   assert.equal(game({storage}).js('pack'),'seasonal');
 });
+
+test('day mode uses the illustrated cutout in every control and generic seasonal titles in all languages', () => {
+  const {js,find,mode,click,key,cell,document}=game();
+  mode('seasonal');
+  click('#header .theme-toggle');
+  assert.ok(document.body.classList.contains('day'));
+  cell(js('puzzle.flat().indexOf(0)'));
+  click('#notes-toggle');
+  key(1);
+  for(const sel of ['#symbols-open','#pack-list','#numpad','.sd-cell.given','.note.vis']) {
+    assert.ok(find(sel+' .season-art img'),sel);
+  }
+  assert.ok(find('filter#season-cutout'));
+  assert.match(html,/body\.day \.season-art\s*\{[^}]*url\(#season-cutout\)/);
+  for (const [language, labels] of [
+    ['fr',['Fête d’été','Vendanges','Noël']],
+    ['en',['Summer festival','Harvest','Christmas']],
+    ['pl',['Letni festyn','Winobranie','Boże Narodzenie']]
+  ]) {
+    click('#header [data-lang='+language+']');
+    for(const [i,month] of [7,8,11].entries()) {
+      js('refreshSeason(new Date(2027,'+month+',1))');
+      assert.equal(js("t('seasonal')"),labels[i]);
+      assert.ok(find('#symbols-open').title.endsWith(labels[i]));
+      assert.ok(find('[data-mode=seasonal] .pack-name').textContent.startsWith(labels[i]));
+    }
+  }
+});

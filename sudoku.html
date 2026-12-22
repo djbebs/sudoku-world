@@ -1462,7 +1462,12 @@ body.side-pad #cand-tip::before { left: 68%; }
   display: grid; place-items: center; position: relative; overflow: hidden;
   width: 36px; height: 36px; flex: none; margin: auto; border-radius: 14%;
   pointer-events: none; line-height: 1;
+  filter: url(#season-cutout);
 }
+body.day .season-art {
+  filter: url(#season-cutout) drop-shadow(0 0 .65px #302412cf) drop-shadow(0 1px .7px #30241250);
+}
+body.day .note .season-art { filter: url(#season-cutout) drop-shadow(0 0 .45px #302412de); }
 .season-art::before { content: attr(data-value); }
 .season-art img { position: absolute; max-width: none; height: auto; }
 .cell-num .season-art { width: 41px; height: 41px; }
@@ -1471,7 +1476,6 @@ body.tablet:not(.side-pad) .cell-num .season-art { width: 48px; height: 48px; }
 body.tablet:not(.side-pad) .note .season-art { width: 18px; height: 18px; }
 #symbols-open .season-art { width: 1.75em; height: 1.75em; margin: 0; }
 .preview .season-art { width: 29px; height: 29px; }
-body:not(.day) .sd-cell:not(.selected):not(.highlight) .season-art { mix-blend-mode: screen; }
 .sd-cell:not(.given) .season-entry::after {
   content: ''; position: absolute; right: 2px; bottom: 2px; border-radius: 50%;
   width: 6px; height: 6px; background: var(--accent); box-shadow: 0 0 0 1px var(--face);
@@ -1746,6 +1750,19 @@ body:not(.day) .sd-cell:not(.selected):not(.highlight) .season-art { mix-blend-m
 <!-- Shared vector artwork. Both icon modes use a helicopter for value one. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <!-- Remove only the navy backdrop. Sum absolute channel differences in
+         sRGB, fading from transparent at 17/255 to opaque at 51/255.
+         Composite the untouched original colours through that alpha mask. -->
+    <filter id="season-cutout" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feFlood flood-color="#0a0d20" result="navy"/>
+      <feBlend in="SourceGraphic" in2="navy" mode="difference" result="distance"/>
+      <feColorMatrix in="distance" type="matrix" result="mask"
+        values="0 0 0 0 0
+                0 0 0 0 0
+                0 0 0 0 0
+                7.5 7.5 7.5 0 -0.5"/>
+      <feComposite in="SourceGraphic" in2="mask" operator="in"/>
+    </filter>
     <g id="art-heli">
       <path d="M8 5h20M18 5v5M2 10l3 6m-3 1 4-7M4 13l9 2M16 22v4m8-4v4m-12 1h15l3-2"/>
       <path fill="currentColor" fill-rule="evenodd" stroke="none" d="M10 12Q11 9 16 9h5c5 0 10 5 10 10q0 4-5 4h-9q-7 0-7-7ZM21 11.6V18h7.2Q27 13 21 11.6Z"/>
@@ -2109,9 +2126,9 @@ const seasons = {
     frames: [[211,207,410],[627,212,416],[1038,211,402],[222,612,396],[625,619,396],[1042,614,396],[214,1025,414],[627,1028,412],[1041,1032,412]]
   },
   flowers: {
-    fr: ['Alpages en fleurs','Hélicoptère','Abeille','Rose des Alpes','Marmotte','Edelweiss','Gentiane','Fraise','Papillon','Ruche'],
-    en: ['Alpine meadows','Helicopter','Bee','Alpine rose','Marmot','Edelweiss','Gentian','Strawberry','Butterfly','Beehive'],
-    pl: ['Alpejskie łąki','Helikopter','Pszczoła','Różanecznik','Świstak','Szarotka','Goryczka','Truskawka','Motyl','Ul'],
+    fr: ['Alpages en fleurs','Hélicoptère','Abeille','Rhododendron','Marmotte','Edelweiss','Gentiane','Fraise','Papillon','Ruche'],
+    en: ['Wildflowers','Helicopter','Bee','Rhododendron','Marmot','Edelweiss','Gentian','Strawberry','Butterfly','Beehive'],
+    pl: ['Łąki w kwiatach','Helikopter','Pszczoła','Różanecznik','Świstak','Szarotka','Goryczka','Truskawka','Motyl','Ul'],
     frames: [[211,206,410],[627,207,397],[1034,200,382],[212,608,400],[625,602,402],[1036,598,396],[207,1018,391],[628,1016,403],[1030,1019,397]]
   },
   lake: {
@@ -2127,15 +2144,15 @@ const seasons = {
     frames: [[211,207,410],[627,213,405],[1031,221,382],[210,609,399],[626,599,383],[1045,615,400],[222,1017,406],[620,1022,376],[1036,1020,410]]
   },
   swiss: {
-    fr: ['Fête suisse','Hélicoptère','Vache','Drapeau suisse','Cervin','Fromage','Train','Chocolat','Cloche','Feu d’artifice'],
-    en: ['Swiss summer','Helicopter','Cow','Swiss flag','Matterhorn','Cheese','Train','Chocolate','Cowbell','Firework'],
-    pl: ['Lato w Szwajcarii','Helikopter','Krowa','Flaga Szwajcarii','Matterhorn','Ser','Pociąg','Czekolada','Dzwonek','Fajerwerki'],
+    fr: ['Fête d’été','Hélicoptère','Vache','Drapeau','Sommet','Fromage','Train','Chocolat','Cloche','Feu d’artifice'],
+    en: ['Summer festival','Helicopter','Cow','Flag','Peak','Cheese','Train','Chocolate','Cowbell','Firework'],
+    pl: ['Letni festyn','Helikopter','Krowa','Flaga','Szczyt','Ser','Pociąg','Czekolada','Dzwonek','Fajerwerki'],
     frames: [[211,206,410],[633,209,374],[1046,201,365],[219,595,413],[624,603,363],[1038,592,398],[211,1015,399],[623,1015,408],[1037,1000,402]]
   },
   harvest: {
-    fr: ['Vendanges en Valais','Hélicoptère','Raisin','Feuille d’érable','Écureuil','Poire','Panier','Champignon','Citrouille','Châtaignes'],
-    en: ['Valais harvest','Helicopter','Grapes','Maple leaf','Squirrel','Pear','Basket','Mushroom','Pumpkin','Chestnuts'],
-    pl: ['Winobranie w Valais','Helikopter','Winogrona','Liść klonu','Wiewiórka','Gruszka','Koszyk','Grzyb','Dynia','Kasztany'],
+    fr: ['Vendanges','Hélicoptère','Raisin','Feuille d’érable','Écureuil','Poire','Panier','Champignon','Citrouille','Châtaignes'],
+    en: ['Harvest','Helicopter','Grapes','Maple leaf','Squirrel','Pear','Basket','Mushroom','Pumpkin','Chestnuts'],
+    pl: ['Winobranie','Helikopter','Winogrona','Liść klonu','Wiewiórka','Gruszka','Koszyk','Grzyb','Dynia','Kasztany'],
     frames: [[211,206,410],[637,210,378],[1045,203,397],[209,610,388],[631,610,390],[1033,610,405],[203,1033,375],[618,1029,397],[1027,1028,390]]
   },
   halloween: {
@@ -2145,15 +2162,15 @@ const seasons = {
     frames: [[211,206,410],[624,211,365],[1029,209,395],[220,615,391],[622,610,393],[1039,619,428],[213,1024,407],[625,1027,389],[1034,1026,381]]
   },
   night: {
-    fr: ['Nuits alpines','Hélicoptère','Chouette','Lune','Renard','Lanterne','Cristaux','Télescope','Loup','Étoile filante'],
-    en: ['Alpine nights','Helicopter','Owl','Moon','Fox','Lantern','Crystals','Telescope','Wolf','Shooting star'],
-    pl: ['Alpejskie noce','Helikopter','Sowa','Księżyc','Lis','Latarnia','Kryształy','Teleskop','Wilk','Spadająca gwiazda'],
+    fr: ['Nuits étoilées','Hélicoptère','Chouette','Lune','Renard','Lanterne','Cristaux','Télescope','Loup','Étoile filante'],
+    en: ['Starry nights','Helicopter','Owl','Moon','Fox','Lantern','Crystals','Telescope','Wolf','Shooting star'],
+    pl: ['Gwiaździste noce','Helikopter','Sowa','Księżyc','Lis','Latarnia','Kryształy','Teleskop','Wilk','Spadająca gwiazda'],
     frames: [[211,206,410],[627,222,377],[1043,213,364],[210,623,381],[627,613,391],[1035,609,375],[216,1027,393],[626,1028,411],[1039,1025,410]]
   },
   christmas: {
-    fr: ['Noël à Crans-Montana','Hélicoptère','Sapin','Bouquetin','Télécabine','Flocon','Cloche','Moufle','Chalet','Chocolat chaud'],
-    en: ['Christmas in Crans','Helicopter','Fir tree','Ibex','Gondola','Snowflake','Cowbell','Mitten','Chalet','Hot chocolate'],
-    pl: ['Święta w Crans','Helikopter','Choinka','Koziorożec','Gondola','Śnieżynka','Dzwonek','Rękawiczka','Domek','Gorąca czekolada'],
+    fr: ['Noël','Hélicoptère','Sapin','Bouquetin','Télécabine','Flocon','Cloche','Moufle','Chalet','Chocolat chaud'],
+    en: ['Christmas','Helicopter','Fir tree','Ibex','Gondola','Snowflake','Cowbell','Mitten','Chalet','Hot chocolate'],
+    pl: ['Boże Narodzenie','Helikopter','Choinka','Koziorożec','Gondola','Śnieżynka','Dzwonek','Rękawiczka','Domek','Gorąca czekolada'],
     frames: [[211,207,410],[626,207,402],[1045,215,404],[212,617,404],[627,621,404],[1036,624,404],[213,1046,392],[617,1045,416],[1046,1038,402]]
   }
 };
