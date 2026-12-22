@@ -11,6 +11,7 @@
 
 # Sudoku + worldwide leaderboard
 !/sudoku.html
+!/sitemap.xml
 !/online.js
 !/online-core.js
 !/firebase-config.js

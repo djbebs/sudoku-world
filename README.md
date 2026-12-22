@@ -35,6 +35,9 @@ Open `sudoku.html` from the extracted branch to try the game. For installation a
 * A service worker preloads the Sudoku files on the first connected visit. After activation, test offline reloads at the main game URL and language links. The worldwide scoreboard requires connectivity. The worker leaves unrelated games and cross-origin requests alone. Increment its cache version when changing the file list.
 * Run `npm run test:app` in `tests` after installing the test dependencies. These tests run the game script in a simulated DOM and exercise the worker against a mock cache. Also check the native installation flow and touch layout on devices before release.
 
+* Weekly leaderboards and the visitor totals need the current `firestore.rules`. Publish the rules first, then set `onlineExtras` to `true` in `firebase-config.js`. Totals are in Firestore → `visits` → one document per UTC day (`visitors`, `returning`, `players`), with no identifier.
+* A past Daily opened from the calendar is played for fun: only `sudoku-late-<date>` is saved on the device.
+
 ## 1. Files
 
 | File | Role |

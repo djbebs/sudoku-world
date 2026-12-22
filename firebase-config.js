@@ -21,3 +21,7 @@ export const firebaseConfig = {
 
 // Optional but recommended: reCAPTCHA v3 site key for Firebase App Check ('' = App Check off).
 export const appCheckSiteKey = '';
+
+// Weekly leaderboards + daily visitor count. They need the version of firestore.rules that knows them:
+// publish the rules first (Firebase console → Firestore → Rules), then set this to true.
+export const onlineExtras = false;

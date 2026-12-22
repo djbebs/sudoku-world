@@ -27,11 +27,21 @@ service cloud.firestore {
           && n.matches('^[^\\s\\x00-\\x1f\\x7f<>]([^\\x00-\\x1f\\x7f<>]*[^\\s\\x00-\\x1f\\x7f<>])?$');
     }
 
+    // Weekly boards are named after their Monday (UTC): 'medium-w2026-12-21'
+    function monday(t) { return utcDate(t - duration.value(t.dayOfWeek() - 1, 'd')); }
+    function weekOk(b) {     // this week, or last week during its first day (sent a little late)
+      return b.matches('^(easy|medium|hard)-w[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && (b.split('-w')[1] == monday(request.time)
+              || b.split('-w')[1] == monday(request.time - duration.value(1, 'd')));
+    }
+    function levelOf(b) { return b.split('-w')[0]; }     // 'medium-w2026-12-21' → 'medium'; other boards unchanged
+
     // Leaderboards: 'easy' | 'medium' | 'hard' | 'daily-YYYY-MM-DD'.
     // A Daily board must be today's or yesterday's UTC date (server clock) — never an arbitrary date.
     function boardOk(b) {
       return b is string
           && (b in ['easy', 'medium', 'hard']
+              || weekOk(b)
               || b == 'daily-' + utcDate(request.time)
               || b == 'daily-' + utcDate(request.time - duration.value(1, 'd')));
     }
@@ -49,9 +59,9 @@ service cloud.firestore {
           && boardOk(d.board)
           && id == d.board + '_' + uid                 // one document per player per leaderboard
           && nickOk(d.nickname)
-          && d.time is int && d.time >= minTime(d.board) && d.time <= 21600
+          && d.time is int && d.time >= minTime(levelOf(d.board)) && d.time <= 21600
           && d.mistakes is int && d.mistakes >= 0 && d.mistakes <= 2        // 3 mistakes = game over
-          && d.clues is int && cluesOk(d.board, d.clues)
+          && d.clues is int && cluesOk(levelOf(d.board), d.clues)
           && d.ts == request.time;                     // server timestamp, not the device clock
     }
 
@@ -100,6 +110,23 @@ service cloud.firestore {
             && d.keys().hasAll(['nickname', 'updatedAt'])
             && nickOk(d.nickname)
             && d.updatedAt == request.time;
+      }
+    }
+
+    // ── visits/{UTC day}: anonymous daily totals ────────────────────────────
+    // Only +1 steps on today's document. Not readable from the site: see them in the Firebase console.
+    match /visits/{day} {
+      allow read, delete: if false;
+      allow create: if day == utcDate(request.time) && visitOk({});
+      allow update: if day == utcDate(request.time) && visitOk(resource.data);
+
+      function step(old, f) {
+        let n = request.resource.data.get(f, 0);
+        return n is int && n - old.get(f, 0) >= 0 && n - old.get(f, 0) <= 1;
+      }
+      function visitOk(old) {
+        return request.resource.data.keys().hasOnly(['visitors', 'returning', 'players'])
+            && step(old, 'visitors') && step(old, 'returning') && step(old, 'players');
       }
     }
 

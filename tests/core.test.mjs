@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   utcDateStr, boardId, isDailyBoard, categoryOf, scoreDocId, cleanNickname, compareScores, isBetter,
-  validateSubmission, parseQueue, enqueue, MAX_NICK,
+  validateSubmission, parseQueue, enqueue, MAX_NICK, weekBoardId,
 } from '../online-core.js';
 
 const NOW = new Date('2026-10-31T23:30:00Z');
@@ -86,5 +86,17 @@ test('offline queue keeps one (the best) entry per board and survives bad JSON',
   assert.equal(q.length, 2);
   assert.equal(q.find(x => x.board === 'easy').time, 150);
   for (let i = 0; i < 30; i++) q = enqueue(q, ok({ board: 'daily-2026-10-' + String(i + 1).padStart(2, '0'), clues: 29 }));
-  assert.ok(q.length <= 10);
+  assert.ok(q.length <= 20);
+});
+
+test('weekly boards start on Monday (UTC) and only accept the current week', () => {
+  const at = s => new Date(s);
+  assert.equal(weekBoardId('medium', at('2026-12-22T22:00:00Z')), 'medium-w2026-12-21');
+  assert.equal(weekBoardId('hard', at('2026-12-27T23:59:59Z')), 'hard-w2026-12-21');
+  assert.equal(weekBoardId('hard', at('2026-12-28T00:00:00Z')), 'hard-w2026-12-28');
+  const s = { board: 'medium-w2026-12-21', time: 200, mistakes: 1, clues: 29, nickname: 'A' };
+  assert.equal(validateSubmission(s, at('2026-12-22T12:00:00Z')), null);
+  assert.equal(validateSubmission(s, at('2026-12-28T12:00:00Z')), null);
+  assert.equal(validateSubmission(s, at('2026-12-29T12:00:00Z')), 'date');
+  assert.equal(validateSubmission({ ...s, time: 30 }, at('2026-12-22T12:00:00Z')), 'time');
 });

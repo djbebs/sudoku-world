@@ -10,6 +10,7 @@
 <link rel="manifest" href="./sudoku.webmanifest">
 <title>Sudoku</title>
 <meta name="description" content="Free Sudoku. Daily challenges. Global leaderboard.">
+<link rel="canonical" href="https://djbebs.github.io/sudoku-world/sudoku.html">
 <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="assets/favicon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -576,6 +577,28 @@ h1 {
   background: linear-gradient(135deg, #7700ff, #ff00aa);
   color: #fff;
 }
+/* Pause (the Time box) and sound */
+#pause-btn { font: inherit; color: inherit; cursor: pointer; }
+#pause-btn:disabled { cursor: default; }
+#pause-btn .slabel, #pause-btn .sval { display: block; }
+.pause-ico { width: 0.5em; height: 0.6em; margin-left: 0.4em; fill: #66f0c4; }
+#pause-btn:disabled .pause-ico { display: none; }
+body.day .pause-ico { fill: #007a5a; }
+#pause-cover {
+  position: absolute; inset: 0; z-index: 15; border-radius: 18px; background: #0d0d1a;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  font-size: 1.7rem; font-weight: 900;
+}
+#pause-cover[hidden] { display: none; }
+body.day #pause-cover { background: #f5efe4; }
+#notes-toggle { flex: 1 1 70%; }
+#sound-btn {
+  flex: 0 0 auto; min-width: max(56px, calc(52px / var(--fit)));
+  background: #12122a; border: 2px solid rgba(255,255,255,0.16); border-radius: 10px;
+  color: inherit; font-size: max(1.15rem, calc(18px / var(--fit))); line-height: 1; cursor: pointer;
+}
+body.day #sound-btn { background: #ddd5c8; border-color: rgba(80,50,20,0.3); }
+#sound-btn:focus-visible, #pause-btn:focus-visible { outline: 3px solid #00ccff; outline-offset: 2px; }
 /* Release badges (one month, see updateFeatureBadges): a small amber pill straddling the top edge, above the button's own width so it never touches its neighbours.
    Decorative only: the empty alternative text keeps screen readers from reading it, and clicks go through to the button */
 .lang-toggle button, [data-new-label] { position: relative; }
@@ -698,6 +721,15 @@ body.day .lb-lvl.daily-lvl.active { background: linear-gradient(135deg, #ff9900,
 #sb-sub { font-size: 0.74rem; font-weight: 600; line-height: 1.35; color: rgba(255,255,255,0.62); }
 #sb-date { margin-top: 2px; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.13em; color: rgba(255,255,255,0.55); }
 #sb-date:empty { display: none; }
+#lb-range { display: flex; justify-content: center; gap: 4px; margin-top: 6px; }
+#lb-range[hidden] { display: none; }
+#lb-range .lb-lvl { padding: 6px 12px; font-size: 0.66rem; letter-spacing: 0.05em; }
+#sb-past { margin-bottom: 12px; text-align: center; }
+#sb-past[hidden] { display: none; }
+#sb-past p { margin-top: 6px; font-size: 0.68rem; line-height: 1.4; color: rgba(255,255,255,0.65); }
+body.day #sb-past p { color: rgba(44,31,14,0.75); }
+#share-desc.result { font-size: 0.95rem; font-weight: 700; color: #fff; }
+body.day #share-desc.result { color: #2c1f0e; }
 #sb-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
 #sb-stats[hidden] { display: none; }
 #sb-stats div { min-width: 0; padding: 7px 4px; border-radius: 10px; background: rgba(119,0,255,0.16); text-align: center; }
@@ -1022,6 +1054,10 @@ button.hm-day:not(.today):active { transform: scale(0.94); }
 button.hm-day.today { cursor: pointer; transition: box-shadow 0.2s, transform 0.15s; }
 button.hm-day.today:hover  { box-shadow: 0 0 0 2px #00ccff, 0 0 26px rgba(0,204,255,0.65); transform: scale(1.06); }
 button.hm-day.today:active { transform: scale(0.94); }
+.hm-day.late { border: 2px solid rgba(255,204,0,0.45); }
+.hm-day.late svg { width: 52%; height: 52%; fill: none; stroke: rgba(255,204,0,0.75); stroke-width: 2; }
+body.day .hm-day.late { border-color: rgba(201,138,0,0.55); }
+body.day .hm-day.late svg { stroke: #a87400; }
 body.day .hm-day { color: rgba(44,31,14,0.62); }
 body.day .hm-day.future { color: rgba(44,31,14,0.3); }
 body.day .hm-day.done { background: rgba(224,160,0,0.16); border-color: #c98a00; box-shadow: none; }
@@ -1486,6 +1522,7 @@ body.side-pad #numpad {
 }
 body.side-pad .num-btn { height: auto; }
 body.side-pad #notes-toggle { grid-column: 2 / 4; }
+body.side-pad #sound-btn { grid-column: 1 / 4; min-height: 40px; }
 body.side-pad #cand-tip::before { left: 68%; }
 /* One illustrated sheet per season. The clipped image covers the numeric
    fallback as soon as it loads, including on the small pencil marks. */
@@ -1629,12 +1666,12 @@ body.tablet:not(.side-pad) .note:nth-child(n+6) .season-art, body.tablet:not(.si
   <!-- Stats Row -->
   <div id="game-bar">
     <div id="stats">
+      <button type="button" class="sbox" id="pause-btn" disabled>
+        <span class="slabel" data-i18n="time">Time</span>
+        <span class="sval"><span id="timer-el">0:00</span><svg class="pause-ico" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0h3.4v12H0zM6.6 0H10v12H6.6z"/></svg></span>
+      </button>
       <div class="sbox">
-        <div class="slabel" data-i18n="time">Time</div>
-        <div class="sval" id="timer-el">0:00</div>
-      </div>
-      <div class="sbox">
-        <div class="slabel" data-i18n="best">Best</div>
+        <div class="slabel" id="best-label" data-i18n="best">Best</div>
         <div class="sval" id="best-el">--:--</div>
       </div>
       <div id="hearts-wrap">
@@ -1654,6 +1691,10 @@ body.tablet:not(.side-pad) .note:nth-child(n+6) .season-art, body.tablet:not(.si
   <div id="board-wrap">
     <div id="board"></div>
     <canvas id="splat" width="480" height="480"></canvas>
+    <div id="pause-cover" hidden>
+      <div data-i18n="paused">Paused</div>
+      <button type="button" class="ov-btn" id="pause-resume" data-i18n="resumeGame">Resume</button>
+    </div>
     <div id="overlay">
       <div id="ov-title">Game Over</div>
       <div id="ov-msg"></div>
@@ -1667,7 +1708,7 @@ body.tablet:not(.side-pad) .note:nth-child(n+6) .season-art, body.tablet:not(.si
         <button class="ov-btn ghost" id="ov-scores" data-i18n="sbTitle">Scoreboard</button>
         <button class="ov-btn" id="ov-newgame" data-i18n="newGame">New Game</button>
       </div>
-      <!-- Shown on a win only. Never opens by itself and never shares the score: sharing starts with the player's click. -->
+      <!-- Shown on a win only. Never opens by itself and never shares anything: the message with the time is sent only if the player clicks, then sends it. -->
       <div id="ov-invite">
         <div id="ov-invite-text"><b data-i18n="inviteBravo">🏆 Well done!</b> <span data-i18n="inviteText">Challenge your friends!</span></div>
         <button type="button" class="ov-btn ghost" id="ov-share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> <span data-i18n="share">Share</span></button>
@@ -1692,6 +1733,7 @@ body.tablet:not(.side-pad) .note:nth-child(n+6) .season-art, body.tablet:not(.si
       <span class="cand-label" data-i18n="candidates">Candidates</span>
       <span class="cand-box" aria-hidden="true">✓</span>
     </button>
+    <button type="button" id="sound-btn">🔊</button>
     <!-- Shown once, the first time the mode is switched on (flag in localStorage); never blocks the game -->
     <div id="cand-tip" role="status" hidden>
       <span data-i18n="candTip">Add possible numbers as small notes in cells.</span>
@@ -1722,8 +1764,13 @@ body.tablet:not(.side-pad) .note:nth-child(n+6) .season-art, body.tablet:not(.si
       <button type="button" role="tab" class="lb-lvl daily-lvl" data-level="daily" data-i18n="daily">Daily</button>
     </div>
     <!-- What the list below is: this device's history, or the best score of each player (Daily adds its UTC day) -->
+    <div id="lb-range" role="group" hidden>
+      <button type="button" class="lb-lvl" data-range="all" data-i18n="allTime">All time</button>
+      <button type="button" class="lb-lvl" data-range="week" data-i18n="thisWeek">This week</button>
+    </div>
     <div id="sb-mode"><div id="sb-sub"></div><div id="sb-date"></div></div>
     <dl id="sb-stats" hidden></dl>
+    <div id="sb-past" hidden><button type="button" class="ov-btn" id="sb-play-past" data-i18n="playPast">Play this puzzle</button><p data-i18n="latePuzzle"></p></div>
     <div id="lb-scroll">
       <div id="sb-head"><span>#</span><span data-i18n="sbPlayer">Player</span><span data-i18n="sbTime">Time</span><span>&#9829;</span></div>
       <ol id="sb-list"></ol>
@@ -1895,6 +1942,11 @@ const I18N = {
     dayBoard: label => label + ': see the leaderboard', dayEmpty: 'No scores for this day.',
     dayDone:    (label, today) => label + ', completed' + (today ? ' (today)' : ''),
     dayToday:   label => label + ', today: play the daily challenge',
+    pause: 'Pause', paused: 'Paused', resumeGame: 'Resume', soundOn: 'Sound on', soundOff: 'Sound off',
+    allTime: 'All time', thisWeek: 'This week', weekOf: d => 'Week of ' + d,
+    playPast: 'Play this puzzle', latePuzzle: 'Just for fun: not counted in rankings or your streak.',
+    dailyOf: d => 'the Daily Challenge of ' + d, aSudoku: level => 'a Sudoku (' + level + ')',
+    shareResult: (what, time) => 'I solved ' + what + ' in ' + time + '. Can you beat me?',
     digitsLeft: n => n + ' left',
     statWon: 'Games won', statAvg: 'Average', statBest: 'Best',
     streak: n => n + '-day streak', streakNone: 'Play today to start a streak',
@@ -1961,6 +2013,11 @@ const I18N = {
     dayBoard: label => label + NBSP + ': voir le classement', dayEmpty: 'Aucun score pour ce jour.',
     dayDone:    (label, today) => label + ', terminé' + (today ? ' (aujourd’hui)' : ''),
     dayToday:   label => label + ', aujourd’hui' + NBSP + ': jouer le défi',
+    pause: 'Pause', paused: 'En pause', resumeGame: 'Reprendre', soundOn: 'Son activé', soundOff: 'Son coupé',
+    allTime: 'Depuis le début', thisWeek: 'Cette semaine', weekOf: d => 'Semaine du ' + d,
+    playPast: 'Jouer cette grille', latePuzzle: 'Pour le plaisir' + NBSP + ': ne compte ni au classement ni dans votre série.',
+    dailyOf: d => 'le Défi du jour du ' + d, aSudoku: level => 'un Sudoku (' + level + ')',
+    shareResult: (what, time) => 'J’ai terminé ' + what + ' en ' + time + '. Tu fais mieux' + NBSP + '?',
     digitsLeft: n => 'reste ' + n,
     statWon: 'Gagnées', statAvg: 'Moyenne', statBest: 'Record',
     streak: n => n + (n > 1 ? ' jours' : ' jour') + ' de suite', streakNone: 'Jouez aujourd’hui pour démarrer une série',
@@ -2027,6 +2084,11 @@ const I18N = {
     dayBoard: label => label + ': zobacz ranking', dayEmpty: 'Brak wyników z tego dnia.',
     dayDone:    (label, today) => label + ', ukończone' + (today ? ' (dziś)' : ''),
     dayToday:   label => label + ', dziś: zagraj w wyzwanie dnia',
+    pause: 'Pauza', paused: 'Pauza', resumeGame: 'Wznów', soundOn: 'Dźwięk włączony', soundOff: 'Dźwięk wyłączony',
+    allTime: 'Od początku', thisWeek: 'Ten tydzień', weekOf: d => 'Tydzień od ' + d,
+    playPast: 'Zagraj w tę planszę', latePuzzle: 'Dla zabawy: nie liczy się do rankingu ani do serii.',
+    dailyOf: d => 'Wyzwanie dnia (' + d + ')', aSudoku: level => 'Sudoku (' + level + ')',
+    shareResult: (what, time) => what + ': mój czas to ' + time + '. Dasz radę szybciej?',
     digitsLeft: n => 'pozostało ' + n,
     statWon: 'Wygrane', statAvg: 'Średnia', statBest: 'Rekord',
     streak: n => n + (n === 1 ? ' dzień' : ' dni') + ' z rzędu', streakNone: 'Zagraj dziś, aby rozpocząć serię',
@@ -2463,6 +2525,7 @@ function generatePuzzleSeeded(diff, rng) {
 // and validate entries before resuming, without replaying sounds or scoring.
 const progressKey = 'sudoku-progress-v1';
 let gameSeed;
+let lateDay = null;   // 'YYYY-MM-DD' while a past Daily is played for fun: no score, statistics, streak or ranking
 function clearProgress() {
   try { localStorage.removeItem(progressKey); } catch (_) {}
 }
@@ -2474,7 +2537,7 @@ function saveProgress() {
   }
   try {
     localStorage.setItem(progressKey, JSON.stringify({
-      day: dailyMode ? dailyDate : null, difficulty, seed: gameSeed,
+      day: dailyMode ? dailyDate : null, late: lateDay, difficulty, seed: gameSeed,
       cells: board.flat(), marks: notes.flat().map(ns => [...ns]), mistakes, timerSecs, notesMode,
     }));
   } catch (_) { /* A full store should not interrupt a game. */ }
@@ -2484,14 +2547,16 @@ function resumeProgress() {
   try { saved = JSON.parse(localStorage.getItem(progressKey)); } catch (_) { return false; }
   if (!saved) return false;
   const {day, seed, cells, marks} = saved;
+  const late = saved.late ?? null;   // a past Daily played for fun
   if (!['easy','medium','hard'].includes(saved.difficulty) ||
       (day !== null && day !== getDailyDateStr()) ||
+      (late !== null && (day !== null || !/^\d{4}-\d{2}-\d{2}$/.test(late) || late >= getDailyDateStr() || seed !== strToSeed('sudoku-daily-' + late))) ||
       !Number.isInteger(seed) || seed < 0 || seed > 0xffffffff ||
       !Number.isSafeInteger(saved.timerSecs) || saved.timerSecs < 0 ||
       ![0,1,2].includes(saved.mistakes) ||
       !Array.isArray(cells) || cells.length !== 81 || !Array.isArray(marks) || marks.length !== 81) return false;
   const valid = n => Number.isInteger(n) && n >= 1 && n <= 9;
-  const generated = generatePuzzleSeeded(day ? 'medium' : saved.difficulty,
+  const generated = generatePuzzleSeeded(day || late ? 'medium' : saved.difficulty,
     mulberry32(day ? strToSeed('sudoku-daily-' + day) : seed));
   const clues = generated.puzzle.flat(), answers = generated.solution.flat();
   if (!cells.some((v,i) => !v && !clues[i]) ||
@@ -2500,7 +2565,7 @@ function resumeProgress() {
         (ns.length && (cells[i] || clues[i])))) return false;
 
   difficulty = saved.difficulty;
-  if (day) startDailyChallenge(generated); else newGame(generated, seed);
+  if (day) startDailyChallenge(generated); else newGame(generated, seed, late);
   for (let i = 0; i < 81; ++i) {
     const r = Math.floor(i / 9), c = i % 9;
     board[r][c] = cells[i];
@@ -2526,12 +2591,14 @@ function resumeProgress() {
 window.addEventListener('pagehide', saveProgress);
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveProgress(); });
 
-function newGame(restored = null, seed = Math.floor(Math.random() * 4294967296)) {
+function newGame(restored = null, seed = Math.floor(Math.random() * 4294967296), late = null) {
   if (!restored) clearProgress();
+  lateDay = late;
   gameSeed = seed;
   dailyMode = false;
-  document.querySelectorAll('.diff-btn:not(.daily-btn)').forEach(b => b.classList.toggle('active', b.dataset.diff === difficulty));
+  document.querySelectorAll('.diff-btn:not(.daily-btn)').forEach(b => b.classList.toggle('active', !lateDay && b.dataset.diff === difficulty));
   updateDailyBtn();
+  setPaused(false);
   stopTimer();
   ctx.clearRect(0, 0, BSIZ, BSIZ);
   canvas.style.cssText = '';
@@ -2539,7 +2606,7 @@ function newGame(restored = null, seed = Math.floor(Math.random() * 4294967296))
   overlay.classList.remove('on', 'win');
   scrollToTopIfStacked();
 
-  const gen = restored || generatePuzzleSeeded(difficulty, mulberry32(seed));
+  const gen = restored || generatePuzzleSeeded(lateDay ? 'medium' : difficulty, mulberry32(seed));
   puzzle   = gen.puzzle;
   solution = gen.solution;
   board    = Array.from({length:9}, () => Array(9).fill(0));
@@ -2655,7 +2722,7 @@ function selectSymbol(v, source = null) {
 }
 
 function onCellClick(r, c) {
-  if (gameOver || won || mistakes >= 3) return;
+  if (paused || gameOver || won || mistakes >= 3) return;
   startTimerIfNeeded();
   const value = getCellVal(r, c);
   // A filled square is a source, never a placement target, even during a streak.
@@ -2672,7 +2739,7 @@ function onCellClick(r, c) {
 // A vacant selected square takes priority over arming a new symbol. In pencil
 // mode keep the target available for several candidates in the same square.
 function onKeyValue(v) {
-  if (gameOver || won || mistakes >= 3 || completedDigits.has(v)) return;
+  if (paused || gameOver || won || mistakes >= 3 || completedDigits.has(v)) return;
   if (!v) {
     selectedNum = null;
     onNumInput(0);
@@ -2688,7 +2755,7 @@ function onKeyValue(v) {
 // INPUT — NUMBER ENTRY
 // ══════════════════════════════════════════════════════════════
 function onNumInput(v) {
-  if (gameOver || won || mistakes >= 3 || !selected) return;
+  if (paused || gameOver || won || mistakes >= 3 || !selected) return;
   startTimerIfNeeded();
 
   const {r, c} = selected;
@@ -2796,6 +2863,7 @@ function doWin() {
   won = true;
   clearProgress();
   stopTimer();
+  if (lateDay) { finishLate(); return; }
   recordWin(dailyMode ? 'daily' : difficulty, timerSecs);
   // Only a completed grid reaches here, so this is the only place a score can be created
   pendingScore = {
@@ -2821,7 +2889,21 @@ function doWin() {
       updateBest();
     }
   }
-  ovInfo = { kind: 'win', time: timerSecs, mistakes, newBest, rank: null };
+  ovInfo = { kind: 'win', time: timerSecs, mistakes, newBest, rank: null, share: { day: dailyMode ? dailyDate : null, level: difficulty } };
+  showWin();
+}
+
+// A past Daily finished: only remembered on this device, for the calendar. Nothing is ranked or counted.
+function finishLate() {
+  const key = 'sudoku-late-' + lateDay;
+  const best = +localStorage.getItem(key) || 0;
+  try { if (!best || timerSecs < best) localStorage.setItem(key, timerSecs); } catch (_) { /* storage full: not remembered */ }
+  updateBest();
+  ovInfo = { kind: 'win', time: timerSecs, mistakes, newBest: false, rank: null, late: true, share: { day: lateDay } };
+  showWin();
+}
+
+function showWin() {
   setTimeout(() => {
     if (!won) return;   // a new game was started during the delay
     overlay.classList.add('on', 'win');
@@ -2855,6 +2937,7 @@ function renderOverlay() {
   if (win) {
     let html = t('winMsg')(fmtTime(ovInfo.time), ovInfo.mistakes);
     if (ovInfo.newBest) html += '<br><span style="color:#ffdd00;font-weight:800">\u2605 ' + t('newBest') + '</span>';
+    if (ovInfo.late) html += '<br><small>' + t('latePuzzle') + '</small>';
     ovMsg.innerHTML = html;   // only numbers and fixed strings \u2014 no user input
   } else {
     ovMsg.textContent = t('loseMsg');
@@ -2972,6 +3055,7 @@ let lbLevel = null;
 try { const saved = sessionStorage.getItem('sudoku-lb-level'); if (LB_LEVELS.includes(saved)) lbLevel = saved; } catch (_) { /* storage blocked: not remembered */ }
 function lbLevelNow() { return lbLevel || (dailyMode ? 'daily' : difficulty); }
 let lbPastDay = null;   // 'YYYY-MM-DD' while the popup shows a past day picked in the calendar (display only, never used to save a score)
+let lbWeek = false;      // worldwide list on "This week" instead of "All time"
 let lbBefore = null;    // the tab and difficulty to go back to when that popup closes
 function lbDailyDate() { return lbPastDay || (dailyMode && dailyDate) || getDailyDateStr(); }   // the date of the Daily puzzle being played, else today (UTC)
 
@@ -3033,8 +3117,8 @@ function scoreRowEl(rankText, nameText, seconds, heartsLeft, isMe, ts) {
     const top = document.createElement('div');
     top.className = 'sb-who-top';
     top.append(name);
-    // The Daily board restarts every day, so everything on it is recent: no badge there
-    if (lbLevelNow() !== 'daily' && Date.now() - ts < NEW_ENTRY_MS) {
+    // The Daily and weekly boards restart, so everything on it is recent: no badge there
+    if (lbLevelNow() !== 'daily' && !weekShown() && Date.now() - ts < NEW_ENTRY_MS) {
       const badge = document.createElement('span');
       badge.className = 'sb-new';
       badge.textContent = t('newLabel');
@@ -3052,10 +3136,22 @@ function scoreRowEl(rankText, nameText, seconds, heartsLeft, isMe, ts) {
 // The line under the difficulty pills says what the list below is: this device's history (every game saved here, the same
 // player can appear several times) or, worldwide, the best score of each player. Easy / Medium / Hard are not repeated (the
 // active pill says it); Daily adds the UTC day of its board.
+function fmtDay(day, style = 'long') {   // 'YYYY-MM-DD' → "21 December", or "21 Dec"
+  return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: style, timeZone: 'UTC' }).format(new Date(day + 'T00:00:00Z'));
+}
 function renderSub() {
+  const week = weekShown();
+  const range = document.getElementById('lb-range');
+  range.hidden = !weekOffered();
+  range.querySelectorAll('button').forEach(b => {
+    const on = (b.dataset.range === 'week') === week;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  document.getElementById('sb-past').hidden = !(lbPastDay && lbLevelNow() === 'daily');
   renderStats();
   sbSubEl.textContent = t(worldShown() ? 'subWorld' : 'subLocal');
-  sbDateEl.textContent = lbLevelNow() !== 'daily' ? '' : lbPastDay
+  sbDateEl.textContent = week ? t('weekOf')(fmtDay(onlineApi().weekStart())) : lbLevelNow() !== 'daily' ? '' : lbPastDay
     ? new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(lbPastDay + 'T00:00:00Z'))
     : lbDailyDate() + ' (UTC)';
 }
@@ -3162,13 +3258,33 @@ ovForm.addEventListener('submit', e => {
 // ══════════════════════════════════════════════════════════════
 // TIMER
 // ══════════════════════════════════════════════════════════════
-function runTimer() { timerIv = setInterval(() => { timerSecs++; updateTimer(); }, 1000); }
+let paused = false;
+function runTimer() { timerIv = setInterval(() => { timerSecs++; updateTimer(); }, 1000); syncPause(); }
+function syncPause() {
+  const btn = document.getElementById('pause-btn');
+  btn.disabled = !timerIv && !paused;
+  btn.setAttribute('aria-pressed', String(paused));
+  btn.title = t(paused ? 'resumeGame' : 'pause');
+}
+// The grid is covered during a pause, so the clock cannot be stopped to think
+function setPaused(on) {
+  if (on && !timerIv) return;
+  const resume = paused && !on;
+  paused = on;
+  document.getElementById('pause-cover').hidden = !on;
+  document.getElementById('board').inert = on;
+  if (on) { stopTimer(); saveProgress(); }
+  else if (resume && timerStarted && !gameOver && !won && !timerIv) runTimer();
+  syncPause();
+}
 function startTimerIfNeeded() {
   if (timerStarted) return;
   timerStarted = true;
   runTimer();
+  const api = onlineApi();
+  if (api && api.countPlayer) api.countPlayer();   // daily total only, see online.js
 }
-function stopTimer() { clearInterval(timerIv); timerIv = null; }
+function stopTimer() { clearInterval(timerIv); timerIv = null; syncPause(); }
 
 function fmtTime(s) {
   const m   = Math.floor(s / 60);
@@ -3177,7 +3293,11 @@ function fmtTime(s) {
 }
 function updateTimer() { timerEl.textContent = fmtTime(timerSecs); }
 function updateBest() {
-  if (dailyMode) {
+  document.getElementById('best-label').textContent = lateDay ? fmtDay(lateDay, 'short') : t('best');   // which past day is being played
+  if (lateDay) {
+    const lb = +localStorage.getItem('sudoku-late-' + lateDay) || 0;
+    bestEl.textContent = lb ? fmtTime(lb) : '--:--';
+  } else if (dailyMode) {
     const db = +localStorage.getItem(getDailyKey('best')) || 0;
     bestEl.textContent = db ? fmtTime(db) : '--:--';
   } else {
@@ -3196,6 +3316,13 @@ function updateHearts() {
 // ══════════════════════════════════════════════════════════════
 // AUDIO  (Web Audio API — no external files, same as 2048)
 // ══════════════════════════════════════════════════════════════
+let soundOn = localStorage.getItem('sudoku-sound') !== 'off';
+function syncSound() {
+  const btn = document.getElementById('sound-btn');
+  btn.textContent = soundOn ? '🔊' : '🔇';
+  btn.title = t(soundOn ? 'soundOn' : 'soundOff');
+  btn.setAttribute('aria-label', btn.title);
+}
 let _ac = null;
 function getAC() {
   if (!_ac) _ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -3204,6 +3331,7 @@ function getAC() {
 }
 
 function playPlace() {
+  if (!soundOn) return;
   try {
     const a = getAC();
     const n = Math.floor(a.sampleRate * 0.05);
@@ -3219,6 +3347,7 @@ function playPlace() {
 }
 
 function playError() {
+  if (!soundOn) return;
   try {
     const a   = getAC();
     const osc = a.createOscillator();
@@ -3233,6 +3362,7 @@ function playError() {
 }
 
 function playComplete(v) {
+  if (!soundOn) return;
   try {
     const a    = getAC();
     const freq = Math.min(220 * Math.pow(1.12, v), 1800);
@@ -3248,6 +3378,7 @@ function playComplete(v) {
 }
 
 function playWin() {
+  if (!soundOn) return;
   try {
     const a = getAC();
     [440, 554, 659, 880].forEach((freq, i) => {
@@ -3266,6 +3397,7 @@ function playWin() {
 }
 
 function playLose() {
+  if (!soundOn) return;
   try {
     const a = getAC();
     [330, 247, 165].forEach((freq, i) => {
@@ -3469,9 +3601,17 @@ document.getElementById('ov-scores').addEventListener('click', () => openLb(dail
 
 // Share: top bar and win screen (opens the popup; nothing is shared until the player picks a button there)
 document.getElementById('share-open').addEventListener('click', () => openShare());
-document.getElementById('ov-share').addEventListener('click', () => openShare());
+document.getElementById('ov-share').addEventListener('click', () => openShare(ovInfo));
 
 // New Game
+document.getElementById('pause-btn').addEventListener('click', () => setPaused(!paused));
+document.getElementById('pause-resume').addEventListener('click', () => setPaused(false));
+document.getElementById('sound-btn').addEventListener('click', () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem('sudoku-sound', soundOn ? 'on' : 'off'); } catch (_) { /* not remembered */ }
+  syncSound();
+  playPlace();   // a short sound says it is back on (silent when it was just switched off)
+});
 document.getElementById('newbtn').addEventListener('click', () => newGame());
 document.getElementById('ov-newgame').addEventListener('click', () => newGame());
 
@@ -3579,6 +3719,9 @@ function applyLang() {
   ovName.placeholder = t('yourName');
   ovName.setAttribute('aria-label', t('yourName'));
   hintEl.textContent = t(isTouch ? 'hintTouch' : 'hint');
+  syncSound();
+  syncPause();
+  updateBest();
   document.querySelectorAll('.lang-toggle button').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
   renderOverlay();
   renderScores(sbHighlight);
@@ -3607,6 +3750,8 @@ function updateDailyBtn() {
 function startDailyChallenge(restored = null) {
   if (!restored) clearProgress();
   dailyMode = true;
+  lateDay = null;
+  setPaused(false);
   document.querySelectorAll('.diff-btn:not(.daily-btn)').forEach(b => b.classList.remove('active'));
   updateDailyBtn();
   stopTimer();
@@ -3700,7 +3845,7 @@ function renderHome(animate) {
   const todayIdx = now.getUTCFullYear() * 12 + now.getUTCMonth();
   const done = loadDoneDays();
 
-  let earliestIdx = todayIdx;
+  let earliestIdx = Math.min(todayIdx, 2026 * 12 + 10);   // November 2026: the first full month of Daily Challenges
   done.forEach(s => { earliestIdx = Math.min(earliestIdx, +s.slice(0, 4) * 12 + (+s.slice(5, 7) - 1)); });
   const viewIdx = Math.min(Math.max(homeY * 12 + homeM, earliestIdx), todayIdx);
   homeY = Math.floor(viewIdx / 12);
@@ -3720,14 +3865,15 @@ function renderHome(animate) {
     const isDone   = done.has(homeY + '-' + mm + '-' + String(d).padStart(2, '0'));
     const isToday  = viewIdx === todayIdx && d === todayD;
     const isFuture = viewIdx === todayIdx && d > todayD;
+    const isLate   = !isDone && !isToday && !!localStorage.getItem('sudoku-late-' + homeY + '-' + mm + '-' + String(d).padStart(2, '0'));
     if (isDone) doneThisMonth++;
     if (isDone && isToday) todayDone = true;
 
     const label = dateFmt.format(new Date(Date.UTC(homeY, homeM, d)));
     const cell = document.createElement(isFuture ? 'span' : 'button');
-    cell.className = 'hm-day' + (isDone ? ' done' : '') + (isToday ? ' today' : '') + (isFuture ? ' future' : '');
+    cell.className = 'hm-day' + (isDone ? ' done' : isLate ? ' late' : '') + (isToday ? ' today' : '') + (isFuture ? ' future' : '');
     cell.style.setProperty('--i', lead + d);
-    if (isDone) {
+    if (isDone || isLate) {
       cell.innerHTML = STAR_SVG;
     } else {
       cell.textContent = d;
@@ -3793,7 +3939,7 @@ function showHome() {
 function showGame() {
   document.body.classList.remove('home-open');
   fitScreen();
-  if (timerStarted && !gameOver && !won && !timerIv) runTimer();   // resume a paused game
+  if (timerStarted && !gameOver && !won && !timerIv && !paused) runTimer();   // back from the calendar
 }
 
 function playFromHome() {
@@ -3843,7 +3989,10 @@ let olMineTried = false;
 let olSlowTimer = null;
 
 function onlineApi() { const o = window.SudokuOnline; return o && o.available ? o : null; }
-function onlineBoard() { const level = lbLevelNow(); return level === 'daily' ? 'daily-' + lbDailyDate() : level; }
+function onlineBoard() { const level = lbLevelNow(); return level === 'daily' ? 'daily-' + lbDailyDate() : weekShown() ? onlineApi().weekBoard(level) : level; }
+// "This week": Easy / Medium / Hard boards that restart every Monday (UTC); offered once online.js says they are switched on
+function weekOffered() { const api = onlineApi(); return !!(api && api.weekBoard) && worldShown() && lbLevelNow() !== 'daily'; }
+function weekShown() { return lbWeek && weekOffered(); }
 // Listen only while the worldwide list is actually on screen, i.e. the popup is open (saves Firestore reads)
 function onlineWanted() {
   return !!onlineApi() && sbTab === 'world' && !document.hidden && !lbModal.hidden;
@@ -4089,15 +4238,25 @@ document.querySelectorAll('#sb-levels button').forEach(b => b.addEventListener('
 // page that is shared. So each language has its own static page (en/, fr/, pl/index.html) and that is the link we share.
 const SHARE_URL = { en: 'https://djbebs.github.io/sudoku-world/en/', fr: 'https://djbebs.github.io/sudoku-world/fr/', pl: 'https://djbebs.github.io/sudoku-world/pl/' };
 let shareStatusTimer = null;
+let shareInfo = null;     // the win being shared (null: the game in general)
+function shareMessage() {
+  if (!shareInfo || !shareInfo.share) return '';
+  const { day, level } = shareInfo.share;
+  return t('shareResult')(day ? t('dailyOf')(fmtDay(day)) : t('aSudoku')(t(level)), fmtTime(shareInfo.time));
+}
 
 function renderShare() {
   const url = SHARE_URL[lang];
+  const result = shareMessage();
+  const desc = document.getElementById('share-desc');
+  desc.textContent = result ? '“' + result + '”' : t('shareDesc');
+  desc.classList.toggle('result', !!result);
   // Facebook's public link-share URL (no app id, no login SDK). Only the link is passed: the text of the post is the
   // visitor's own, and the title / description / image come from the page's Open Graph tags.
   shareFbEl.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
   // WhatsApp's official "send" link: opens the app on a phone and WhatsApp Web / Desktop on a computer.
   // (Not wa.me: its redirect replaces every emoji — the 🧩 of the message — by "�", api.whatsapp.com keeps them.)
-  shareWaEl.href = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(t('shareWaMsg') + url);
+  shareWaEl.href = 'https://api.whatsapp.com/send?text=' + encodeURIComponent((result ? '🧩 ' + result + '\n\n' : t('shareWaMsg')) + url);
   // Messenger has no public web share URL without a Facebook app id (and so a developer account), which this project avoids.
   // On a phone its own link opens the app on the share screen; on a computer the button opens messenger.com and copies the link.
   if (onPhone()) { shareMsEl.href = 'fb-messenger://share/?link=' + encodeURIComponent(url); shareMsEl.removeAttribute('target'); }
@@ -4149,8 +4308,9 @@ async function copyShareLink(done = t('shareCopied'), from = shareCopyBtn, keep 
   shareSay(t('shareManual'), true);
 }
 
-function openShare() {
+function openShare(info = null) {
   if (!shareModal.hidden) return;
+  shareInfo = info;
   shareSay('');
   shareManualEl.classList.remove('on');
   renderShare();
@@ -4194,6 +4354,17 @@ document.querySelectorAll('#sb-tabs button').forEach(b => b.addEventListener('cl
   syncOnline(true);
   renderOnline();
 }));
+document.querySelectorAll('#lb-range button').forEach(b => b.addEventListener('click', () => {
+  lbWeek = b.dataset.range === 'week';
+  renderScores(sbHighlight);
+}));
+document.getElementById('sb-play-past').addEventListener('click', () => {
+  const day = lbPastDay;
+  closeLb();
+  stopTimer();
+  newGame(null, strToSeed('sudoku-daily-' + day), day);
+  showGame();
+});
 document.getElementById('ol-refresh').addEventListener('click', () => syncOnline(true));
 document.addEventListener('visibilitychange', () => syncOnline());
 window.addEventListener('online',  () => syncOnline(true));    // connection is back: reconnect the list

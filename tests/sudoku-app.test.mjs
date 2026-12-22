@@ -426,3 +426,58 @@ test('keypad counts, statistics and daily streak read the saved data without cha
   assert.deepEqual(stats().easy,{won:4,time:540,best:90});
   for(const [k,value] of before) assert.equal(storage.get(k),value,k);
 });
+
+test('a past Daily played for fun changes no score, statistic, streak or ranking, and survives a reload', () => {
+  const storage=new Map([['sudoku-daily-2026-12-01-done','1'],['sudoku-best-medium','90'],['sudoku-scores-medium','[]']]);
+  const before=new Map(storage);
+  const {js,cell,key}=game({storage});
+  js("startDailyChallenge(); newGame(null, strToSeed('sudoku-daily-2026-12-02'), '2026-12-02')");
+  assert.equal(js('dailyMode'),false);
+  const same=js("JSON.stringify(generatePuzzleSeeded('medium', mulberry32(strToSeed('sudoku-daily-2026-12-02'))).puzzle)");
+  assert.equal(js('JSON.stringify(puzzle)'),same);
+  const i=js('puzzle.flat().indexOf(0)');
+  cell(i); key(js('solution.flat()')[i]);
+  const again=game({storage});
+  assert.equal(again.js('lateDay'),'2026-12-02');
+  assert.equal(again.js('JSON.stringify(puzzle)'),same);
+  again.js('timerSecs=77; doWin()');
+  assert.equal(again.js('pendingScore'),null);
+  assert.equal(storage.get('sudoku-late-2026-12-02'),'77');
+  assert.ok(!storage.has('sudoku-stats-v1') && !storage.has('sudoku-daily-2026-12-02-done'));
+  for(const [k,value] of before) assert.equal(storage.get(k),value,k);
+  again.js('newGame()');
+  assert.equal(again.js('lateDay'),null);
+});
+
+test('pause covers the grid, stops the clock and blocks input; sound choice is remembered; a win can be shared', () => {
+  const storage=new Map();
+  const {js,find,click,cell,key}=game({storage});
+  js('newGame(null,42)');
+  assert.ok(find('#pause-btn').disabled);
+  const i=js('puzzle.flat().indexOf(0)'), v=js('solution.flat()')[i];
+  cell(i);
+  assert.ok(!find('#pause-btn').disabled);
+  click('#pause-btn');
+  assert.ok(js('paused') && js('timerIv')===null && !find('#pause-cover').hidden);
+  key(v);
+  assert.equal(js('board.flat()')[i],0);
+  js('window.scrollTo=()=>{}; showHome(); showGame()');
+  assert.equal(js('timerIv'),null);
+  click('#pause-resume');
+  assert.ok(!js('paused') && js('timerIv')!==null && find('#pause-cover').hidden);
+  key(v);
+  assert.equal(js('board.flat()')[i],v);
+  click('#pause-btn'); click('#newbtn');
+  assert.ok(!js('paused') && find('#pause-cover').hidden);
+
+  click('#sound-btn');
+  assert.equal(storage.get('sudoku-sound'),'off');
+  assert.equal(game({storage}).js('soundOn'),false);
+
+  click('#header [data-lang=en]');
+  js('difficulty="medium"; newGame(null,42); timerSecs=402; doWin()');
+  js('openShare(ovInfo)');
+  assert.match(decodeURIComponent(decodeURIComponent(find('#share-wa').href)),/I solved a Sudoku \(Medium\) in 6:42\. Can you beat me/);
+  js('window.removeEventListener=()=>{}; closeShare(); openShare()');
+  assert.match(decodeURIComponent(decodeURIComponent(find('#share-wa').href)),/No ads\. Just Sudoku\./);
+});

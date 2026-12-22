@@ -119,7 +119,7 @@ test('the game builds the Facebook / WhatsApp links from the public share pages 
   const g = read('sudoku.html');
   assert.ok(g.includes("en: 'https://djbebs.github.io/sudoku-world/en/'") && g.includes("fr: 'https://djbebs.github.io/sudoku-world/fr/'") && g.includes("pl: 'https://djbebs.github.io/sudoku-world/pl/'"));
   assert.ok(g.includes("'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url)"), 'Facebook: public link-share URL');
-  assert.ok(g.includes("'https://api.whatsapp.com/send?text=' + encodeURIComponent(t('shareWaMsg') + url)"), 'WhatsApp: official send link (wa.me would turn the emoji into �)');
+  assert.ok(g.includes("'https://api.whatsapp.com/send?text=' + encodeURIComponent((result ? '🧩 ' + result + '\\n\\n' : t('shareWaMsg')) + url)"), 'WhatsApp: official send link (wa.me would turn the emoji into �)');
   // Messenger: the app's own share link on a phone, messenger.com on a computer — never Facebook's "Send dialog", which needs an app id
   assert.ok(g.includes("'fb-messenger://share/?link=' + encodeURIComponent(url)"), 'Messenger: app share link on a phone');
   assert.ok(g.includes("shareMsEl.href = 'https://www.messenger.com/'"), 'Messenger: messenger.com on a computer');

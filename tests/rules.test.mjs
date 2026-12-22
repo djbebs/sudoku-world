@@ -3,7 +3,7 @@ import test, { before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, collection, query, where, orderBy, limit, serverTimestamp, Timestamp, increment } from 'firebase/firestore';
 
 const rules = readFileSync(fileURLToPath(new URL('../firestore.rules', import.meta.url)), 'utf8');
 let env;
@@ -194,4 +194,43 @@ test('players/{uid}: shape and rate limit', async () => {
     await setDoc(doc(ctx.firestore(), 'players', 'alice'), { nickname: 'Alice', updatedAt: hourAgo() });
   });
   await assertSucceeds(setDoc(doc(db, 'players', 'alice'), { nickname: 'Alice2', updatedAt: serverTimestamp() }));
+});
+
+// ── weekly boards ───────────────────────────────────────────────────────────
+const monday = (offsetWeeks = 0) => { const d = new Date(); return new Date(d.getTime() - ((d.getUTCDay() + 6) % 7 + 7 * offsetWeeks) * 86400000).toISOString().slice(0, 10); };
+test('weekly boards: this week only, with the limits of their difficulty', async () => {
+  const db = dbOf('alice');
+  await assertSucceeds(put(db, 'alice', { board: 'easy-w' + monday(), clues: 37 }));
+  await assertSucceeds(put(db, 'alice', { board: 'medium-w' + monday(), clues: 29, time: 200 }));
+  await assertSucceeds(put(db, 'alice', { board: 'hard-w' + monday(), clues: 24, time: 400 }));
+  await assertFails(put(db, 'alice', { board: 'medium-w' + monday(2), clues: 29, time: 200 }));
+  await assertFails(put(db, 'alice', { board: 'medium-w' + monday(-1), clues: 29, time: 200 }));
+  await assertFails(put(db, 'bob', { board: 'medium-w' + monday(), clues: 29, time: 200 }));
+  await assertFails(put(dbOf('bob'), 'bob', { board: 'hard-w' + monday(), clues: 24, time: 59 }));
+  await assertFails(put(dbOf('bob'), 'bob', { board: 'hard-w' + monday(), clues: 37, time: 400 }));
+  await assertFails(put(dbOf('bob'), 'bob', { board: 'daily-w' + monday(), clues: 29, time: 400 }));
+  await assertFails(put(dbOf('bob'), 'bob', { board: 'medium-w' + monday() + '-w1', clues: 29, time: 400 }) );
+  await seed('carol', { board: 'medium-w' + monday(), clues: 29, time: 300 });
+  await assertSucceeds(put(dbOf('carol'), 'carol', { board: 'medium-w' + monday(), clues: 29, time: 250 }));
+  await assertFails(deleteDoc(doc(dbOf('carol'), 'scores', 'medium-w' + monday() + '_carol')));
+});
+
+// ── visitor totals ──────────────────────────────────────────────────────────
+test('visitor totals only go up by one, today, and cannot be read or deleted', async () => {
+  const visit = day => doc(anon(), 'visits', day);
+  const up = (day, ...fields) => setDoc(visit(day), Object.fromEntries(fields.map(f => [f, increment(1)])), { merge: true });
+  await assertSucceeds(up(utc(), 'visitors'));
+  await assertSucceeds(up(utc(), 'visitors', 'returning'));
+  await assertSucceeds(up(utc(), 'players'));
+  await assertFails(up(utc(-1), 'visitors'));
+  await assertFails(up(utc(), 'admin'));
+  await assertFails(setDoc(visit(utc()), { visitors: 500 }, { merge: true }));
+  await assertFails(setDoc(visit(utc()), { visitors: 0 }, { merge: true }));
+  await assertFails(setDoc(visit(utc()), { players: 1 }));
+  await assertFails(getDoc(visit(utc())));
+  await assertFails(deleteDoc(visit(utc())));
+  await env.withSecurityRulesDisabled(async ctx => {
+    const d = (await getDoc(doc(ctx.firestore(), 'visits', utc()))).data();
+    if (d.visitors !== 2 || d.returning !== 1 || d.players !== 1) throw new Error(JSON.stringify(d));
+  });
 });

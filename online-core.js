@@ -12,10 +12,15 @@ export const MIN_TIME = { easy: 30, medium: 45, hard: 60, daily: 45 };   // belo
 export const CLUE_RANGE = { easy: [37, 41], medium: [29, 33], hard: [23, 30], daily: [29, 33] };
 
 const DAILY_RE = /^daily-\d{4}-\d{2}-\d{2}$/;
-const QUEUE_MAX = 10;
+const WEEK_RE = /^(easy|medium|hard)-w(\d{4}-\d{2}-\d{2})$/;
+const QUEUE_MAX = 20;
 
 // "YYYY-MM-DD" in UTC, so every device gets the same Daily Challenge on the same date
 export function utcDateStr(d = new Date()) { return d.toISOString().slice(0, 10); }
+
+// Weekly boards, one per difficulty, named after their Monday (UTC): 'medium-w2026-12-21'
+export function weekStartStr(d = new Date()) { return utcDateStr(new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 86400000)); }
+export function weekBoardId(level, d = new Date()) { return level + '-w' + weekStartStr(d); }
 
 export function isDailyBoard(board) { return DAILY_RE.test(board); }
 export function categoryOf(board) { return isDailyBoard(board) ? 'daily' : board; }
@@ -43,8 +48,11 @@ export function isBetter(next, prev) {
 export function validateSubmission(s, now = new Date()) {
   if (!s || typeof s !== 'object') return 'invalid';
   const { board, time, mistakes, clues, nickname } = s;
-  const cat = DIFFICULTIES.includes(board) ? board : isDailyBoard(board) ? 'daily' : null;
+  const week = WEEK_RE.exec(board);
+  const cat = DIFFICULTIES.includes(board) ? board : isDailyBoard(board) ? 'daily' : week ? week[1] : null;
   if (!cat) return 'board';
+  // this week, or last week during its first day (a game finished around midnight on Sunday, or sent a little late)
+  if (week && week[2] !== weekStartStr(now) && week[2] !== weekStartStr(new Date(now.getTime() - 86400000))) return 'date';
   if (cat === 'daily') {
     const today = utcDateStr(now);
     const yesterday = utcDateStr(new Date(now.getTime() - 86400000));

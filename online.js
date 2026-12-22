@@ -7,6 +7,9 @@
 // The Firebase SDK is downloaded lazily — only when the leaderboard is actually needed.
 
 import { firebaseConfig, appCheckSiteKey } from './firebase-config.js';
+// Newer names are read through the module object: a browser may still hold an older copy of these files for a few minutes
+import * as config from './firebase-config.js';
+import * as core from './online-core.js';
 import {
   TOP_N, MAX_NICK, cleanNickname, scoreDocId, isBetter, validateSubmission, parseQueue, enqueue,
 } from './online-core.js';
@@ -29,6 +32,7 @@ const placeholder = v => !v || /^YOUR_/.test(v);
 const configured = useEmulator || (!placeholder(cfg.apiKey) && !placeholder(cfg.projectId) && !placeholder(cfg.appId));
 const httpOrigin = location.protocol === 'http:' || location.protocol === 'https:';   // Firebase Auth needs one
 const available = configured && httpOrigin;
+const extras = available && !!core.weekBoardId && (useEmulator || config.onlineExtras === true);   // weekly boards + visitor count
 if (!available) console.info('[online] Worldwide leaderboard is off:', !httpOrigin ? 'open the page over http(s), not file://' : 'fill in firebase-config.js');
 
 // ── errors → what the UI should say ───────────────────────────────────────────
@@ -100,10 +104,11 @@ async function doSyncNickname(nick, S) {
   const { db, fs, uid } = S;
   await fs.setDoc(fs.doc(db, 'players', uid), { nickname: nick, updatedAt: fs.serverTimestamp() });
 
-  // Only the entries that can still be on a visible board: the 3 personal bests + today's and yesterday's Daily
+  // Only the entries that can still be on a visible board: the 3 personal bests, today's and yesterday's Daily, this week
   const now = Date.now();
   const day = d => new Date(d).toISOString().slice(0, 10);
-  const ids = ['easy', 'medium', 'hard', 'daily-' + day(now), 'daily-' + day(now - 86400000)].map(b => scoreDocId(b, uid));
+  const ids = ['easy', 'medium', 'hard', 'daily-' + day(now), 'daily-' + day(now - 86400000),
+    ...(extras ? ['easy', 'medium', 'hard'].map(l => core.weekBoardId(l)) : [])].map(b => scoreDocId(b, uid));
   const snap = await fs.getDocs(fs.query(fs.collection(db, 'scores'), fs.where(fs.documentId(), 'in', ids)));
   const stale = snap.docs.filter(d => d.data().nickname !== nick);
   if (stale.length) {
@@ -159,6 +164,16 @@ async function writeScore(sub, S) {
 }
 
 async function submit(sub) {
+  const res = submitOne(sub);
+  // Easy / Medium / Hard results also run for the week. The win screen only waits for, and only reports, the main ranking.
+  if (extras && sub && core.DIFFICULTIES.includes(sub.board)) {
+    const week = { ...sub, board: core.weekBoardId(sub.board) };
+    res.then(r => { if (r.status !== 'invalid') return submitOne(week, false); }).catch(() => {});
+  }
+  return res;
+}
+
+async function submitOne(sub, withRank = true) {
   const nickname = cleanNickname(sub && sub.nickname);
   const entry = { board: sub && sub.board, time: sub && sub.time, mistakes: sub && sub.mistakes, clues: sub && sub.clues, nickname };
   const bad = validateSubmission(entry);
@@ -167,7 +182,7 @@ async function submit(sub) {
   try {
     const S = await ensureReady();
     const res = await writeScore(entry, S);
-    try { res.mine = await getMine(entry.board); } catch (_) { /* rank is a bonus */ }
+    if (withRank) try { res.mine = await getMine(entry.board); } catch (_) { /* rank is a bonus */ }
     return res;
   } catch (err) {
     const kind = classify(err);
@@ -228,14 +243,39 @@ function subscribe(board, cb) {
   return () => { cancelled = true; if (unsub) unsub(); };
 }
 
+// ── visitor count ─────────────────────────────────────────────────────────────
+// Daily totals only, in visits/{UTC day}: how many devices opened the game, how many of them had been here before, how many
+// played. No identifier, no nickname, nothing about the visitor. One small request a day per device, without loading the SDK.
+async function countToday(field, more = []) {
+  if (!extras || navigator.webdriver && !useEmulator) return;
+  const day = core.utcDateStr(), key = 'sudoku-count-' + field;
+  try {
+    if (localStorage.getItem(key) === day) return;
+    const name = `projects/${cfg.projectId}/databases/(default)/documents`;
+    const res = await fetch(`${useEmulator ? 'http://127.0.0.1:8080' : 'https://firestore.googleapis.com'}/v1/${name}:commit?key=${cfg.apiKey}`, {
+      method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ writes: [{ transform: {
+        document: `${name}/visits/${day}`,
+        fieldTransforms: [field, ...more].map(fieldPath => ({ fieldPath, increment: { integerValue: '1' } })),
+      } }] }),
+    });
+    if (res.ok) localStorage.setItem(key, day);
+  } catch (_) { /* offline or blocked: not counted */ }
+}
+
 // ── public API ────────────────────────────────────────────────────────────────
 window.SudokuOnline = {
   available, maxNick: MAX_NICK, topN: TOP_N,
   cleanNickname, getNickname, setNickname,
   subscribe, submit, getMine, flushQueue,
+  ...(extras ? { weekBoard: l => core.weekBoardId(l), weekStart: () => core.weekStartStr() } : {}),
+  countPlayer: () => countToday('players'),
   pendingCount: () => parseQueue(localStorage.getItem(LS_QUEUE)).length,
   userId: () => ensureReady().then(S => S.uid),
 };
+
+// Anything the game saved before today's first visit means this device has been here before
+if (extras) countToday('visitors', ['sudoku-player-name', 'sudoku-count-visitors', 'sudoku-nick-asked', 'sudoku-stats-v1'].some(k => localStorage.getItem(k)) ? ['returning'] : []);
 
 if (available) {
   window.addEventListener('online', () => { flushQueue(); });
