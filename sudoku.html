@@ -1341,14 +1341,12 @@ body.stack #symbols-open { font-size: max(1rem, calc(14 * var(--u))); min-width:
 body.stack #game-bar #hearts-wrap { padding-inline: 1px; }
 .symbol-icon { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2.35; stroke-linecap: round; stroke-linejoin: round; display: block; margin: auto; pointer-events: none; }
 .symbol-icon .tint { fill: currentColor; fill-opacity: .22; }
-.symbol-icon[data-pack="premium"] { stroke-width: 2; }
 .cell-num .symbol-icon { width: 35px; height: 35px; }
 .note .symbol-icon { width: 14px; height: 14px; stroke-width: 3; }
 .notes-grid { position: absolute; inset: 0; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(3,minmax(0,1fr)); }
 .note { min-width: 0; min-height: 0; }
 #symbols-open .symbol-icon { width: 1.65em; height: 1.65em; }
 body:not(.day) .sd-cell:not(.given) .symbol-icon { color: var(--tone); }
-body:not(.day) .sd-cell:not(.given) .symbol-icon[data-pack="premium"] { color: var(--accent); }
 body.day .sd-cell:not(.given) .symbol-icon { color: #005c69; }
 .num-btn.num-selected { color: #fff; }
 .num-btn.num-selected.completed { opacity: .85; }
@@ -1373,7 +1371,7 @@ body.day .sd-cell:not(.given) .symbol-icon { color: #005c69; }
 #pack-list button[aria-pressed="true"] .pack-name::before { content: "✓ "; }
 .preview { gap: 7px; font-size: 18px; font-weight: 800; }
 .preview .symbol-icon { width: 25px; height: 25px; }
-.preview .symbol-icon:not([data-pack="premium"]) { color: var(--tone); }
+.preview .symbol-icon { color: var(--tone); }
 body.day .preview .symbol-icon { color: #006277; }
 #options p, #install-steps { font-size: 14px; color: var(--quiet); line-height: 1.5; margin: 16px 2px; }
 #install-steps { padding-left: 24px; font-size: 16px; }
@@ -1458,6 +1456,31 @@ body.side-pad #numpad {
 body.side-pad .num-btn { height: auto; }
 body.side-pad #notes-toggle { grid-column: 2 / 4; }
 body.side-pad #cand-tip::before { left: 68%; }
+/* One illustrated sheet per season. The clipped image covers the numeric
+   fallback as soon as it loads, including on the small pencil marks. */
+.season-art {
+  display: grid; place-items: center; position: relative; overflow: hidden;
+  width: 36px; height: 36px; flex: none; margin: auto; border-radius: 14%;
+  pointer-events: none; line-height: 1;
+}
+.season-art::before { content: attr(data-value); }
+.season-art img { position: absolute; max-width: none; height: auto; }
+.cell-num .season-art { width: 41px; height: 41px; }
+.note .season-art { width: 15px; height: 15px; }
+body.tablet:not(.side-pad) .cell-num .season-art { width: 48px; height: 48px; }
+body.tablet:not(.side-pad) .note .season-art { width: 18px; height: 18px; }
+#symbols-open .season-art { width: 1.75em; height: 1.75em; margin: 0; }
+.preview .season-art { width: 29px; height: 29px; }
+body:not(.day) .sd-cell:not(.selected):not(.highlight) .season-art { mix-blend-mode: screen; }
+.sd-cell:not(.given) .season-entry::after {
+  content: ''; position: absolute; right: 2px; bottom: 2px; border-radius: 50%;
+  width: 6px; height: 6px; background: var(--accent); box-shadow: 0 0 0 1px var(--face);
+}
+#pack-list .season-caption { display: block; color: var(--quiet); font-size: 12px; font-weight: 500; }
+#pack-list [data-mode="seasonal"] .preview { flex: none; }
+@media(max-width: 359px) {
+  #pack-list .preview .season-art { width: 24px; height: 24px; }
+}
 </style>
 </head>
 <body class="booting">
@@ -1720,7 +1743,7 @@ body.side-pad #cand-tip::before { left: 68%; }
   </form>
 </div>
 
-<!-- Shared vector artwork. Every pack uses the same helicopter for value one. -->
+<!-- Shared vector artwork. Both icon modes use a helicopter for value one. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <g id="art-heli">
@@ -1742,11 +1765,6 @@ body.side-pad #cand-tip::before { left: 68%; }
     <g id="art-butterfly"><path d="m12 3 4 6 4-6m-4 6v17"/><path fill="currentColor" stroke="none" d="M15 13C1-5-3 11 6 17c-8 9 4 17 9 6Zm2 0C31-5 35 11 26 17c8 9-4 17-9 6Z"/></g>
     <g id="art-cactus"><path class="tint" d="M13 29v-8Q3 21 3 14v-3a2.6 2.6 0 0 1 5.2 0v3q0 2 4.8 2V6a3 3 0 0 1 6 0v13q5 0 5-3v-3a2.5 2.5 0 0 1 5 0v4q0 7-10 7v5Z"/></g>
     <g id="art-guitar"><path class="tint" d="M4 27c-3-3-2-8 1-9 5-1 3-6 8-6s9 6 6 10c-2 2-4 0-5 4-1 4-7 4-10 1Z"/><path d="M17 15 28 4m-4 0 4 4"/><circle cx="12" cy="20" r="2"/></g>
-    <g id="art-mountain"><path d="M2 27 13 5l6 12 4-6 7 16ZM9 14l4 3 4-3"/></g>
-    <g id="art-star"><path d="m16 3 4 8 9 1-6.5 7 1.5 9-8-4-8 4 1.5-9L3 12l9-1Z"/></g>
-    <g id="art-leaf"><path d="M8 25C-1 9 17 9 27 3c1 14-2 27-19 22Zm-4 4 16-16"/></g>
-    <g id="art-flash"><path d="M19 2 5 18h9l-2 12 15-17h-9Z"/></g>
-    <g id="art-music"><path d="M11 24V8l16-4v16M11 13l16-4"/><g fill="currentColor"><ellipse cx="7" cy="25" rx="4" ry="3"/><ellipse cx="23" cy="21" rx="4" ry="3"/></g></g>
   </defs>
 </svg>
 <dialog id="options" aria-labelledby="options-title">
@@ -1802,8 +1820,8 @@ const plPlural = (n, one, few, many) => n === 1 ? one : (n % 10 >= 2 && n % 10 <
 const I18N = {
   en: {
     symbolTip: 'Mark possible symbols in an empty square.',
-    symbols: 'Symbols', digits: 'Numbers', letters: 'Letters', objects: 'Odd objects', premium: 'Minimal', erase: 'Erase',
-    iconNames: {heli:'Helicopter', rocket:'Rocket', mushroom:'Mushroom', gem:'Diamond', anchor:'Anchor', key:'Key', butterfly:'Butterfly', cactus:'Cactus', guitar:'Guitar', mountain:'Mountain', star:'Star', leaf:'Leaf', flash:'Lightning', music:'Music'},
+    symbols: 'Symbols', digits: 'Numbers', letters: 'Letters', objects: 'Odd objects', seasonCaption: 'Seasonal', erase: 'Erase',
+    iconNames: {heli:'Helicopter', rocket:'Rocket', mushroom:'Mushroom', gem:'Diamond', anchor:'Anchor', key:'Key', butterfly:'Butterfly', cactus:'Cactus', guitar:'Guitar'},
     newLabel: 'NEW',
     pickHelp: 'Tap a symbol to highlight all matches. Pick a cell first to enter once, or a symbol first to repeat it. Tap the same key to stop.',
     resumeHelp: 'Your game is saved on this device. You can play offline after the first download.',
@@ -1868,8 +1886,8 @@ const I18N = {
   },
   fr: {
     symbolTip: 'Indique les symboles possibles dans une case vide.',
-    symbols: 'Symboles', digits: 'Chiffres', letters: 'Lettres', objects: 'Objets insolites', premium: 'Minimaliste', erase: 'Effacer',
-    iconNames: {heli:'Hélicoptère', rocket:'Fusée', mushroom:'Champignon', gem:'Diamant', anchor:'Ancre', key:'Clé', butterfly:'Papillon', cactus:'Cactus', guitar:'Guitare', mountain:'Montagne', star:'Étoile', leaf:'Feuille', flash:'Éclair', music:'Musique'},
+    symbols: 'Symboles', digits: 'Chiffres', letters: 'Lettres', objects: 'Objets insolites', seasonCaption: 'De saison', erase: 'Effacer',
+    iconNames: {heli:'Hélicoptère', rocket:'Fusée', mushroom:'Champignon', gem:'Diamant', anchor:'Ancre', key:'Clé', butterfly:'Papillon', cactus:'Cactus', guitar:'Guitare'},
     newLabel: 'NOUVEAU',
     pickHelp: 'Touchez un symbole pour surligner ses occurrences. Sélectionnez une case pour jouer une fois ou un symbole pour le répéter. Retouchez la même touche pour arrêter.',
     resumeHelp: 'La partie est sauvegardée sur cet appareil. Vous pouvez jouer hors ligne après le premier chargement.',
@@ -1934,8 +1952,8 @@ const I18N = {
   },
   pl: {
     symbolTip: 'Zaznacz możliwe symbole w pustym polu.',
-    symbols: 'Symbole', digits: 'Cyfry', letters: 'Litery', objects: 'Różności', premium: 'Minimalizm', erase: 'Wymaż',
-    iconNames: {heli:'Helikopter', rocket:'Rakieta', mushroom:'Grzyb', gem:'Diament', anchor:'Kotwica', key:'Klucz', butterfly:'Motyl', cactus:'Kaktus', guitar:'Gitara', mountain:'Góra', star:'Gwiazda', leaf:'Liść', flash:'Błyskawica', music:'Muzyka'},
+    symbols: 'Symbole', digits: 'Cyfry', letters: 'Litery', objects: 'Różności', seasonCaption: 'Sezonowe', erase: 'Wymaż',
+    iconNames: {heli:'Helikopter', rocket:'Rakieta', mushroom:'Grzyb', gem:'Diament', anchor:'Kotwica', key:'Klucz', butterfly:'Motyl', cactus:'Kaktus', guitar:'Gitara'},
     newLabel: 'NOWOŚĆ',
     pickHelp: 'Dotknij symbolu, aby podświetlić wszystkie jego wystąpienia. Wybierz najpierw pole, aby wpisać symbol raz, lub symbol, aby go powtarzać. Dotknij klawisza ponownie, aby zakończyć.',
     resumeHelp: 'Gra jest zapisywana na tym urządzeniu. Po pierwszym pobraniu możesz grać offline.',
@@ -2005,7 +2023,7 @@ const LANGS = Object.keys(I18N);
 const urlLang = new URLSearchParams(location.search).get('lang');
 let lang = LANGS.includes(urlLang) ? urlLang : localStorage.getItem('sudoku-lang');
 if (!LANGS.includes(lang)) lang = LANGS.find(l => new RegExp('^' + l, 'i').test(navigator.language || '')) || 'en';
-function t(key) { return I18N[lang][key]; }
+function t(key) { return key === 'seasonal' ? seasons[season][lang][0] : I18N[lang][key]; }
 
 // Touch-only device (phone/tablet): different hint text, no text pre-selection on the name field
 const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
@@ -2037,24 +2055,146 @@ function getDailyDateStr() {
   return new Date().toISOString().slice(0, 10);
 }
 
+// Civil dates follow the player's device. Use UTC only for arithmetic on calendar
+// dates so that daylight saving changes cannot shorten the Easter window.
+function easterSunday(year) {
+  // Gregorian computus (Meeus/Jones/Butcher).
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19*a + b - Math.floor(b/4) - g + 15) % 30;
+  const l = (32 + 2*(b%4) + 2*Math.floor(c/4) - h - c%4) % 7;
+  const m = Math.floor((a + 11*h + 22*l) / 451);
+  const n = h + l - 7*m + 114;
+  return Date.UTC(year, Math.floor(n/31)-1, n%31 + 1);
+}
+
+const monthThemes = ['snow','snow','spring','spring','flowers','lake',
+  'beach','swiss','harvest','harvest','night','christmas'];
+function themeForDate(date) {
+  const year = date.getFullYear(), month = date.getMonth()+1, day = date.getDate();
+  if (month === 2 && day >= 7 && day <= 14) return 'love';
+  if (month === 3 || month === 4) {
+    const days = (Date.UTC(year, month-1, day) - easterSunday(year)) / 86400000;
+    if (days >= -7 && days <= 1) return 'easter';
+  }
+  if (month === 10 && day >= 18) return 'halloween';
+  return monthThemes[month-1];
+}
+
+// Each line gives the menu title followed by the nine spoken symbol names.
+// Frames are centres and square sizes in the original illustration sheet.
+const seasons = {
+  snow: {
+    fr: ['Sports d’hiver','Hélicoptère','Skis','Ours polaire','Masque de ski','Sommet','Bonnet','Patin à glace','Théière','Luge'],
+    en: ['Winter sports','Helicopter','Skis','Polar bear','Ski goggles','Peak','Woolly hat','Ice skate','Teapot','Sled'],
+    pl: ['Sporty zimowe','Helikopter','Narty','Niedźwiedź polarny','Gogle','Szczyt','Czapka','Łyżwa','Czajnik','Sanki'],
+    frames: [[211,206,410],[627,210,400],[1044,227,383],[210,613,402],[627,606,430],[1044,615,394],[201,1008,389],[626,1000,395],[1043,1028,410]]
+  },
+  love: {
+    fr: ['Saint-Valentin','Hélicoptère','Rose','Lettre d’amour','Oiseau','Cœur de rubis','Clé','Pralines','Montgolfière','Arc de Cupidon'],
+    en: ['Valentine’s Day','Helicopter','Rose','Love letter','Bird','Ruby heart','Key','Pralines','Hot-air balloon','Cupid’s bow'],
+    pl: ['Walentynki','Helikopter','Róża','List miłosny','Ptak','Rubinowe serce','Klucz','Praliny','Balon','Łuk Amora'],
+    frames: [[211,207,410],[622,211,398],[1035,209,396],[212,601,384],[626,607,384],[1042,597,388],[214,1018,402],[626,1007,392],[1041,1002,388]]
+  },
+  spring: {
+    fr: ['Réveil du jardin','Hélicoptère','Coccinelle','Jonquille','Arrosoir','Caneton','Fleurs de cerisier','Botte de pluie','Grenouille','Parapluie'],
+    en: ['Spring garden','Helicopter','Ladybird','Daffodil','Watering can','Duckling','Cherry blossom','Rain boot','Frog','Umbrella'],
+    pl: ['Wiosenny ogród','Helikopter','Biedronka','Żonkil','Konewka','Kaczątko','Kwiaty wiśni','Kalosz','Żaba','Parasol'],
+    frames: [[211,206,410],[628,215,360],[1032,212,403],[211,617,406],[623,610,382],[1031,609,410],[231,1023,390],[628,1020,391],[1036,1017,402]]
+  },
+  easter: {
+    fr: ['Pâques','Hélicoptère','Lièvre','Œuf peint','Carotte','Poussin','Tulipe','Panier','Papillon','Tablette de chocolat'],
+    en: ['Easter','Helicopter','Hare','Painted egg','Carrot','Chick','Tulip','Basket','Butterfly','Chocolate bar'],
+    pl: ['Wielkanoc','Helikopter','Zając','Pisanka','Marchewka','Kurczaczek','Tulipan','Koszyk','Motyl','Czekolada'],
+    frames: [[211,207,410],[627,212,416],[1038,211,402],[222,612,396],[625,619,396],[1042,614,396],[214,1025,414],[627,1028,412],[1041,1032,412]]
+  },
+  flowers: {
+    fr: ['Alpages en fleurs','Hélicoptère','Abeille','Rose des Alpes','Marmotte','Edelweiss','Gentiane','Fraise','Papillon','Ruche'],
+    en: ['Alpine meadows','Helicopter','Bee','Alpine rose','Marmot','Edelweiss','Gentian','Strawberry','Butterfly','Beehive'],
+    pl: ['Alpejskie łąki','Helikopter','Pszczoła','Różanecznik','Świstak','Szarotka','Goryczka','Truskawka','Motyl','Ul'],
+    frames: [[211,206,410],[627,207,397],[1034,200,382],[212,608,400],[625,602,402],[1036,598,396],[207,1018,391],[628,1016,403],[1030,1019,397]]
+  },
+  lake: {
+    fr: ['Au bord du lac','Hélicoptère','Voilier','Soleil','Bouée','Truite','Tente','Lanterne','Chaussure de randonnée','Canoë'],
+    en: ['Lakeside','Helicopter','Sailboat','Sun','Life ring','Trout','Tent','Lantern','Hiking boot','Canoe'],
+    pl: ['Nad jeziorem','Helikopter','Żaglówka','Słońce','Koło ratunkowe','Pstrąg','Namiot','Latarnia','But górski','Kajak'],
+    frames: [[211,206,410],[632,210,373],[1031,213,391],[208,608,347],[628,620,370],[1028,617,420],[210,1015,407],[618,1016,398],[1029,1041,417]]
+  },
+  beach: {
+    fr: ['Bord de mer','Hélicoptère','Ananas','Coquillage','Glace','Étoile de mer','Lunettes de soleil','Palmier','Ballon','Crabe'],
+    en: ['Seaside','Helicopter','Pineapple','Seashell','Ice cream','Starfish','Sunglasses','Palm tree','Beach ball','Crab'],
+    pl: ['Nad morzem','Helikopter','Ananas','Muszla','Lody','Rozgwiazda','Okulary słoneczne','Palma','Piłka','Krab'],
+    frames: [[211,207,410],[627,213,405],[1031,221,382],[210,609,399],[626,599,383],[1045,615,400],[222,1017,406],[620,1022,376],[1036,1020,410]]
+  },
+  swiss: {
+    fr: ['Fête suisse','Hélicoptère','Vache','Drapeau suisse','Cervin','Fromage','Train','Chocolat','Cloche','Feu d’artifice'],
+    en: ['Swiss summer','Helicopter','Cow','Swiss flag','Matterhorn','Cheese','Train','Chocolate','Cowbell','Firework'],
+    pl: ['Lato w Szwajcarii','Helikopter','Krowa','Flaga Szwajcarii','Matterhorn','Ser','Pociąg','Czekolada','Dzwonek','Fajerwerki'],
+    frames: [[211,206,410],[633,209,374],[1046,201,365],[219,595,413],[624,603,363],[1038,592,398],[211,1015,399],[623,1015,408],[1037,1000,402]]
+  },
+  harvest: {
+    fr: ['Vendanges en Valais','Hélicoptère','Raisin','Feuille d’érable','Écureuil','Poire','Panier','Champignon','Citrouille','Châtaignes'],
+    en: ['Valais harvest','Helicopter','Grapes','Maple leaf','Squirrel','Pear','Basket','Mushroom','Pumpkin','Chestnuts'],
+    pl: ['Winobranie w Valais','Helikopter','Winogrona','Liść klonu','Wiewiórka','Gruszka','Koszyk','Grzyb','Dynia','Kasztany'],
+    frames: [[211,206,410],[637,210,378],[1045,203,397],[209,610,388],[631,610,390],[1033,610,405],[203,1033,375],[618,1029,397],[1027,1028,390]]
+  },
+  halloween: {
+    fr: ['Halloween','Hélicoptère','Fantôme','Chapeau de sorcière','Potion','Citrouille','Chauve-souris','Bonbon','Chat noir','Crâne'],
+    en: ['Halloween','Helicopter','Ghost','Witch hat','Potion','Jack-o’-lantern','Bat','Candy','Black cat','Skull'],
+    pl: ['Halloween','Helikopter','Duch','Kapelusz wiedźmy','Eliksir','Dynia','Nietoperz','Cukierek','Czarny kot','Czaszka'],
+    frames: [[211,206,410],[624,211,365],[1029,209,395],[220,615,391],[622,610,393],[1039,619,428],[213,1024,407],[625,1027,389],[1034,1026,381]]
+  },
+  night: {
+    fr: ['Nuits alpines','Hélicoptère','Chouette','Lune','Renard','Lanterne','Cristaux','Télescope','Loup','Étoile filante'],
+    en: ['Alpine nights','Helicopter','Owl','Moon','Fox','Lantern','Crystals','Telescope','Wolf','Shooting star'],
+    pl: ['Alpejskie noce','Helikopter','Sowa','Księżyc','Lis','Latarnia','Kryształy','Teleskop','Wilk','Spadająca gwiazda'],
+    frames: [[211,206,410],[627,222,377],[1043,213,364],[210,623,381],[627,613,391],[1035,609,375],[216,1027,393],[626,1028,411],[1039,1025,410]]
+  },
+  christmas: {
+    fr: ['Noël à Crans-Montana','Hélicoptère','Sapin','Bouquetin','Télécabine','Flocon','Cloche','Moufle','Chalet','Chocolat chaud'],
+    en: ['Christmas in Crans','Helicopter','Fir tree','Ibex','Gondola','Snowflake','Cowbell','Mitten','Chalet','Hot chocolate'],
+    pl: ['Święta w Crans','Helikopter','Choinka','Koziorożec','Gondola','Śnieżynka','Dzwonek','Rękawiczka','Domek','Gorąca czekolada'],
+    frames: [[211,207,410],[626,207,402],[1045,215,404],[212,617,404],[627,621,404],[1036,624,404],[213,1046,392],[617,1045,416],[1046,1038,402]]
+  }
+};
+let season = themeForDate(new Date());
+
+function refreshSeason(date = new Date()) {
+  const next = themeForDate(date);
+  if (season === next) return;
+  season = next;
+  renderPacks();
+  if (pack === 'seasonal') renderAll();
+}
+
 // Numbers are the model. Only the representation of a value changes.
 const packs = {
   digits: null, letters: null,
   objects: ['heli','rocket','mushroom','gem','anchor','key','butterfly','cactus','guitar'],
-  premium: ['heli','gem','anchor','key','mountain','star','leaf','flash','music'],
+  seasonal: true,
 };
 const tones = ['#ff79c7','#ffa568','#ffe277','#baf16b','#65edbb','#66ebeb','#66caff','#98aeff','#c99aff'];
 const byId = id => document.getElementById(id);
 const options = byId('options');
 const savedPack = localStorage.getItem('sudoku-pack');
-let pack = Object.hasOwn(packs, savedPack) ? savedPack : 'digits';
+// People who chose the former Minimal pack keep their icon preference.
+let pack = savedPack === 'premium' ? 'seasonal' :
+  Object.hasOwn(packs, savedPack) ? savedPack : 'digits';
 
 function symbolName(v, mode = pack) {
+  if (mode === 'seasonal') return seasons[season][lang][v];
   if (mode === 'digits') return String(v);
   if (mode === 'letters') return String.fromCharCode(64 + v);
   return t('iconNames')[packs[mode][v-1]];
 }
 function symbolHTML(v, mode = pack) {
+  if (mode === 'seasonal') {
+    const [x,y,size] = seasons[season].frames[v-1];
+    const pct = n => (n*100/size).toFixed(3) + '%';
+    const crop = 'width:' + pct(1254) + ';left:' + pct(size/2-x) + ';top:' + pct(size/2-y);
+    return '<span aria-hidden="true" class="season-art" data-value="' + v + '">' +
+      '<img alt="" draggable="false" src="assets/seasons/' + season + '.webp" style="' + crop + '"></span>';
+  }
   if (!packs[mode]) return symbolName(v, mode);
   return `<svg aria-hidden="true" viewBox="0 0 32 32" class="symbol-icon" data-pack="${mode}" style="--tone:${tones[v-1]}"><use href="#art-${packs[mode][v-1]}"/></svg>`;
 }
@@ -2064,9 +2204,12 @@ function symbolHTML(v, mode = pack) {
 const featuresStart = Date.UTC(2026, 11, 18);
 const featuresEnd = Date.UTC(2027, 0, 18);
 function updateFeatureBadges(now = Date.now()) {
-  const active = now >= featuresStart && now < featuresEnd;
+  const launch = now >= featuresStart && now < featuresEnd;
+  const seasonalLaunch = now >= Date.UTC(2026, 11, 22) && now < Date.UTC(2027, 0, 22);
   const targets = '#symbols-open, #pack-list [data-mode]:not([data-mode="digits"]), #pick-help, #install-now, #install-menu';
   document.querySelectorAll(targets).forEach(el => {
+    const active = el.dataset.mode === 'seasonal' ? seasonalLaunch :
+      launch || (seasonalLaunch && el.id === 'symbols-open');
     el.classList.toggle('is-new', active);
     if (active) el.setAttribute('data-new-label', t('newLabel'));
     else el.removeAttribute('data-new-label');
@@ -2075,7 +2218,7 @@ function updateFeatureBadges(now = Date.now()) {
 
 function renderPacks() {
   const quick = byId('symbols-open');
-  quick.innerHTML = packs[pack] ? symbolHTML(2) : pack === 'letters' ? 'ABC' : '123';
+  quick.innerHTML = packs[pack] ? symbolHTML(pack === 'seasonal' ? 1 : 2) : pack === 'letters' ? 'ABC' : '123';
   byId('cand-tip').querySelector('span').textContent = t(pack === 'digits' ? 'candTip' : 'symbolTip');
   quick.title = t('symbols') + ' · ' + t(pack);
   quick.setAttribute('aria-label', quick.title);
@@ -2085,6 +2228,12 @@ function renderPacks() {
     btn.dataset.mode = mode;
     btn.setAttribute('aria-pressed', String(mode === pack));
     btn.innerHTML = `<span class="pack-name">${t(mode)}</span><span class="preview" aria-hidden="true">${[1,2,3].map(v => symbolHTML(v, mode)).join('')}</span>`;
+    if (mode === 'seasonal') {
+      const caption = document.createElement('span');
+      caption.className = 'season-caption';
+      caption.textContent = t('seasonCaption');
+      btn.querySelector('.pack-name').append(caption);
+    }
     btn.onclick = () => {
       options.close();
       pack = mode;
@@ -2104,6 +2253,7 @@ function renderPacks() {
 }
 
 function showOptions(install = false) {
+  refreshSeason();
   byId('symbol-panel').hidden = install;
   byId('install-panel').hidden = !install;
   byId('options-title').textContent = t(install ? 'install' : 'symbols');
@@ -2410,6 +2560,7 @@ function renderCellContent(r, c, animate) {
   if (val !== 0) {
     const span = document.createElement('span');
     span.className = 'cell-num' + (animate ? ' is-new' : '');
+    if (pack === 'seasonal') span.classList.add('season-entry');
     span.innerHTML = symbolHTML(val);
     if (packs[pack]) span.setAttribute('role', 'img');
     span.setAttribute('aria-label', symbolName(val));
@@ -3340,9 +3491,19 @@ function startDailyChallenge(restored = null) {
 
 document.getElementById('daily-btn').addEventListener('click', () => startDailyChallenge());
 
-// Auto-reset daily challenge at midnight
+// Handle local midnight even when a tab was asleep or restored from memory.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshSeason(); });
+window.addEventListener('pageshow', () => refreshSeason());
+// A missing asset must never leave a square unplayable.
+document.addEventListener('error', event => {
+  const img = event.target;
+  if (img.tagName === 'IMG' && img.parentElement?.classList.contains('season-art')) img.hidden = true;
+}, true);
+
+// Auto-reset daily challenge at UTC midnight
 let _lastDailyDate = getDailyDateStr();
 setInterval(() => {
+  refreshSeason();
   const today = getDailyDateStr();
   if (today !== _lastDailyDate) {
     _lastDailyDate = today;

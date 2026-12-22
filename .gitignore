@@ -42,6 +42,9 @@
 !/assets/og-sudoku-fr.jpg
 !/assets/og-sudoku-pl.jpg
 !/assets/logo-sudoku.png
+!/assets/seasons/
+/assets/seasons/*
+!/assets/seasons/*.webp
 !/assets/favicon-32.png
 !/assets/favicon-192.png
 !/assets/apple-touch-icon.png

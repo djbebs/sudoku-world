@@ -79,7 +79,7 @@ test('four modes change symbols, candidates and keyboard together, with no loss 
   const before=js(state);
   for (const lang of ['en','pl','fr']) {
     click('#header [data-lang='+lang+']');
-    for (const name of ['digits','objects','premium','letters']) {
+    for (const name of ['digits','objects','seasonal','letters']) {
       mode(name);
       assert.equal(js(state),before);
       const labels=[...document.querySelectorAll('.num-btn:not(.erase-btn)')].map(b=>b.getAttribute('aria-label'));
@@ -88,6 +88,11 @@ test('four modes change symbols, candidates and keyboard together, with no loss 
       assert.equal(document.querySelectorAll('.note.vis').length,2);
       if (['digits','letters'].includes(name)) {
         assert.equal(find('.note.vis').textContent,name==='digits'?'1':'A');
+      } else if (name === 'seasonal') {
+        assert.equal(find('.note.vis .season-art').dataset.value,'1');
+        assert.equal(document.querySelectorAll('#numpad .season-art').length,9);
+        assert.equal(document.querySelectorAll('.note.vis .season-art').length,2);
+        assert.equal(find('#board').textContent.trim(),'');
       } else {
         assert.equal(find('.note.vis use').getAttribute('href'),'#art-heli');
         assert.equal(document.querySelectorAll('#numpad use').length,9);
@@ -163,6 +168,9 @@ test('offline cache under a subdirectory covers launch links and excludes unrela
   };
   assert.equal(await get(JSON.parse(read('sudoku.webmanifest')).start_url),html);
   assert.equal(await get('sudoku.html?lang=pl'),html);
+  for (const name of Object.keys(game().js('seasons'))) {
+    assert.match(await get('assets/seasons/'+name+'.webp'),/^RIFF[\s\S]{4}WEBP/);
+  }
   for (const path of ['./','en/','fr/','pl/']) assert.match(await get(path),/sudoku.html/);
   for (const path of ['2048.html','sudoku.html?emulator','https://example.net/sudoku.html']) assert.equal(get(path),undefined);
 });
@@ -204,17 +212,22 @@ test('four modes, two helicopters, and translated one-month badges independent o
   assert.equal(js('pack'),'digits');
   assert.equal(find('[data-mode="aviation"]'),null);
   assert.equal(document.querySelectorAll('#pack-list button').length,4);
-  assert.equal(document.querySelectorAll('#pack-list use[href="#art-heli"]').length,2);
+  assert.equal(document.querySelectorAll('#pack-list use[href="#art-heli"]').length,1);
+  assert.equal(find('#pack-list .season-art').dataset.value,'1');
   const start=Date.UTC(2026,11,18), end=Date.UTC(2027,0,18);
   const tagged=()=>[...document.querySelectorAll('[data-new-label]')];
   js('updateFeatureBadges('+ (start-1) +')');
   assert.equal(tagged().length,0);
-  js('Date.now=()=>'+start+'; updateFeatureBadges()');
+  js('updateFeatureBadges('+start+')');
+  assert.equal(tagged().length,6);
+  assert.ok(!find('[data-mode=seasonal]').hasAttribute('data-new-label'));
+  const seasonStart=Date.UTC(2026,11,22), seasonEnd=Date.UTC(2027,0,22);
+  js('Date.now=()=>'+seasonStart+'; updateFeatureBadges()');
   for(const [lang,label] of [['fr','NOUVEAU'],['en','NEW'],['pl','NOWOŚĆ']]) {
     click('#header [data-lang='+lang+']');
     mode('objects');
     assert.equal(tagged().length,7);
-    for(const sel of ['#symbols-open','#pick-help','#install-now','#install-menu','[data-mode=letters]','[data-mode=objects]','[data-mode=premium]']) {
+    for(const sel of ['#symbols-open','#pick-help','#install-now','#install-menu','[data-mode=letters]','[data-mode=objects]','[data-mode=seasonal]']) {
       assert.equal(find(sel).getAttribute('data-new-label'),label);
       assert.ok(find(sel).classList.contains('is-new'));
     }
@@ -223,8 +236,13 @@ test('four modes, two helicopters, and translated one-month badges independent o
   }
   js('updateFeatureBadges('+ (end-1) +')');
   assert.equal(tagged().length,7);
-  js('Date.now=()=>'+end+'; updateFeatureBadges()');
-  mode('premium');
+  js('updateFeatureBadges('+end+')');
+  assert.equal(tagged().length,2);
+  assert.ok(find('[data-mode=seasonal]').hasAttribute('data-new-label'));
+  js('updateFeatureBadges('+ (seasonEnd-1) +')');
+  assert.equal(tagged().length,2);
+  js('Date.now=()=>'+seasonEnd+'; updateFeatureBadges()');
+  mode('seasonal');
   assert.equal(tagged().length,0);
   assert.equal([...storage.keys()].filter(k=>/new/i.test(k)).length,0);
 });
@@ -240,7 +258,7 @@ test('existing histories, best times, daily results and online queue survive upd
   ];
   const storage=new Map(entries);
   const {click,mode,js,cell,key:press}=game({storage});
-  for(const name of ['objects','letters','premium','digits']) mode(name);
+  for(const name of ['objects','letters','seasonal','digits']) mode(name);
   click('#header [data-lang=en]'); click('#header .theme-toggle');
   click('#install-later'); click('[data-diff=medium]'); click('#newbtn');
   const move=js('puzzle.flat().indexOf(0)');
@@ -269,4 +287,84 @@ test('an unreadable local history is never overwritten', () => {
   assert.equal(storage.get(key),'[incomplete');
   assert.ok(js('pendingScore !== null'));
   assert.ok(find('#ov-online').textContent.includes('conservés'));
+});
+
+test('one local season per day, leap days, holiday boundaries and moving Easter', () => {
+  const {js}=game();
+  const at=js('(y,m,d,h=0) => themeForDate(new Date(y,m-1,d,h,0,0))');
+  for(const year of [2026,2027,2028,2030,2035,2038,2099,2100]) {
+    const count={};
+    for (let month=1;month<=12;month++) for(let day=1;day<=new Date(year,month,0).getDate();day++){
+      const current=at(year,month,day);
+      assert.equal(current,at(year,month,day,23));
+      count[current]=(count[current]||0)+1;
+    }
+    assert.deepEqual(Object.keys(count).sort(),Object.keys(js('seasons')).sort());
+    assert.equal(count.christmas,31);
+    assert.equal(count.love,8);
+    assert.equal(count.halloween,14);
+    assert.equal(count.easter,9);
+    assert.equal(at(year,1,1),'snow');
+    assert.equal(at(year,2,6,23),'snow');
+    assert.equal(at(year,2,7),'love');
+    assert.equal(at(year,2,14,23),'love');
+    assert.equal(at(year,2,15),'snow');
+    assert.equal(at(year,10,17,23),'harvest');
+    assert.equal(at(year,10,18),'halloween');
+    assert.equal(at(year,10,31,23),'halloween');
+    assert.equal(at(year,11,1),'night');
+    assert.equal(at(year,11,30,23),'night');
+    assert.equal(at(year,12,1),'christmas');
+    assert.equal(at(year,12,31,23),'christmas');
+  }
+  assert.equal(at(2028,2,29),'snow');
+  for(const [y,m,d] of [[2026,4,5],[2027,3,28],[2028,4,16],[2038,4,25]]) {
+    assert.equal(at(y,m,d-8,23),'spring');
+    assert.equal(at(y,m,d-7),'easter');
+    assert.equal(at(y,m,d+1,23),'easter');
+    assert.equal(at(y,m,d+2),'spring');
+  }
+});
+
+test('seasonal mode follows the calendar without resetting cells, marks, scores or input mode', () => {
+  const storage=new Map([['sudoku-pack','premium'],['sudoku-best-easy','87']]);
+  const {js,document,find,click,mode,key,cell}=game({storage});
+  assert.equal(js('pack'),'seasonal');
+  assert.equal(find('[data-mode=premium]'),null);
+  js('newGame(null,42)');
+  const [i,j]=js('puzzle.flat().flatMap((v,i)=>v?[]:[i])');
+  cell(i);key(js('solution.flat()')[i]);
+  cell(j);click('#notes-toggle');key(1);key(4);
+  const state='JSON.stringify([board,puzzle,notes.flat().map(n=>[...n]),selected,selectedNum,notesMode,timerSecs,mistakes,bestTimes])';
+  const before=js(state);
+  const visits=[[1,1,'snow'],[2,7,'love'],[3,1,'spring'],[3,28,'easter'],[5,1,'flowers'],[6,1,'lake'],[7,1,'beach'],[8,1,'swiss'],[9,1,'harvest'],[10,31,'halloween'],[11,1,'night'],[12,1,'christmas']];
+  for (const [m,d,name] of visits) {
+    js('refreshSeason(new Date(2027,'+(m-1)+','+d+'))');
+    assert.equal(js('season'),name);
+    assert.equal(document.querySelectorAll('#pack-list [data-mode=seasonal]').length,1);
+    assert.equal(document.querySelectorAll('#pack-list button').length,4);
+    const art='assets/seasons/'+name+'.webp';
+    const bytes=readFileSync(new URL('../'+art,import.meta.url));
+    assert.equal(bytes.subarray(8,12).toString(),'WEBP');
+    for(const img of document.querySelectorAll('.season-art img')) assert.equal(img.getAttribute('src'),art);
+    assert.equal(document.querySelectorAll('#board .note.vis .season-art').length,2);
+    assert.equal(document.querySelectorAll('#board .cell-num .season-art').length,38);
+    assert.equal(find('#symbols-open .season-art').dataset.value,'1');
+    assert.equal(js(state),before);
+    assert.equal(storage.get('sudoku-best-easy'),'87');
+    const sheet=js('seasons[season]');
+    for (const language of ['fr','en','pl']) {
+      assert.equal(sheet[language].length,10);
+      assert.equal(new Set(sheet[language]).size,10);
+    }
+    assert.equal(sheet.frames.length,9);
+    for(const [x,y,size] of sheet.frames) assert.ok(Math.min(x,y,1254-x,1254-y)>=size/2);
+  }
+  mode('digits');
+  js('refreshSeason(new Date(2027,6,1))');
+  assert.equal(js('pack'),'digits');
+  assert.equal(find('#board .season-art'),null);
+  mode('seasonal');
+  assert.equal(storage.get('sudoku-pack'),'seasonal');
+  assert.equal(game({storage}).js('pack'),'seasonal');
 });

@@ -1,8 +1,9 @@
 // Only handle the Sudoku shell, never the other games, Firebase or external requests.
 const base = self.registration.scope;
 const prefix = 'sudoku-world:' + base + ':';
-const version = prefix + '1';
+const version = prefix + '2';
 const files = [
+  ...['snow', 'love', 'spring', 'easter', 'flowers', 'lake', 'beach', 'swiss', 'harvest', 'halloween', 'night', 'christmas'].map(name => 'assets/seasons/' + name + '.webp'),
   './', 'index.html', 'sudoku.html', 'sudoku.webmanifest',
   'fr/', 'en/', 'pl/', 'online.js', 'online-core.js', 'firebase-config.js',
   'assets/favicon-32.png', 'assets/favicon-192.png', 'assets/apple-touch-icon.png',
@@ -29,6 +30,11 @@ self.addEventListener('fetch', event => {
   if (!files.includes(url.href)) return;
   event.respondWith((async () => {
     const cache = await caches.open(version);
+    // The artwork is bundled with this cache version, including future seasons.
+    if (url.href.startsWith(base + 'assets/seasons/')) {
+      const art = await cache.match(url.href);
+      if (art) return art;
+    }
     try {
       const response = await fetch(request);
       if (response.ok) {
