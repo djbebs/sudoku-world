@@ -1772,6 +1772,32 @@ await step('7 widths (320 375 390 430 768 1024 1440) × EN/FR/PL × Night/Day: n
   }
 });
 
+await step('tablet: enlarge the square, move the keypad on rotation and preserve the game', async () => {
+  const view = (width, height) => ({ width, height, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  const { ctx, P } = await candPage(view(800, 1280), { lang: 'fr', tap: true });
+  const state = () => P.evaluate(() => JSON.stringify([board, puzzle, mistakes, bestTimes, notes.flat().map(n => [...n])]));
+  const before = await state();
+  for (const [width, height] of [[800,1280], [1280,800], [768,1024], [1024,768], [600,960]]) {
+    await P.setViewport(view(width, height));
+    await P.waitForFunction((w,h) => innerWidth === w && innerHeight === h &&
+      document.body.classList.contains('side-pad') === (w > h), {}, width, height);
+    const result = await P.evaluate(() => {
+      const rect = s => document.querySelector(s).getBoundingClientRect();
+      const b = rect('#board-wrap'), p = rect('#numpad');
+      const visible = [...document.querySelectorAll('#header button, #game-bar, .num-btn, #notes-toggle, .sd-cell')].every(e => {
+        const r = e.getBoundingClientRect();
+        return r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+      });
+      return { visible, size: b.width, square: Math.abs(b.width-b.height) < 1,
+        placed: innerWidth > innerHeight ? p.left >= b.right : p.top >= b.bottom };
+    });
+    assert.ok(result.visible && result.placed && result.square, JSON.stringify(result));
+    assert.ok(result.size >= Math.min(width,height) * 0.74, JSON.stringify(result));
+    assert.equal(await state(), before);
+  }
+  await ctx.close();
+});
+
 await step('short landscape phones (844×390, 667×375): nothing overflows or overlaps, every control reachable', async () => {
   for (const [w, h] of [[844, 390], [667, 375]]) for (const lang of ['en', 'fr', 'pl']) {
     const { ctx, P } = await candPage({ width: w, height: h, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, { lang, tap: true });

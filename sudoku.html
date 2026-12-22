@@ -1397,6 +1397,67 @@ body.day .preview .symbol-icon { color: #006277; }
   #install-offer img { display: none; }
 }
 
+/* Tablet: fit the square and its controls as a unit, including temporary prompts. */
+body.tablet #hint { display: none; }
+@media (max-aspect-ratio: 2/3) {
+  body.tablet #hint { display: block; max-width: 560px; color: var(--quiet); }
+}
+body.tablet #cand-tip {
+  position: relative; top: auto; flex: 1 0 100%; grid-column: 1 / -1; margin-top: 4px;
+}
+body.tablet #install-offer { width: 100%; }
+body.tablet .num-btn { font-size: 1.45rem; }
+body.tablet .cell-num { font-size: 1.65rem; }
+body.tablet:not(.side-pad) .note { font-size: 1.1rem; }
+
+/* Align the grid and keypad with the full header width in portrait. */
+body.tablet:not(.side-pad) #board-wrap { width: 560px; height: 560px; }
+body.tablet:not(.side-pad) #game-bar,
+body.tablet:not(.side-pad) #numpad { width: 560px; }
+body.tablet:not(.side-pad) .cell-num { font-size: 1.9rem; }
+body.tablet:not(.side-pad) .cell-num .symbol-icon { width: 44px; height: 44px; }
+body.tablet:not(.side-pad) .note .symbol-icon { width: 17px; height: 17px; }
+body.tablet:not(.side-pad) #diff-btns .diff-btn,
+body.tablet:not(.side-pad) .daily-btn,
+body.tablet:not(.side-pad) #newbtn { padding-inline: 8px; min-height: 34px; }
+body.tablet:not(.side-pad) .lb-btn { padding-inline: 7px; }
+body.tablet:not(.side-pad) #header .lang-toggle button { padding-inline: 8px; }
+
+/* Landscape: a 3 × 3 keypad next to the board frees its full height. */
+body.side-pad #container {
+  display: grid; grid-template-columns: 480px 304px; column-gap: 16px;
+  grid-template-rows: auto auto auto 1fr; align-items: stretch;
+}
+body.side-pad #install-offer { grid-area: 1 / 1 / 2 / 3; }
+body.side-pad #board-wrap { grid-area: 2 / 1 / 5 / 2; align-self: center; }
+body.side-pad #header { grid-area: 2 / 2; width: auto; margin-bottom: 12px; }
+body.side-pad h1 { font-size: 1.42rem; }
+body.side-pad .hd-tools, body.side-pad .hd-group, body.side-pad .hd-row { gap: 4px; }
+body.side-pad #header .lang-toggle button { padding: 0 5px; }
+body.side-pad .lb-btn { width: 34px; padding: 0; justify-content: center; }
+body.side-pad .lb-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+body.side-pad .hd-play { flex-wrap: wrap; align-items: stretch; gap: 6px; }
+body.side-pad #diff-btns { flex: 1 0 100%; }
+body.side-pad #diff-btns .diff-btn { flex: 1; min-height: 33px; padding: 4px; }
+body.side-pad .daily-group, body.side-pad #newbtn { flex-grow: 1; }
+body.side-pad .daily-group #home-btn { padding: 0 3px; }
+body.side-pad .daily-group .daily-btn, body.side-pad #newbtn {
+  flex-grow: 1; padding-inline: 5px; letter-spacing: .02em; font-size: .68rem;
+}
+body.side-pad #game-bar { grid-area: 3 / 2; width: auto; gap: 5px; }
+body.side-pad #stats { gap: 4px; }
+body.side-pad .sbox, body.side-pad #hearts-wrap { padding-inline: 1px; }
+body.side-pad #hearts-row { gap: 2px; }
+body.side-pad .heart { font-size: 1.1rem; }
+body.side-pad .sval { font-size: 1.05rem; }
+body.side-pad #symbols-open { min-width: 64px; }
+body.side-pad #numpad {
+  grid-area: 4 / 2; display: grid; grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, minmax(48px, 1fr)); gap: 8px; width: auto; margin: 0;
+}
+body.side-pad .num-btn { height: auto; }
+body.side-pad #notes-toggle { grid-column: 2 / 4; }
+body.side-pad #cand-tip::before { left: 68%; }
 </style>
 </head>
 <body class="booting">
@@ -3028,7 +3089,11 @@ document.querySelectorAll('.num-btn[data-v]').forEach(btn => {
 const candTip = document.getElementById('cand-tip');
 const CAND_TIP_KEY = 'sudoku-cand-tip';   // set the first time the tip is shown, so it never comes back by itself
 
-function hideCandTip() { candTip.hidden = true; }
+function hideCandTip() {
+  if (candTip.hidden) return;
+  candTip.hidden = true;
+  if (document.body.classList.contains('tablet')) fitScreen();
+}
 
 function showCandTipOnce() {
   try {
@@ -3036,6 +3101,7 @@ function showCandTipOnce() {
     localStorage.setItem(CAND_TIP_KEY, '1');
   } catch (_) { return; }              // storage blocked: the tip could not be remembered, so it is never shown
   candTip.hidden = false;
+  if (document.body.classList.contains('tablet')) fitScreen();
   if (document.body.classList.contains('stack')) candTip.scrollIntoView({ block: 'nearest', behavior: 'smooth' });   // phone: the page scrolls, keep the tip on screen
 }
 
@@ -3054,7 +3120,13 @@ function setNotesMode(on) {
 notesBtn.addEventListener('click', () => setNotesMode(!notesMode));
 document.getElementById('cand-tip-close').addEventListener('click', hideCandTip);
 // a press anywhere else dismisses the tip and still goes through (the player is never blocked)
-document.addEventListener('pointerdown', e => { if (!candTip.hidden && !candTip.contains(e.target)) hideCandTip(); }, true);
+// A tablet tip is in the layout. Wait until the tap lands before moving the keys.
+function dismissTip(e) {
+  if (candTip.hidden || candTip.contains(e.target)) return;
+  if ((e.type === 'click') === document.body.classList.contains('tablet')) hideCandTip();
+}
+document.addEventListener('pointerdown', dismissTip, true);
+document.addEventListener('click', dismissTip, true);
 
 // Difficulty buttons
 // [data-diff] only: the Daily button has its own handler and must not reset `difficulty` to undefined
@@ -3154,9 +3226,8 @@ function moveSelection(dr, dc) {
 
 // ══════════════════════════════════════════════════════════════
 // RESPONSIVE SCALE
-//  · width >= 760px : the game, scaled to fit the window
-//  · width <  760px : phone layout — scaled to the width only (the page scrolls vertically
-//                     when the screen is too short)
+// Tablets fit both axes, with the controls on the right in landscape.
+// Narrow phones fit the width and can scroll. Desktop keeps the original size cap.
 // The layout is measured at scale 1, then scaled with CSS zoom (it affects layout, so
 // scrolling works); browsers without zoom fall back to transform.
 // The calendar screen (#home) is scaled the same way while it is the visible one.
@@ -3166,15 +3237,24 @@ const homeEl   = document.getElementById('home');
 const hasZoom  = CSS.supports('zoom', '1');
 
 function fitScreen() {
-  const stacked = window.innerWidth < 760;
-  document.body.classList.toggle('stack', stacked);
+  const width = window.innerWidth, height = window.innerHeight;
+  const tablet = Math.min(width, height) >= 600 &&
+    (width <= height || isTouch || matchMedia('(any-pointer: coarse)').matches);
+  const stacked = !tablet && width < 760;
+  const body = document.body;
+  body.classList.toggle('stack', stacked);
+  body.classList.toggle('tablet', tablet);
+  body.classList.toggle('side-pad', tablet && width > height);
   [layoutEl, homeEl].forEach(e => { e.style.zoom = e.style.transform = ''; });
-  const el = document.body.classList.contains('home-open') ? homeEl : layoutEl;
+  const el = body.classList.contains('home-open') ? homeEl : layoutEl;
+  const padding = tablet ? getComputedStyle(body) : null;
+  const availableWidth = tablet ? width - 24 - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight) : width - 16;
+  const availableHeight = tablet ? height - 24 - parseFloat(padding.paddingTop) - parseFloat(padding.paddingBottom) : height - 32;
   const scaleOf = () => {
-    const w = el.offsetWidth, h = el.offsetHeight;
-    return stacked
-      ? Math.min(1, (window.innerWidth - 16) / w)
-      : Math.min(1, (window.innerWidth - 16) / w, (window.innerHeight - 32) / h);
+    const sx = availableWidth / el.offsetWidth;
+    if (stacked) return Math.min(1, sx);
+    const fit = Math.min(sx, availableHeight / el.offsetHeight);
+    return tablet ? fit : Math.min(1, fit);
   };
   // The touch targets (Candidates button, digits on phones) are sized in SCREEN pixels, so their size depends on the
   // scale (--fit) and the scale on their size: measure at 1, size them for that first estimate, measure again.
