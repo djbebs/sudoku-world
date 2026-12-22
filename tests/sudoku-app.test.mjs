@@ -396,3 +396,33 @@ test('day mode uses the illustrated cutout in every control and generic seasonal
     }
   }
 });
+
+test('keypad counts, statistics and daily streak read the saved data without changing it', () => {
+  const row=(id,time)=>({id,name:'A',time,hearts:3,date:'2026-12-20'});
+  const storage=new Map([
+    ['sudoku-scores-easy',JSON.stringify([row(1,100),row(2,200)])],['sudoku-best-easy','90'],
+    ['sudoku-daily-2026-12-20-done','1'],['sudoku-daily-2026-12-20-best','300'],
+    ['sudoku-daily-2026-12-21-done','1'],['sudoku-daily-2026-12-21-best','400'],
+    ['sudoku-scores-daily-2026-12-21',JSON.stringify([row(3,400)])],
+  ]);
+  const before=new Map(storage);
+  const {js,find,cell,key}=game({storage});
+  const stats=()=>JSON.parse(js('JSON.stringify(loadStats())'));
+  assert.deepEqual(stats().easy,{won:3,time:390,best:90});
+  assert.deepEqual(stats().daily,{won:2,time:700,best:300});
+  const at=Date.UTC(2026,11,22,12);
+  assert.equal(js(`dailyStreak(loadDoneDays(),${at})`),2);
+  assert.equal(js(`dailyStreak(loadDoneDays(),${at+86400000})`),0);
+  js('difficulty="easy"; newGame(null,42)');
+  const i=js('puzzle.flat().indexOf(0)'), v=js('solution.flat()')[i];
+  const left=()=>+find(`.num-btn[data-v="${v}"]`).dataset.left;
+  const was=left();
+  assert.equal(was,9-js('puzzle.flat()').filter(x=>x===v).length);
+  cell(i); key(v);
+  assert.equal(left(),was-1);
+  cell(i); key(0);
+  assert.equal(left(),was);
+  js('timerSecs=150; doWin()');
+  assert.deepEqual(stats().easy,{won:4,time:540,best:90});
+  for(const [k,value] of before) assert.equal(storage.get(k),value,k);
+});

@@ -698,6 +698,13 @@ body.day .lb-lvl.daily-lvl.active { background: linear-gradient(135deg, #ff9900,
 #sb-sub { font-size: 0.74rem; font-weight: 600; line-height: 1.35; color: rgba(255,255,255,0.62); }
 #sb-date { margin-top: 2px; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.13em; color: rgba(255,255,255,0.55); }
 #sb-date:empty { display: none; }
+#sb-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+#sb-stats[hidden] { display: none; }
+#sb-stats div { min-width: 0; padding: 7px 4px; border-radius: 10px; background: rgba(119,0,255,0.16); text-align: center; }
+#sb-stats dt { font-size: 0.62rem; font-weight: 600; color: rgba(255,255,255,0.68); }
+#sb-stats dd { margin: 0; font-size: 1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+body.day #sb-stats div { background: rgba(119,0,255,0.1); }
+body.day #sb-stats dt { color: rgba(44,31,14,0.75); }
 .sb-row, #sb-head {
   display: grid;
   grid-template-columns: 22px 1fr 42px 40px;
@@ -930,6 +937,10 @@ body.day #home :focus-visible { outline-color: #0077aa; }
   font-size: 0.62rem; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase;
   color: rgba(255,255,255,0.5);
 }
+#home-streak { margin-top: 8px; font-size: 0.85rem; font-weight: 700; line-height: 1.3; color: #ffcc00; }
+#home-streak.none { font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.68); }
+body.day #home-streak { color: #8a5a00; }
+body.day #home-streak.none { color: rgba(44,31,14,0.75); }
 body.day #home-month { color: rgba(44,31,14,0.8); }
 body.day .home-tag { color: rgba(44,31,14,0.55); }
 
@@ -1349,6 +1360,18 @@ body.stack #game-bar #hearts-wrap { padding-inline: 1px; }
 body:not(.day) .sd-cell:not(.given) .symbol-icon { color: var(--tone); }
 body.day .sd-cell:not(.given) .symbol-icon { color: #005c69; }
 .num-btn.num-selected { color: #fff; }
+/* How many of this symbol are still to be placed */
+.num-btn { position: relative; }
+.num-btn[data-left]::before {
+  content: attr(data-left); content: attr(data-left) / '';
+  position: absolute; top: 3px; right: 6px;
+  font-size: 0.62rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums;
+  color: rgba(255,255,255,0.62); pointer-events: none;
+}
+.num-btn.num-selected[data-left]::before { color: #fff; }
+body.stack .num-btn[data-left]::before { top: calc(3 * var(--u)); right: calc(6 * var(--u)); font-size: calc(11 * var(--u)); }
+body.day .num-btn[data-left]::before { color: rgba(44,31,14,0.72); }
+body.day .num-btn.num-selected[data-left]::before { color: #00522a; }
 .num-btn.num-selected.completed { opacity: .85; }
 .sd-cell.highlight, body.day .sd-cell.highlight { box-shadow: inset 0 0 0 2px var(--accent); }
 #options, #install-offer {
@@ -1506,6 +1529,7 @@ body.tablet:not(.side-pad) .note .season-art { width: 18px; height: 18px; }
     <div class="home-date">
       <h2 id="home-title"><span id="home-year"></span><span id="home-month"></span></h2>
       <p class="home-tag" data-i18n="homeTag">Sudoku · Daily challenge</p>
+      <p id="home-streak"></p>
     </div>
     <div id="home-trophy-wrap">
       <div class="home-halo"></div>
@@ -1690,6 +1714,7 @@ body.tablet:not(.side-pad) .note .season-art { width: 18px; height: 18px; }
     </div>
     <!-- What the list below is: this device's history, or the best score of each player (Daily adds its UTC day) -->
     <div id="sb-mode"><div id="sb-sub"></div><div id="sb-date"></div></div>
+    <dl id="sb-stats" hidden></dl>
     <div id="lb-scroll">
       <div id="sb-head"><span>#</span><span data-i18n="sbPlayer">Player</span><span data-i18n="sbTime">Time</span><span>&#9829;</span></div>
       <ol id="sb-list"></ol>
@@ -1861,6 +1886,9 @@ const I18N = {
     dayBoard: label => label + ': see the leaderboard', dayEmpty: 'No scores for this day.',
     dayDone:    (label, today) => label + ', completed' + (today ? ' (today)' : ''),
     dayToday:   label => label + ', today: play the daily challenge',
+    digitsLeft: n => n + ' left',
+    statWon: 'Games won', statAvg: 'Average', statBest: 'Best',
+    streak: n => n + '-day streak', streakNone: 'Play today to start a streak',
     monthCount: (n, total) => n + ' of ' + total + ' this month',
     // worldwide leaderboard
     tabLocal: 'This device', tabWorld: 'Worldwide', subLocal: 'My game history', subWorld: 'Best score per player', refresh: 'Refresh',
@@ -1924,6 +1952,9 @@ const I18N = {
     dayBoard: label => label + NBSP + ': voir le classement', dayEmpty: 'Aucun score pour ce jour.',
     dayDone:    (label, today) => label + ', terminé' + (today ? ' (aujourd’hui)' : ''),
     dayToday:   label => label + ', aujourd’hui' + NBSP + ': jouer le défi',
+    digitsLeft: n => 'reste ' + n,
+    statWon: 'Gagnées', statAvg: 'Moyenne', statBest: 'Record',
+    streak: n => n + (n > 1 ? ' jours' : ' jour') + ' de suite', streakNone: 'Jouez aujourd’hui pour démarrer une série',
     monthCount: (n, total) => n + ' sur ' + total + ' ce mois-ci',
     // worldwide leaderboard
     tabLocal: 'Cet appareil', tabWorld: 'Monde', subLocal: 'Historique de mes parties', subWorld: 'Meilleur score par joueur', refresh: 'Actualiser',
@@ -1987,6 +2018,9 @@ const I18N = {
     dayBoard: label => label + ': zobacz ranking', dayEmpty: 'Brak wyników z tego dnia.',
     dayDone:    (label, today) => label + ', ukończone' + (today ? ' (dziś)' : ''),
     dayToday:   label => label + ', dziś: zagraj w wyzwanie dnia',
+    digitsLeft: n => 'pozostało ' + n,
+    statWon: 'Wygrane', statAvg: 'Średnia', statBest: 'Rekord',
+    streak: n => n + (n === 1 ? ' dzień' : ' dni') + ' z rzędu', streakNone: 'Zagraj dziś, aby rozpocząć serię',
     monthCount: (n, total) => n + ' z ' + total + ' w tym miesiącu',
     // worldwide leaderboard
     tabLocal: 'To urządzenie', tabWorld: 'Świat', subLocal: 'Historia moich gier', subWorld: 'Najlepszy wynik każdego gracza', refresh: 'Odśwież',
@@ -2753,6 +2787,7 @@ function doWin() {
   won = true;
   clearProgress();
   stopTimer();
+  recordWin(dailyMode ? 'daily' : difficulty, timerSecs);
   // Only a completed grid reaches here, so this is the only place a score can be created
   pendingScore = {
     key: scoreKey(), time: timerSecs, hearts: 3 - mistakes,
@@ -3009,10 +3044,64 @@ function scoreRowEl(rankText, nameText, seconds, heartsLeft, isMe, ts) {
 // player can appear several times) or, worldwide, the best score of each player. Easy / Medium / Hard are not repeated (the
 // active pill says it); Daily adds the UTC day of its board.
 function renderSub() {
+  renderStats();
   sbSubEl.textContent = t(worldShown() ? 'subWorld' : 'subLocal');
   sbDateEl.textContent = lbLevelNow() !== 'daily' ? '' : lbPastDay
     ? new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(lbPastDay + 'T00:00:00Z'))
     : lbDailyDate() + ' (UTC)';
+}
+
+// ── My statistics (this device): games won and total time per level ──
+// Kept apart from the scores, which are only ever read here. Until the first win after this feature was added, the figures
+// come from the games already saved on this device; from then on every win counts, with or without a name.
+const STATS_KEY = 'sudoku-stats-v1';
+function statsFromHistory() {
+  const stats = {};
+  const add = (level, time) => { const x = stats[level] = stats[level] || { won: 0, time: 0, best: 0 }; x.won++; x.time += time; x.best = x.best ? Math.min(x.best, time) : time; };
+  // A best time without its saved game is a win whose name was not entered
+  const addBoard = (level, scoresKey, bestKey) => {
+    const times = loadScores(scoresKey).map(s => s.time);
+    const best = +localStorage.getItem(bestKey) || 0;
+    if (best && !times.includes(best)) times.push(best);
+    times.forEach(time => add(level, time));
+  };
+  ['easy', 'medium', 'hard'].forEach(level => addBoard(level, 'sudoku-scores-' + level, 'sudoku-best-' + level));
+  const days = new Set();
+  for (let i = 0; i < localStorage.length; i++) {
+    const hit = /^sudoku-(?:scores-daily-(\d{4}-\d{2}-\d{2})|daily-(\d{4}-\d{2}-\d{2})-best)$/.exec(localStorage.key(i));
+    if (hit) days.add(hit[1] || hit[2]);
+  }
+  days.forEach(day => addBoard('daily', 'sudoku-scores-daily-' + day, 'sudoku-daily-' + day + '-best'));
+  return stats;
+}
+function loadStats() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STATS_KEY));
+    if (saved && typeof saved === 'object') return saved;
+  } catch (_) { /* unreadable: rebuilt from the history */ }
+  try { return statsFromHistory(); } catch (_) { return {}; }
+}
+function recordWin(level, time) {   // call it before the win itself is saved, or that game would be counted twice
+  try {
+    const stats = loadStats();
+    const x = stats[level] || { won: 0, time: 0, best: 0 };
+    stats[level] = { won: x.won + 1, time: x.time + time, best: x.best ? Math.min(x.best, time) : time };
+    localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+  } catch (_) { /* storage blocked or full: the win still counts as usual */ }
+}
+function renderStats() {
+  const el = document.getElementById('sb-stats');
+  const x = worldShown() || lbPastDay ? null : loadStats()[lbLevelNow()];
+  el.hidden = !(x && x.won > 0);
+  el.textContent = '';
+  if (el.hidden) return;
+  for (const [label, value] of [['statWon', x.won], ['statAvg', fmtTime(Math.round(x.time / x.won))], ['statBest', fmtTime(x.best)]]) {
+    const box = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = t(label);
+    dd.textContent = value;
+    box.append(dt, dd);
+    el.append(box);
+  }
 }
 
 function renderScores(highlightId) {
@@ -3263,6 +3352,8 @@ function endSplat() {
 // Numpad highlight helper
 function updateNumpadHighlight() {
   const active = selectedNum || getSelVal();
+  const placed = Array(10).fill(0);
+  if (puzzle && board) for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) placed[getCellVal(r, c)]++;
   document.querySelectorAll('.num-btn[data-v]').forEach(btn => {
     const v = +btn.dataset.v;
     if (!v) return;
@@ -3270,6 +3361,9 @@ function updateNumpadHighlight() {
     btn.classList.toggle('completed', completedDigits.has(v));
     btn.disabled = completedDigits.has(v);
     btn.setAttribute('aria-pressed', String(v === selectedNum));
+    const left = 9 - placed[v];
+    if (left > 0) { btn.dataset.left = left; btn.setAttribute('aria-description', t('digitsLeft')(left)); }
+    else { delete btn.dataset.left; btn.removeAttribute('aria-description'); }
   });
 }
 document.querySelectorAll('.num-btn[data-v]').forEach(btn => {
@@ -3581,6 +3675,14 @@ function loadDoneDays() {
   return done;
 }
 
+// Daily Challenges completed on consecutive UTC days, up to today (or yesterday: today can still be played)
+function dailyStreak(done, now = Date.now()) {
+  const day = i => new Date(now - i * 86400000).toISOString().slice(0, 10);
+  let i = done.has(day(0)) ? 0 : 1, n = 0;
+  while (done.has(day(i))) { n++; i++; }
+  return n;
+}
+
 function isDailyInProgress() { return dailyMode && timerStarted && !gameOver && !won; }
 
 function renderHome(animate) {
@@ -3650,6 +3752,11 @@ function renderHome(animate) {
   const countEl = document.getElementById('home-count');
   countEl.textContent = doneThisMonth + ' / ' + daysInMonth;
   countEl.setAttribute('aria-label', t('monthCount')(doneThisMonth, daysInMonth));
+
+  const streak = dailyStreak(done);
+  const streakEl = document.getElementById('home-streak');
+  streakEl.textContent = '🔥 ' + (streak ? t('streak')(streak) : t('streakNone'));
+  streakEl.classList.toggle('none', !streak);
 
   homePlayEl.textContent = t(isDailyInProgress() ? 'resume' : todayDone ? 'replay' : 'play');
   homePrevEl.setAttribute('aria-label', t('prevMonth'));
