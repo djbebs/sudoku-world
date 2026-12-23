@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wobble Lab Games</title>
+<title>Wobble Brain Game</title>
 <meta name="description" content="Five free puzzle games to play in your browser: Sudoku, 2048, Minesweeper, Spectrum Flux and Tic-Tac-Toe.">
 <meta name="theme-color" content="#07060f">
 <link rel="icon" href="assets/favicon-32.png">
@@ -28,6 +28,12 @@ h1{margin:0;font-size:clamp(25px,min(8.2vw,4.7vh),50px);line-height:.98;font-wei
 .blob::after{content:'';position:absolute;left:32%;top:46%;width:36%;height:20%;background:radial-gradient(circle at 14% 40%,#2a0020 0 17%,transparent 19%),radial-gradient(circle at 86% 40%,#2a0020 0 17%,transparent 19%)}
 @keyframes wob{0%,100%{border-radius:58% 42% 55% 45%/52% 56% 44% 48%;transform:scale(1.03,.97)}50%{border-radius:44% 56% 43% 57%/56% 46% 54% 44%;transform:scale(.97,1.04)}}
 .blob.sq{animation:sq .6s ease-out}@keyframes sq{20%{transform:scale(1.35,.62)}45%{transform:scale(.8,1.25)}70%{transform:scale(1.1,.9)}}
+/* discreet language switch: a drop of jelly slides under the chosen language */
+.lang{position:relative;display:grid;grid-template-columns:repeat(3,38px);align-self:flex-start;margin-left:-4px}
+.lang::before{content:'';position:absolute;inset:8px 0;border-radius:14px;background:rgba(255,255,255,.07)}
+.lang i{position:absolute;left:0;top:8px;bottom:8px;width:38px;border-radius:14px;background:linear-gradient(160deg,rgba(255,130,195,.95),rgba(214,22,122,.9));transform:translateX(calc(var(--n,0)*38px))}
+.lang button{position:relative;height:44px;padding:0;font-size:13px;font-weight:600;color:var(--dim);transition:color .2s,transform .35s cubic-bezier(.2,2.4,.4,1)}
+.lang button:active{transform:scale(1.18,.78)}.lang [aria-pressed=true]{color:#fff}
 .tile{position:relative;display:flex;flex-direction:column;align-items:stretch;text-decoration:none;color:var(--ink);border-radius:26px;background:var(--fill);box-shadow:var(--sh);padding:10px 14px 12px;touch-action:manipulation;transform:perspective(620px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--sc,1));transition:transform .45s cubic-bezier(.2,1.7,.4,1);animation:come .7s cubic-bezier(.2,1.4,.4,1) backwards;animation-delay:calc(var(--i)*70ms)}
 .tile.live{transition-duration:.09s}
 @keyframes come{from{opacity:0;transform:perspective(620px) translateY(34px) rotateX(-24deg) scale(.9)}}
@@ -35,7 +41,7 @@ h1{margin:0;font-size:clamp(25px,min(8.2vw,4.7vh),50px);line-height:.98;font-wei
 .tile::after{content:'';position:absolute;inset:2px;border-radius:24px;background:radial-gradient(circle 120px at var(--mx,28%) var(--my,8%),var(--lit),transparent 72%);opacity:.32;transition:opacity .3s;pointer-events:none}
 .tile.live::after,.tile.go::after{opacity:.85}
 .tile svg{flex:1;min-height:0;width:100%;overflow:visible;position:relative;z-index:1}
-.tile b{position:relative;z-index:1;font-size:clamp(17px,2.5vh,25px);font-weight:600;line-height:1.1}
+.tile b{transform-origin:left center;position:relative;z-index:1;font-size:clamp(17px,2.5vh,25px);font-weight:600;line-height:1.1}
 .tile svg *{transform-box:fill-box;transform-origin:center}
 text{font-family:Fredoka,sans-serif;font-weight:700;text-anchor:middle;fill:var(--on)}
 .cell{fill:var(--cell);stroke:var(--line);stroke-opacity:.35;stroke-width:1}.ca{fill:var(--c)}.sa{stroke:var(--c)}.o{fill:var(--off)}
@@ -55,7 +61,8 @@ text{font-family:Fredoka,sans-serif;font-weight:700;text-anchor:middle;fill:var(
 </style></head><body>
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
 <main>
-<div class="brand"><button class="blob" id="blob" aria-label="Squish the blob"></button><h1>Wobble Lab Games</h1></div>
+<div class="brand"><button class="blob" id="blob" aria-label="Squish the blob"></button><h1>Wobble Brain Game</h1>
+<div class="lang" id="lang" role="group" aria-label="Language"><i></i><button data-l="pl" lang="pl" aria-label="Polski">PL</button><button data-l="fr" lang="fr" aria-label="Français">FR</button><button data-l="en" lang="en" aria-label="English">EN</button></div></div>
 </main>
 <script>{
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
@@ -73,15 +80,26 @@ const G=[['sudoku','sudoku',['Sudoku','Sudoku','Sudoku'],'#b56bff',523],
 ['spectrum-flux','flux',['Spectrum Flux','Spectrum Flux','Spectrum Flux'],'#2ee99a',784],
 ['tictactoe','ttt',['Tic-Tac-Toe','Morpion','Kółko i krzyżyk'],'#ff5aa9',880]];
 $('main').insertAdjacentHTML('beforeend',G.map((g,i)=>`<a class="tile" style="--i:${i}" data-i="${i}" href="${g[0]}.html"><svg viewBox="${g[1]==="g2048"?"6 12 108 62":g[1]==="flux"?"0 0 112 84":"20 2 80 78"}" aria-hidden="true">${art[g[1]]}</svg><b></b></a>`).join(''));
-// language and sound follow what the player chose in Sudoku
+// the language is shared with Sudoku, in both directions; the sound follows the choice made there
 const store=k=>{try{return localStorage.getItem(k)}catch{return null}},L=['en','fr','pl'];
-const lang=[store('sudoku-lang'),(navigator.language||'').slice(0,2),'en'].find(l=>L.includes(l)),sound=store('sudoku-sound')!=='off';let ac;
-document.documentElement.lang=lang;$$('.tile').forEach((t,i)=>{t.querySelector('b').textContent=G[i][2][L.indexOf(lang)];t.style.setProperty('--c',G[i][3])});
+let lang=[store('sudoku-lang'),(navigator.language||'').slice(0,2),'en'].find(l=>L.includes(l)),ac;
+const sound=store('sudoku-sound')!=='off',calm=matchMedia('(prefers-reduced-motion:reduce)').matches,langs=$$('#lang button'),drop=$('#lang i');
+$$('.tile').forEach((t,i)=>t.style.setProperty('--c',G[i][3]));
+function setLang(l,move){
+ const from=langs.findIndex(b=>b.dataset.l===lang),to=langs.findIndex(b=>b.dataset.l===l),W=38,at=(n,x,y)=>`translateX(${n*W}px) scale(${x},${y})`;
+ lang=l;document.documentElement.lang=l;drop.style.setProperty('--n',to);langs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+ const names=$$('.tile b'),write=(b,i)=>b.textContent=G[i][2][L.indexOf(l)];
+ if(!move||calm||!drop.animate){names.forEach(write);return}
+ // squash, stretch across, overshoot, settle
+ drop.animate([{transform:at(from,1,1)},{transform:at(from,1.2,.7),offset:.14},{transform:at((from+to)/2,1.75,.62),offset:.36},{transform:at(to,.72,1.3),offset:.56},{transform:at(to,1.16,.86),offset:.74},{transform:at(to,.95,1.05),offset:.88},{transform:at(to,1,1)}],{duration:620,easing:'ease-in-out'});
+ names.forEach((b,i)=>{if(b.textContent===G[i][2][L.indexOf(l)])return;setTimeout(()=>{write(b,i);b.animate([{transform:'scale(1.2,.5)',opacity:.2},{transform:'scale(.9,1.2)',opacity:1,offset:.45},{transform:'scale(1.05,.95)',offset:.75},{transform:'none'}],{duration:420,easing:'ease-out'})},90+i*45)});
+}
+setLang(lang);
 // a glass "ting": a few inharmonic partials that fade at different speeds
 function ting(f,v=.11){if(!sound)return;try{ac=ac||new AudioContext;ac.resume();const t=ac.currentTime;[[1,1,.9],[2.76,.5,.5],[5.4,.22,.25]].forEach(([m,a,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(v*a,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)})}catch{}}
 const buzz=p=>{try{sound&&navigator.vibrate&&navigator.vibrate(p)}catch{}};
 const timers=new Map;function play(t,ms=1500){clearTimeout(timers.get(t));t.classList.remove('go');void t.offsetWidth;t.classList.add('go');timers.set(t,setTimeout(()=>t.classList.remove('go'),ms))}
-let busy=0,leaving=false;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let busy=0,leaving=false;
 addEventListener('pageshow',()=>{leaving=false;$$('.tile').forEach(t=>{t.classList.remove('go','live');for(const p of['--rx','--ry','--sc'])t.style.removeProperty(p)})});   // back from a game
 $$('.tile').forEach((t,i)=>{
  const lean=e=>{const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;t.classList.add('live');t.style.setProperty('--mx',x*100+'%');t.style.setProperty('--my',y*100+'%');t.style.setProperty('--ry',(x-.5)*26+'deg');t.style.setProperty('--rx',(.5-y)*22+'deg')};
@@ -92,6 +110,7 @@ $$('.tile').forEach((t,i)=>{
  for(const n of['pointerleave','pointercancel'])t.addEventListener(n,rest);t.addEventListener('pointerup',()=>t.style.removeProperty('--sc'));
  t.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||calm)return;e.preventDefault();if(leaving)return;leaving=true;play(t);busy=Date.now();setTimeout(()=>{ting(G[i][4]*1.5,.07);buzz([8,40,14])},620);setTimeout(()=>location.href=t.href,900)})});
 $('#blob').onclick=()=>{const b=$('#blob');b.classList.remove('sq');void b.offsetWidth;b.classList.add('sq');ting(330);buzz(18)};$('#blob').addEventListener('animationend',e=>e.animationName==='sq'&&e.target.classList.remove('sq'));
+langs.forEach((b,i)=>b.onclick=()=>{if(b.dataset.l===lang)return;setLang(b.dataset.l,true);ting(440+i*110,.06);buzz(8);busy=Date.now();try{localStorage.setItem('sudoku-lang',lang)}catch{}});   // Sudoku opens in the same language
 // the tiles take turns to come alive while nobody touches them
 let n=0;setInterval(()=>{if(!document.hidden&&Date.now()-busy>4000)play($$('.tile')[n++%5])},2600);
 }</script></body></html>
