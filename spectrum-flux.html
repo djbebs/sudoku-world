@@ -7,15 +7,17 @@
 <title>Spectrum Flux · Wobble Brain Games</title>
 <meta name="description" content="Free light puzzle: turn the pipes, mix the colours. Daily Challenge, rankings and no ads.">
 <link rel="canonical" href="https://djbebs.github.io/sudoku-world/spectrum-flux.html">
-<link rel="icon" href="assets/favicon-32.png">
-<link rel="apple-touch-icon" href="assets/logo-flux.png">
+<link rel="manifest" href="flux.webmanifest">
+<link rel="icon" href="assets/icon-flux-32.png" sizes="32x32">
+<link rel="icon" href="assets/icon-flux-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="assets/icon-flux-192.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Spectrum Flux · Wobble Brain Games">
 <meta property="og:description" content="Free light puzzle: turn the pipes, mix the colours. Daily Challenge, rankings and no ads.">
 <meta property="og:url" content="https://djbebs.github.io/sudoku-world/spectrum-flux.html">
 <meta property="og:image" content="https://djbebs.github.io/sudoku-world/assets/og-flux.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="games.css?v=3">
+<link rel="stylesheet" href="games.css?v=4">
 <style>
 /* The pipes; everything else is in games.css. The board stays dark in the day theme: lights need it */
 .flux #board, body.day .flux #board { display: grid; grid-template: repeat(var(--n), 1fr) / repeat(var(--n), 1fr); padding: 10px; background: #0f0f26; touch-action: none; cursor: pointer; }
@@ -65,7 +67,7 @@ const dotsOf = m => [1, 2, 4].filter(b => m & b).map(b => `<i style="--d:${MIX[b
 const GAME = { id: 'flux', pre: 'flux-', page: 'spectrum-flux.html', logo: 'assets/logo-flux.png', emoji: '🌈 ', levels: ['easy', 'medium', 'hard'], third: 'targets', timed: true,
   pad: `<div class="mix" role="img" id="mix">${[3, 5, 6, 7].map(m => `<span>${dotsOf(m)}=<i style="--d:${MIX[m]}"></i></span>`).join('')}</div><button type="button" id="hint-btn" class="pad-btn">💡</button><button type="button" id="help-btn" class="pad-btn">?</button>` };
 </script>
-<script src="games.js?v=3"></script>
+<script src="games.js?v=4"></script>
 <script>
 'use strict';
 // Every square is a piece of pipe. The grid is cut into separate networks; each one holds one, two or three lights and only

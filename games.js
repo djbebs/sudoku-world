@@ -222,37 +222,40 @@ const I18N = {
 };
 const OWN = {
   en: {
-    score: 'Score', topTile: 'Top tile', minesLeft: 'Mines', targets: 'Targets', free: 'Free play', flags: 'Flags', keepGoing: 'Keep going', finish: 'Finish', retry: 'Try again',
+    score: 'Score', topTile: 'Top tile', minesLeft: 'Mines', targets: 'Targets', streakNow: 'Streak', free: 'Free play', flags: 'Flags', keepGoing: 'Keep going', finish: 'Finish', retry: 'Try again',
     sbEmpty: 'No scores yet.<br>Finish a game to get on the board!', games: 'Games', newRecord: 'New record!', over: 'Game over',
     overMsg: (v, tile) => 'Score: ' + v + '  ·  Top tile: ' + tile, reached: 'You reached 2048!', winTime: time => 'Time: ' + time,
     boom: 'You hit a mine.', playPast: 'Play this day', nickHelp: 'Shown in the rankings (14 characters max). It is the same nickname in Sudoku and in the other games.',
-    tag: { g2048: '2048 · Daily challenge', mines: 'Minesweeper · Daily challenge', flux: 'Spectrum Flux · Daily challenge' }, name: { g2048: '2048', mines: 'MINES', flux: 'SPECTRUM' }, full: { g2048: '2048', mines: 'Minesweeper', flux: 'Spectrum Flux' },
+    tag: { g2048: '2048 · Daily challenge', mines: 'Minesweeper · Daily challenge', flux: 'Spectrum Flux · Daily challenge', ttt: 'Tic-Tac-Toe' }, name: { g2048: '2048', mines: 'MINES', flux: 'SPECTRUM', ttt: 'TIC-TAC\nTOE' }, full: { g2048: '2048', mines: 'Minesweeper', flux: 'Spectrum Flux', ttt: 'Tic-Tac-Toe' },
     shareSlogan: 'No ads. Just the game.', shareDesc: 'Free. A new Daily Challenge every day.', shareWaMsg: 'No ads. Just the game. Play for free:\n\n',
+    winsMsg: n => n + (n === 1 ? ' win' : ' wins') + ' in a row', shareWins: (v, what) => 'I won ' + v + ' in a row at Tic-Tac-Toe (' + what + '). Can you beat me?',
     shareScore: (v, day) => 'I scored ' + v + ' in 2048' + (day ? ' (Daily Challenge, ' + day + ')' : '') + '. Can you beat me?',
     shareTime: (v, what) => 'I solved ' + mine('full') + ' (' + what + ') in ' + v + '. Can you beat me?',
-    boardName: { g2048: '2048 board', mines: 'Minefield', flux: 'Grid of pipes' },
+    boardName: { g2048: '2048 board', mines: 'Minefield', flux: 'Grid of pipes', ttt: 'Tic-tac-toe board' },
   },
   fr: {
-    score: 'Score', topTile: 'Tuile max', minesLeft: 'Mines', targets: 'Cibles', free: 'Partie libre', flags: 'Drapeaux', keepGoing: 'Continuer', finish: 'Terminer', retry: 'Réessayer',
+    score: 'Score', topTile: 'Tuile max', minesLeft: 'Mines', targets: 'Cibles', streakNow: 'Série', free: 'Partie libre', flags: 'Drapeaux', keepGoing: 'Continuer', finish: 'Terminer', retry: 'Réessayer',
     sbEmpty: 'Aucun score pour l’instant.<br>Terminez une partie pour entrer au classement' + NBSP + '!', games: 'Parties', newRecord: 'Nouveau record' + NBSP + '!', over: 'Partie terminée',
     overMsg: (v, tile) => 'Score' + NBSP + ': ' + v + '  ·  Tuile max' + NBSP + ': ' + tile, reached: 'Vous avez atteint 2048' + NBSP + '!', winTime: time => 'Temps' + NBSP + ': ' + time,
     boom: 'Vous avez touché une mine.', playPast: 'Jouer ce jour', nickHelp: 'Affiché dans les classements (14 caractères max). C’est le même pseudo dans Sudoku et dans les autres jeux.',
-    tag: { g2048: '2048 · Défi du jour', mines: 'Démineur · Défi du jour', flux: 'Spectrum Flux · Défi du jour' }, name: { g2048: '2048', mines: 'DÉMINEUR', flux: 'SPECTRUM' }, full: { g2048: '2048', mines: 'Démineur', flux: 'Spectrum Flux' },
+    tag: { g2048: '2048 · Défi du jour', mines: 'Démineur · Défi du jour', flux: 'Spectrum Flux · Défi du jour', ttt: 'Morpion' }, name: { g2048: '2048', mines: 'DÉMINEUR', flux: 'SPECTRUM', ttt: 'MORPION' }, full: { g2048: '2048', mines: 'Démineur', flux: 'Spectrum Flux', ttt: 'Morpion' },
     shareSlogan: 'Zéro pub. Juste le jeu.', shareDesc: 'Gratuit. Un nouveau défi chaque jour.', shareWaMsg: 'Zéro pub. Juste le jeu. Joue gratuitement :\n\n',
+    winsMsg: n => n + (n > 1 ? ' victoires' : ' victoire') + ' de suite', shareWins: (v, what) => 'J’ai gagné ' + v + ' fois de suite au Morpion (' + what + '). Tu fais mieux' + NBSP + '?',
     shareScore: (v, day) => 'J’ai fait ' + v + ' points à 2048' + (day ? ' (Défi du jour, ' + day + ')' : '') + '. Tu fais mieux' + NBSP + '?',
     shareTime: (v, what) => 'J’ai terminé ' + (GAME.id === 'mines' ? 'le ' : '') + mine('full') + ' (' + what + ') en ' + v + '. Tu fais mieux' + NBSP + '?',
-    boardName: { g2048: 'Grille de 2048', mines: 'Champ de mines', flux: 'Grille de tuyaux' },
+    boardName: { g2048: 'Grille de 2048', mines: 'Champ de mines', flux: 'Grille de tuyaux', ttt: 'Grille de morpion' },
   },
   pl: {
-    score: 'Wynik', topTile: 'Maks.', minesLeft: 'Miny', targets: 'Cele', free: 'Gra dowolna', flags: 'Flagi', keepGoing: 'Graj dalej', finish: 'Zakończ', retry: 'Spróbuj ponownie',
+    score: 'Wynik', topTile: 'Maks.', minesLeft: 'Miny', targets: 'Cele', streakNow: 'Seria', free: 'Gra dowolna', flags: 'Flagi', keepGoing: 'Graj dalej', finish: 'Zakończ', retry: 'Spróbuj ponownie',
     sbEmpty: 'Brak wyników.<br>Ukończ grę, aby trafić do rankingu!', games: 'Gry', newRecord: 'Nowy rekord!', over: 'Koniec gry',
     overMsg: (v, tile) => 'Wynik: ' + v + '  ·  Maks. kafelek: ' + tile, reached: 'Masz 2048!', winTime: time => 'Czas: ' + time,
     boom: 'Trafiono na minę.', playPast: 'Zagraj w ten dzień', nickHelp: 'Wyświetlany w rankingach (maks. 14 znaków). To ten sam pseudonim co w Sudoku i w innych grach.',
-    tag: { g2048: '2048 · Wyzwanie dnia', mines: 'Saper · Wyzwanie dnia', flux: 'Spectrum Flux · Wyzwanie dnia' }, name: { g2048: '2048', mines: 'SAPER', flux: 'SPECTRUM' }, full: { g2048: '2048', mines: 'Saper', flux: 'Spectrum Flux' },
+    tag: { g2048: '2048 · Wyzwanie dnia', mines: 'Saper · Wyzwanie dnia', flux: 'Spectrum Flux · Wyzwanie dnia', ttt: 'Kółko i krzyżyk' }, name: { g2048: '2048', mines: 'SAPER', flux: 'SPECTRUM', ttt: 'KÓŁKO I\nKRZYŻYK' }, full: { g2048: '2048', mines: 'Saper', flux: 'Spectrum Flux', ttt: 'Kółko i krzyżyk' },
     shareSlogan: 'Bez reklam. Tylko gra.', shareDesc: 'Za darmo. Codziennie nowe wyzwanie.', shareWaMsg: 'Bez reklam. Tylko gra. Zagraj za darmo:\n\n',
+    winsMsg: n => 'Wygrane z rzędu: ' + n, shareWins: (v, what) => 'Kółko i krzyżyk (' + what + '): wygrane z rzędu: ' + v + '. Dasz radę więcej?',
     shareScore: (v, day) => 'Mój wynik w 2048' + (day ? ' (Wyzwanie dnia, ' + day + ')' : '') + ' to ' + v + '. Dasz radę więcej?',
     shareTime: (v, what) => mine('full') + ' (' + what + '): mój czas to ' + v + '. Dasz radę szybciej?',
-    boardName: { g2048: 'Plansza 2048', mines: 'Pole minowe', flux: 'Plansza z rurami' },
+    boardName: { g2048: 'Plansza 2048', mines: 'Pole minowe', flux: 'Plansza z rurami', ttt: 'Plansza do gry' },
   },
 };
 const LANGS = Object.keys(I18N);
@@ -263,6 +266,7 @@ const mine = key => t(key)[GAME.id];        // the texts that differ from one ga
 // ══════════════════════════════════════════════════════════════
 // PAGE
 // ══════════════════════════════════════════════════════════════
+const HAS_DAILY = GAME.daily !== false;    // Tic-Tac-Toe has no Daily Challenge, so no calendar either
 const LEVELS = GAME.levels;                 // rankings of the normal games; 'daily' comes on top
 const SHARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
 const levelText = l => l === 'daily' ? 'daily' : l;
@@ -284,7 +288,7 @@ document.body.insertAdjacentHTML('afterbegin', `
     </div>
     <div class="hd-row hd-play">
       ${LEVELS.length > 1 ? `<div id="diff-btns" role="group" data-i18n-aria="lbLevels">${LEVELS.map(l => `<button class="diff-btn" data-diff="${l}" data-i18n="${l}"></button>`).join('')}</div>` : ''}
-      <div class="daily-group">
+      <div class="daily-group"${HAS_DAILY ? '' : ' hidden'}>
         <button type="button" class="icon-btn" id="home-btn" data-i18n-title="calendar" data-i18n-aria="calendar">📅</button>
         <button class="diff-btn daily-btn" id="daily-btn" data-i18n="dailyChallenge"></button>
       </div>
@@ -294,7 +298,7 @@ document.body.insertAdjacentHTML('afterbegin', `
   <div id="game-bar">
     <div id="stats">
       ${GAME.timed ? `<button type="button" class="sbox" id="pause-btn" disabled><span class="slabel" data-i18n="time"></span><span class="sval"><span id="timer-el">0:00</span><svg class="pause-ico" viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0h3.4v12H0zM6.6 0H10v12H6.6z"/></svg></span></button>`
-        : '<div class="sbox"><div class="slabel" data-i18n="score"></div><div class="sval" id="score-el">0</div></div>'}
+        : `<div class="sbox"><div class="slabel" data-i18n="${GAME.label || 'score'}"></div><div class="sval" id="score-el">0</div></div>`}
       <div class="sbox"><div class="slabel" id="best-label"></div><div class="sval" id="best-el"></div></div>
       <div class="sbox"><div class="slabel" data-i18n="${GAME.third}"></div><div class="sval" id="third-el"></div></div>
     </div>
@@ -374,12 +378,12 @@ document.body.insertAdjacentHTML('afterbegin', `
   <aside id="scoreboard" role="dialog" aria-modal="true" aria-labelledby="sb-title" tabindex="-1">
     <button type="button" id="lb-close" data-i18n-aria="close" data-i18n-title="close">&#10005;</button>
     <div id="sb-title" data-i18n="sbTitle"></div>
-    <div id="sb-levels" role="tablist" data-i18n-aria="lbLevels">${[...LEVELS, 'daily'].map(l => `<button type="button" role="tab" class="lb-lvl${l === 'daily' ? ' daily-lvl' : ''}" data-level="${l}" data-i18n="${l}"></button>`).join('')}</div>
+    <div id="sb-levels" role="tablist" data-i18n-aria="lbLevels">${[...LEVELS, ...(HAS_DAILY ? ['daily'] : [])].map(l => `<button type="button" role="tab" class="lb-lvl${l === 'daily' ? ' daily-lvl' : ''}" data-level="${l}" data-i18n="${l}"></button>`).join('')}</div>
     <div id="sb-mode"><div id="sb-sub" data-i18n="subWorld"></div><div id="sb-date"></div></div>
     <dl id="sb-stats" hidden></dl>
     <div id="sb-past" hidden><button type="button" class="ov-btn" id="sb-play-past" data-i18n="playPast"></button><p data-i18n="latePuzzle"></p></div>
     <div id="lb-scroll">
-      <div id="sb-head"><span>#</span><span data-i18n="sbPlayer"></span><span data-i18n="${GAME.timed ? 'sbTime' : 'score'}"></span>${GAME.timed ? '' : '<span>Max</span>'}</div>
+      <div id="sb-head"><span>#</span><span data-i18n="sbPlayer"></span><span data-i18n="${GAME.timed ? 'sbTime' : GAME.label || 'score'}"></span>${GAME.tile ? '<span>Max</span>' : ''}</div>
       <ol id="sb-list"></ol>
       <div id="sb-empty"></div>
     </div>
@@ -420,7 +424,7 @@ document.body.insertAdjacentHTML('afterbegin', `
 const boardEl = byId('board'), boardWrap = byId('board-wrap'), canvas = byId('splat'), ctx = canvas.getContext('2d');
 const overlay = byId('overlay'), ovName = byId('ov-name'), bestEl = byId('best-el'), thirdEl = byId('third-el');
 boardWrap.classList.add(GAME.id);
-byId('scoreboard').classList.add(GAME.timed ? 'timed' : 'points');
+byId('scoreboard').classList.add(GAME.tile ? 'points' : 'timed');
 
 // ══════════════════════════════════════════════════════════════
 // HELPERS (same code as Sudoku)
@@ -681,7 +685,7 @@ function renderOverlay() {
   if (!ovInfo) return;
   const { kind } = ovInfo, end = kind === 'end';
   byId('ov-title').textContent = kind === 'reached' ? '2048' + (lang === 'fr' ? NBSP : '') + '!' : t(kind === 'lose' ? 'lost' : ovInfo.win ? 'won' : 'over');
-  let html = kind === 'reached' ? t('reached') : kind === 'lose' ? t('boom') : GAME.timed ? t('winTime')(fmtTime(ovInfo.value)) : t('overMsg')(fmtValue(ovInfo.value), ovInfo.extra);
+  let html = kind === 'reached' ? t('reached') : kind === 'lose' ? t('boom') : GAME.timed ? t('winTime')(fmtTime(ovInfo.value)) : !GAME.tile ? t('winsMsg')(ovInfo.value) : t('overMsg')(fmtValue(ovInfo.value), ovInfo.extra);
   if (ovInfo.newBest) html += '<br><span class="ov-record">★ ' + t('newRecord') + '</span>';
   if (ovInfo.late) html += '<br><small>' + t('latePuzzle') + '</small>';
   byId('ov-msg').innerHTML = html;   // numbers and fixed strings only, no user input
@@ -731,7 +735,7 @@ function scoreRow(rank, s, me) {
   if (lbLevelNow() !== 'daily' && Date.now() - s.id < NEW_ENTRY_MS) top.append(el('span', 'sb-new', t('newLabel')));
   box.append(top, el('div', 'sb-when', fmtWhen(s.id)));
   li.append(el('span', 'sb-rank', rank), box, el('span', 'sb-time', fmtValue(s.value)));
-  if (!GAME.timed) li.append(el('span', 'sb-tile', s.extra));
+  if (GAME.tile) li.append(el('span', 'sb-tile', s.extra));
   return li;
 }
 function renderScores() {
@@ -1086,6 +1090,7 @@ let shareStatusTimer = null, shareInfo = null, messengerTimer = null;
 function shareMessage() {
   if (!shareInfo) return '';
   const day = shareInfo.day && fmtDay(shareInfo.day);
+  if (!GAME.timed && !GAME.tile) return t('shareWins')(shareInfo.value, t(shareInfo.level));
   return GAME.timed ? t('shareTime')(fmtTime(shareInfo.value), day ? t('daily') + ', ' + day : t(shareInfo.level)) : t('shareScore')(fmtValue(shareInfo.value), day);
 }
 function renderShare() {
@@ -1312,7 +1317,8 @@ function applyLang() {
   all('data-i18n-aria', (e, s) => { e.setAttribute('aria-label', s); });
   const h1 = document.querySelector('h1');
   h1.textContent = mine('name');
-  h1.classList.toggle('long', h1.textContent.length > 6);
+  h1.classList.toggle('two', h1.textContent.includes('\n'));
+  h1.classList.toggle('long', h1.textContent.length > 6 && !h1.textContent.includes('\n'));
   document.querySelector('.home-tag').textContent = mine('tag');
   byId('share-title').textContent = mine('full');
   byId('share-logo').alt = mine('full');
@@ -1402,7 +1408,7 @@ document.addEventListener('focusout', () => setTimeout(() => { if (!typing()) fi
 function startKit(r) {
   rules = r;
   byId('share-logo').src = GAME.logo;
-  if (!resumeProgress()) { if (read(dailyKey(getDailyDateStr(), 'done'))) newGame(); else startDaily(); }
+  if (!resumeProgress()) { if (!HAS_DAILY || read(dailyKey(getDailyDateStr(), 'done'))) newGame(); else startDaily(); }
   applyLang();
   requestAnimationFrame(() => document.body.classList.remove('booting'));
 }

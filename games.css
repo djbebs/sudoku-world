@@ -459,4 +459,8 @@ body.tablet:not(.side-pad) #pad { width: 560px; }
 body.side-pad #pad { grid-area: 4 / 2; width: auto; margin: 0; }
 body.side-pad #game-bar #sound-btn { min-width: 48px; }
 #pad { display: flex; }
-body.side-pad h1.long { font-size: 1.12rem; }
+body.side-pad h1.long, body.side-pad h1.two { font-size: 1.12rem; }
+h1.two { font-size: 1.3rem; line-height: 1; white-space: pre; }
+body.stack h1.two { font-size: calc(18 * var(--u)); }
+@media (max-width: 389px) { body.stack h1.two { font-size: calc(15 * var(--u)); } }
+@media (max-width: 359px) { body.stack h1.two { font-size: calc(12.5 * var(--u)); } }

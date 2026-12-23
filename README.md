@@ -270,9 +270,12 @@ Requirements: Node 22+, **Java 11+** (the Firestore emulator), Google Chrome (se
 * **Privacy:** the only data stored is the chosen nickname, an anonymous ID and the scores. There are no emails or tracking cookies from this feature. To honour a deletion request, remove the player's documents in `scores` and `players` (and the user under Authentication → Users).
 * **Keep secrets out of the site:** service-account keys and Admin credentials must never be placed in this repository.
 
-## 2048, Minesweeper and Spectrum Flux
+## 2048, Minesweeper, Spectrum Flux and Tic-Tac-Toe
 
-`2048.html`, `minesweeper.html` and `spectrum-flux.html` hold only their own rules. Everything they share with Sudoku (header, languages, scores and
+`2048.html`, `minesweeper.html`, `spectrum-flux.html` and `tictactoe.html` hold only their own rules. Everything they share with Sudoku (header, languages, scores and
 nickname, Daily Challenge, calendar, sharing, fit to screen) is in `games.js` and `games.css`, copied from `sudoku.html`.
-After changing one of these two files, raise the `?v=` number in the three pages. Scores stay on the player's device
-(`g2048-*`, `mines-*`, `flux-*`; the older records `2048-best-v3` and `ms-best-*` are still used). Never rename or delete these keys.
+After changing one of these two files, raise the `?v=` number in the four pages. Scores stay on the player's device
+(`g2048-*`, `mines-*`, `flux-*`, `ttt2-*`; the older records `2048-best-v3` and `ms-best-*` are still used). Never rename or delete these keys.
+
+Each page is its own installable app, with its own icon: `<name>.webmanifest` and `assets/icon-<name>-*.png`. The scope of each one is its
+own page only: if one app covered the whole folder, Android would show its icon for all the others and refuse to install them.

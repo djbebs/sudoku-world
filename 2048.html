@@ -7,15 +7,17 @@
 <title>2048 · Wobble Brain Games</title>
 <meta name="description" content="Free 2048 game with a Daily Challenge, rankings and no ads.">
 <link rel="canonical" href="https://djbebs.github.io/sudoku-world/2048.html">
-<link rel="icon" href="assets/favicon-32.png">
-<link rel="apple-touch-icon" href="assets/logo-2048.png">
+<link rel="manifest" href="2048.webmanifest">
+<link rel="icon" href="assets/icon-2048-32.png" sizes="32x32">
+<link rel="icon" href="assets/icon-2048-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="assets/icon-2048-192.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="2048 · Wobble Brain Games">
 <meta property="og:description" content="Free 2048 game with a Daily Challenge, rankings and no ads.">
 <meta property="og:url" content="https://djbebs.github.io/sudoku-world/2048.html">
 <meta property="og:image" content="https://djbebs.github.io/sudoku-world/assets/og-2048.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="games.css?v=3">
+<link rel="stylesheet" href="games.css?v=4">
 <style>
 /* The board; everything else is in games.css */
 .g2048 #board { display: grid; grid-template: repeat(4, 1fr) / repeat(4, 1fr); gap: 2.5%; padding: 2.5%; background: #12122a; }
@@ -35,9 +37,9 @@ body.day .g2048 #board { background: #cfc4b2; } body.day .g2048 #board div { bac
 </head>
 <body class="booting">
 <script>
-const GAME = { id: 'g2048', pre: 'g2048-', page: '2048.html', logo: 'assets/logo-2048.png', emoji: '🔢 ', levels: ['free'], third: 'topTile', timed: false, oldBest: { free: '2048-best-v3' }, cell: 105 };
+const GAME = { id: 'g2048', pre: 'g2048-', page: '2048.html', logo: 'assets/logo-2048.png', emoji: '🔢 ', levels: ['free'], third: 'topTile', timed: false, tile: true, oldBest: { free: '2048-best-v3' }, cell: 105 };
 </script>
-<script src="games.js?v=3"></script>
+<script src="games.js?v=4"></script>
 <script>
 'use strict';
 // [gradient start, gradient end, glow]

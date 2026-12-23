@@ -3,7 +3,7 @@
   "name": "Sudoku World",
   "short_name": "Sudoku",
   "start_url": "./sudoku.html",
-  "scope": "./",
+  "scope": "./sudoku.html",
   "display": "standalone",
   "theme_color": "#0d0d1a",
   "background_color": "#0d0d1a",

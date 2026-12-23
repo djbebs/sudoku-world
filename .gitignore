@@ -44,9 +44,17 @@
 !/assets/og-sudoku-en.jpg
 !/assets/og-sudoku-fr.jpg
 !/assets/og-sudoku-pl.jpg
+!/2048.webmanifest
+!/mines.webmanifest
+!/flux.webmanifest
+!/ttt.webmanifest
+!/wobble.webmanifest
+!/assets/icon-*.png
 !/assets/logo-sudoku.png
 !/assets/logo-2048.png
 !/assets/logo-mines.png
+!/assets/logo-ttt.png
+!/assets/og-ttt.jpg
 !/assets/logo-flux.png
 !/assets/og-flux.jpg
 !/assets/og-2048.jpg
