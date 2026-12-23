@@ -68,6 +68,9 @@
 !/ttt.webmanifest
 !/piano.webmanifest
 !/assets/logo-piano.png
+!/assets/songs/
+/assets/songs/*
+!/assets/songs/*.mp3
 !/assets/og-piano.jpg
 !/assets/og-piano-*.jpg
 !/wobble.webmanifest
