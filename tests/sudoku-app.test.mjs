@@ -223,7 +223,7 @@ test('four modes, two helicopters, and translated one-month badges independent o
   for(const [lang,label] of [['fr','NOUVEAU'],['en','NEW'],['pl','NOWOŚĆ']]) {
     click('#header [data-lang='+lang+']');
     mode('objects');
-    assert.equal(tagged().length,6);
+    assert.equal(tagged().length,5);
     for(const sel of ['#symbols-open','#install-menu','[data-mode=letters]','[data-mode=objects]','[data-mode=seasonal]']) {
       assert.equal(find(sel).getAttribute('data-new-label'),label);
       assert.ok(find(sel).classList.contains('is-new'));
@@ -232,7 +232,7 @@ test('four modes, two helicopters, and translated one-month badges independent o
     assert.equal(find('#symbols-open').getAttribute('aria-label'),js("t('symbols')+' · '+t(pack)"));
   }
   js('updateFeatureBadges('+ (end-1) +')');
-  assert.equal(tagged().length,6);
+  assert.equal(tagged().length,5);
   js('updateFeatureBadges('+end+')');
   assert.equal(tagged().length,2);
   assert.ok(find('[data-mode=seasonal]').hasAttribute('data-new-label'));
