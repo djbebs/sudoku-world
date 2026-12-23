@@ -64,9 +64,9 @@ const GAME = { id: 'piano', pre: 'piano-', page: 'piano.html', logo: 'assets/log
 'use strict';
 (() => {
 const WORDS = {
-  en: { perfect: 'Perfect', good: 'Good', early: 'A bit early', late: 'A bit late', miss: 'Missed', list: 'Tunes', go: 'Play', today: 'Tune of the day', luck: 'Arrow: swipe that way. Winding note: follow it with your finger.', how: 'Touch the black tiles. Keep your finger on those with a golden line.', cat: { xmas: 'Christmas', classic: 'Classical', nursery: 'Nursery rhyme', world: 'Traditional' }, from: { en: 'England', us: 'United States', fr: 'France', sc: 'Scotland', wa: 'Wales', ru: 'Russia', pl: 'Poland', ie: 'Ireland' }, more: 'New tunes every day' },
-  fr: { perfect: 'Parfait', good: 'Bien', early: 'Un peu tôt', late: 'Un peu tard', miss: 'Raté', list: 'Morceaux', go: 'Jouer', today: 'Morceau du jour', luck: 'Flèche : glissez dans ce sens. Note qui serpente : suivez-la du doigt.', how: 'Touchez les tuiles noires. Gardez le doigt sur celles qui ont un trait doré.', cat: { xmas: 'Noël', classic: 'Classique', nursery: 'Comptine', world: 'Traditionnel' }, from: { en: 'Angleterre', us: 'États-Unis', fr: 'France', sc: 'Écosse', wa: 'Pays de Galles', ru: 'Russie', pl: 'Pologne', ie: 'Irlande' }, more: 'De nouveaux morceaux chaque jour' },
-  pl: { perfect: 'Idealnie', good: 'Dobrze', early: 'Za wcześnie', late: 'Za późno', miss: 'Pudło', list: 'Melodie', go: 'Graj', today: 'Melodia dnia', luck: 'Strzałka: przesuń palcem w tę stronę. Kręta nuta: prowadź ją palcem.', how: 'Dotykaj czarnych kafelków. Przytrzymaj te ze złotą linią.', cat: { xmas: 'Święta', classic: 'Klasyka', nursery: 'Dla dzieci', world: 'Tradycyjna' }, from: { en: 'Anglia', us: 'USA', fr: 'Francja', sc: 'Szkocja', wa: 'Walia', ru: 'Rosja', pl: 'Polska', ie: 'Irlandia' }, more: 'Codziennie nowe melodie' },
+  en: { perfect: 'Perfect', good: 'Good', early: 'A bit early', late: 'A bit late', miss: 'Missed', list: 'Tunes', go: 'Play', today: 'Tune of the day', luck: 'Arrow: swipe that way. Red line: keep your finger on it. Two lines: two fingers.', how: 'Touch the black tiles. Keep your finger on those with a golden line.', cat: { xmas: 'Christmas', classic: 'Classical', nursery: 'Nursery rhyme', world: 'Traditional' }, from: { en: 'England', us: 'United States', fr: 'France', sc: 'Scotland', wa: 'Wales', ru: 'Russia', pl: 'Poland', ie: 'Ireland' }, more: 'New tunes every day' },
+  fr: { perfect: 'Parfait', good: 'Bien', early: 'Un peu tôt', late: 'Un peu tard', miss: 'Raté', list: 'Morceaux', go: 'Jouer', today: 'Morceau du jour', luck: 'Flèche : glissez dans ce sens. Ligne rouge : suivez-la du doigt. Deux lignes : deux doigts.', how: 'Touchez les tuiles noires. Gardez le doigt sur celles qui ont un trait doré.', cat: { xmas: 'Noël', classic: 'Classique', nursery: 'Comptine', world: 'Traditionnel' }, from: { en: 'Angleterre', us: 'États-Unis', fr: 'France', sc: 'Écosse', wa: 'Pays de Galles', ru: 'Russie', pl: 'Pologne', ie: 'Irlande' }, more: 'De nouveaux morceaux chaque jour' },
+  pl: { perfect: 'Idealnie', good: 'Dobrze', early: 'Za wcześnie', late: 'Za późno', miss: 'Pudło', list: 'Melodie', go: 'Graj', today: 'Melodia dnia', luck: 'Strzałka: przesuń palcem w tę stronę. Czerwona linia: prowadź ją palcem. Dwie linie: dwa palce.', how: 'Dotykaj czarnych kafelków. Przytrzymaj te ze złotą linią.', cat: { xmas: 'Święta', classic: 'Klasyka', nursery: 'Dla dzieci', world: 'Tradycyjna' }, from: { en: 'Anglia', us: 'USA', fr: 'Francja', sc: 'Szkocja', wa: 'Walia', ru: 'Rosja', pl: 'Polska', ie: 'Irlandia' }, more: 'Codziennie nowe melodie' },
 };
 const W4 = () => WORDS[lang], nameOf = s => s.name[LANGS.indexOf(lang)], calm = matchMedia('(prefers-reduced-motion: reduce)').matches, FONT = getComputedStyle(document.body).fontFamily;
 
@@ -288,32 +288,62 @@ function chart(song, level) {
 
 // "Good luck": now and then a tile with an arrow (swipe that way), and long notes that wander from column to column while the tune goes on
 function surprise(tiles, rnd, beat) {
-  const groups = [...new Set(tiles.map(t => t.t))].map(t => tiles.filter(x => x.t === t)), drop = new Set();
-  let wait = 5;
+  const groups = [...new Set(tiles.map(t => t.t))].map(t => tiles.filter(x => x.t === t)), drop = new Set(), extra = [];
+  const any = list => list[Math.floor(rnd() * list.length)], tune = g => g.find(t => !t.second);
+  let wait = 5, twins = 0, last = '';
+  // the way of a line: straight down one column, a slope to another one, straight again…
+  const bendy = (from, to, col, max) => {
+    const b = [{ t: from, col }];
+    let at = from + 0.34;
+    while (at + 0.62 < to) {
+      const next = any([0, 1, 2, 3].filter(c => c <= max && c !== col && Math.abs(c - col) <= 2)), slope = 0.3 + 0.1 * Math.abs(next - col);
+      b.push({ t: at, col }, { t: at + slope, col: next });
+      col = next; at += slope + 0.22 + rnd() * 0.16;
+    }
+    b.push({ t: to, col });
+    return b;
+  };
   for (let i = 3; i < groups.length - 2; i++) {
     if (--wait > 0) continue;
-    const lead = groups[i].find(t => !t.second);
+    const lead = tune(groups[i]);
     if (!lead) continue;
-    if (rnd() < 0.42) {                                   // a wandering note: it takes the place of the next notes of the tune
+    if (rnd() < 0.45) {                                   // a line to follow: it takes the place of the next notes of the tune
       let j = i; const way = [];
-      while (j < groups.length - 1 && way.length < 7 && groups[j][0].t - lead.t < 2.3) { const n = groups[j].find(t => !t.second); if (n) way.push(n); j++; }
-      const last = way[way.length - 1];
-      if (way.length < 3 || last.t - lead.t < 0.8) { wait = 1; continue; }
-      let c = lead.col;
-      const path = way.map((n, k) => { if (k) { const to = [c - 1, c + 1].filter(x => x >= 0 && x <= 3); c = to.length > 1 ? to[rnd() < 0.5 ? 0 : 1] : to[0]; } return { t: n.t, m: n.m, col: c, len: n.len }; });
-      groups.slice(i, j).flat().forEach(t => { if (t !== lead) drop.add(t); });
-      Object.assign(lead, { path, pair: -1, hold: Math.max(last.t - lead.t, Math.min(last.t - lead.t + Math.min(0.25, last.len * 0.5), groups[j][0].t - lead.t - 0.13)) });
-      i = j - 1; wait = 5 + Math.floor(rnd() * 5);
-    } else {                                              // an arrow
-      if (lead.hold || groups[i + 1][0].t - lead.t < 0.2) { wait = 1; continue; }
-      groups[i].forEach(t => { if (t !== lead) drop.add(t); });
-      lead.pair = -1;
-      const ways = ['up', 'down', ...(lead.col > 0 ? ['left'] : []), ...(lead.col < 3 ? ['right'] : [])];
-      lead.dir = ways[Math.floor(rnd() * ways.length)];
+      while (j < groups.length - 1 && way.length < 14 && groups[j][0].t - lead.t < 3.4) { const n = tune(groups[j]); if (n) way.push(n); j++; }
+      const end = groups[j][0].t - 0.14, long = end - lead.t;
+      if (way.length < 3 || long < 1.1) { wait = 1; continue; }
+      const notes = way.map(n => ({ t: n.t, m: n.m, len: n.len, v: 0.95 }));
+      const kind = last !== 'bars' && way.length > 5 && rnd() < 0.3 ? 'bars' : !twins && long > 1.7 && rnd() < 0.4 ? 'twins' : 'line';
+      if (kind === 'bars') {                              // short slopes, one on the left, one on the right
+        let k = 0, side = lead.col < 2 ? 0 : 1; const cuts = [];
+        while (k < way.length) { let q = k + 1; while (q < way.length && way[q].t - way[k].t < 0.62) q++; cuts.push([k, q]); k = q; }
+        if (cuts.length > 1 && (cuts[cuts.length - 1][0] === way.length - 1 || end - way[cuts[cuts.length - 1][0]].t < 0.4)) { const z = cuts.pop(); cuts[cuts.length - 1][1] = z[1]; }
+        groups.slice(i, j).flat().forEach(t => drop.add(t));
+        for (const [a, b] of cuts) {
+          const t = way[a], to = b < way.length ? way[b].t - 0.14 : end, c = side ? [3, 2] : [0, 1];
+          drop.delete(t);
+          Object.assign(t, { col: c[0], pair: -1, path: notes.slice(a, b), hold: to - t.t, bends: [{ t: t.t, col: c[0] }, { t: to, col: c[1] }] });
+          side = 1 - side;
+        }
+      } else {
+        groups.slice(i, j).flat().forEach(t => { if (t !== lead) drop.add(t); });
+        if (kind === 'twins') lead.col %= 2;
+        const bends = bendy(lead.t, end, lead.col, kind === 'twins' ? 1 : 3);
+        Object.assign(lead, { path: notes, pair: -1, hold: long, bends });
+        if (kind === 'twins') {                           // two lines side by side, for two fingers
+          twins++;
+          extra.push({ ...lead, m: lead.m - 12, v: 0.3, col: lead.col + 2, second: true, path: notes.map(n => ({ ...n, m: n.m - 12, v: 0.3 })), bends: bends.map(b => ({ t: b.t, col: b.col + 2 })) });
+        }
+      }
+      last = kind; i = j - 1; wait = 5 + Math.floor(rnd() * 5);
+    } else {                                              // an arrow, or two of them the same way
+      if (groups[i].some(t => t.hold) || groups[i + 1][0].t - lead.t < 0.2) { wait = 1; continue; }
+      const cols = groups[i].map(t => t.col), dir = any(['up', 'up', 'up', 'down', ...(cols.includes(0) ? [] : ['left']), ...(cols.includes(3) ? [] : ['right'])]);
+      groups[i].forEach(t => { t.dir = dir; });
       wait = 5 + Math.floor(rnd() * 5);
     }
   }
-  const kept = tiles.filter(t => !drop.has(t));
+  const kept = [...tiles.filter(t => !drop.has(t)), ...extra].sort((a, b) => a.t - b.t);
   tiles.splice(0, tiles.length, ...kept);
 }
 
@@ -399,9 +429,11 @@ function tick(ms){
   if(n>ch.end+1.3)return finish();
   raf=requestAnimationFrame(tick)}
 function press(id,col,y){
-  if(!G||!G.run)return;if(ac&&ac.state!=='running')ac.resume().catch(()=>{});const n=G.now;G.keys[col]=n;
+  if(!G||!G.run)return;if(ac&&ac.state!=='running')ac.resume().catch(()=>{});const n=G.now;G.keys[col]=n;G.at[id]??=(col+.5)*CW;
   let t=null;for(const x of ch.tiles)if(x.st===0&&x.col===col&&n>x.t-EARLY&&n<=x.t+LATE&&(!t||x.t<t.t))t=x;
   if(!t&&y!==undefined){const v=LINE/FALL[lv];t=ch.tiles.find(x=>x.st===0&&x.col===col&&x.box&&y>=x.box[0]-14&&y<=x.box[1]+14)||null;if(t&&ch.tiles.some(x=>x.st===0&&x.col===col&&x.t<t.t))t=null}
+  // a line caught again on its way
+  if(!t){const l=ch.tiles.find(x=>x.path&&(x.st===1||x.st===3)&&n>x.t&&n<x.t+x.hold&&Math.abs(G.at[id]-whereIs(x,n))<CW*.95);if(l){if(l.st===3){l.st=1;l.k=l.path.findIndex(p=>p.t>n);if(l.k<0)l.k=l.path.length;l.off=0;l.on=0}return}}
   if(!t){if(n>0){G.combo=0;G.sum=Math.max(0,G.sum-(lv==='expert'||lv==='luck'?.5:lv==='hard'?.35:.25))}return}          // a key with no tile: a few points less
   if(t.dir){t.st=4;t.at=n;t.from=null;G.swipe[id]=t;return}             // an arrow: the finger still has to slide
   touch(t,n,id)}
@@ -409,22 +441,21 @@ function touch(t,n,id){
   const d=n-t.t,e=Math.max(0,d<0?-d-ABOVE[lv]:d-EXACT[lv]),acc=Math.max(.35,1-e/WIDE[lv]*.65),h=strike(t.m,ac?ac.currentTime:0,t.path?t.path[0].len:t.hold?0:Math.max(.25,t.len),t.v||.95);
   G.sum+=acc;G.combo++;G.max=Math.max(G.max,G.combo);acc>.86?G.great++:G.ok++;t.st=t.hold?1:2;t.at=n;t.voice=h;
   G.say={w:acc>.86?W4().perfect:acc>.62?W4().good:n<t.t?W4().early:W4().late,at:n,c:acc>.86?'#b86a00':'#5d5648'};
-  if(t.path){t.k=1;t.off=0}if(t.hold)G.down[id]=t;buzz(8)}
+  if(t.path){t.k=1;t.off=0;t.on=0}else if(t.hold)G.down[id]=t;buzz(8)}
 function lose(t){t.st=3;t.at=G.now;G.miss++;G.combo=0;G.say={w:W4().miss,at:G.now,c:'#a8242f'}}
 // a finger moves: an arrow tile wants a slide that way, a wandering note wants the finger to stay on it
 function slide(id,x,y){
-  if(!G||!G.run)return;G.at[id]=x;const t=G.swipe[id];if(!t)return;
+  if(!G||!G.run||G.at[id]===undefined)return;G.at[id]=x;const t=G.swipe[id];if(!t)return;
   if(!t.from){t.from=[x,y];return}
   const dx=x-t.from[0],dy=y-t.from[1],far=Math.max(18,Math.min(34,CW*.2));if(Math.max(Math.abs(dx),Math.abs(dy))<far)return;
   delete G.swipe[id];const way=Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'up':'down';way===t.dir?touch(t,t.at,id):lose(t)}
-const whereIs=(t,n)=>{const p=t.path;let k=1;while(k<p.length-1&&n>p[k].t)k++;const a=p[k-1],b=p[k],q=Math.max(0,Math.min(1,(n-a.t)/(b.t-a.t)));return(a.col+(b.col-a.col)*q*q*(3-2*q)+.5)*CW};
-function follow(t,n,dt){
-  const id=Object.keys(G.down).find(k=>G.down[k]===t),x=G.at[id],on=x===undefined||Math.abs(x-whereIs(t,n))<CW*.8;
-  t.off=on?Math.max(0,t.off-dt):t.off+dt;
-  while(t.k<t.path.length&&n>=t.path[t.k].t){const p=t.path[t.k++];if(on||t.off<.12){strike(p.m,ac?ac.currentTime:0,p.len,.95)}}
-  if(t.off>.3){delete G.down[id];letGo(t,false)}}
-
-function letGo(t,full){if(t.st!==1)return;const part=full?1:Math.max(0,Math.min(1,(G.now-t.t)/t.hold));G.sum+=.5*(part>.85?1:part);t.st=2;t.at=G.now;t.part=part;t.voice?.off()}
+const straight=(b,s)=>{let k=1;while(k<b.length-1&&s>b[k].t)k++;const p=b[k-1],q=b[k];return p.col+(q.col-p.col)*Math.max(0,Math.min(1,(s-p.t)/(q.t-p.t)))};
+const whereIs=(t,s)=>{let x=0;for(let i=-3;i<4;i++)x+=straight(t.bends,s+i*.022);return(x/7+.5)*CW};      // the corners are rounded
+function follow(t,n,dt){       // a finger may leave the line and come back: only the notes played meanwhile are lost
+  const X=whereIs(t,n),on=Object.keys(G.at).some(k=>k.length===1||Math.abs(G.at[k]-X)<CW*.95);
+  t.off=on?0:t.off+dt;if(on)t.on+=dt;
+  while(t.k<t.path.length&&n>=t.path[t.k].t){const p=t.path[t.k++];if(t.off<.12){strike(p.m,ac?ac.currentTime:0,p.len,p.v);if(!t.second)G.combo++;G.max=Math.max(G.max,G.combo)}}}
+function letGo(t,full){if(t.st!==1)return;const part=t.path?Math.min(1,t.on/t.hold):full?1:Math.max(0,Math.min(1,(G.now-t.t)/t.hold));G.sum+=.5*(part>.85?1:part);t.st=2;t.at=G.now;t.part=part;t.voice?.off()}
 function release(id){if(!G)return;delete G.at[id];const s=G.swipe[id];if(s){delete G.swipe[id];lose(s)}const t=G.down[id];if(t){delete G.down[id];letGo(t,false)}}
 
 // ── drawing ──
@@ -441,20 +472,25 @@ function key(t,n,v){
   cx.fillStyle='rgba(255,255,255,.2)';rr(ix+iw*.1,y+10,iw*.07,Math.max(4,ih-22),3);cx.fill();
   if(t.hold){cx.fillStyle='#ffb52e';rr(x+w/2-2,y+18,4,Math.max(2,ih-44),2);cx.fill();cx.beginPath();cx.arc(x+w/2,y+ih-18,w*.11,0,7);cx.fill()}
   if(lit){cx.save();rr(x,y,w,h,[4,4,8,8]);cx.clip();const top=t.hold&&t.st===1?LINE-26-(calm?0:Math.sin(n*9)*4):y,lg=cx.createLinearGradient(0,top,0,t.hold?LINE+SH*.5:y+h);lg.addColorStop(0,'#ffe9b0');lg.addColorStop(1,'#ffb52e');cx.fillStyle=lg;cx.fillRect(x,top,w,y+h-top+4);cx.restore()}
-  if(t.dir)arrow(x+w/2,y+h*.47,Math.min(w,h)*.3,t.dir,lit?'#16161c':'#ffb52e');
+  if(t.dir){const X=x+w/2,Y=y+h*.47,R=Math.min(w,h);if(t.st===2){const q=(n-t.at)/.38,d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[t.dir],e=(1-(1-q)**2)*SH*1.1;cx.fillStyle='#fff';rr(x,y,w,h,8);cx.fill();chevron(X+d[0]*e,Y+d[1]*e,R*.5,t.dir)}else{const gl=cx.createRadialGradient(X,Y,R*.08,X,Y,R*.62);gl.addColorStop(0,'#ff1f55');gl.addColorStop(.55,'rgba(224,18,66,.75)');gl.addColorStop(1,'rgba(224,18,66,0)');cx.fillStyle='#131318';rr(x,y,w,h,8);cx.fill();cx.save();rr(x,y,w,h,8);cx.clip();cx.fillStyle=gl;cx.fillRect(x,y,w,h);cx.restore();arrow(X,Y,R*.3,t.dir,'#fff');if(t.st===4||(t.st===0&&n>t.t-.1)){cx.strokeStyle='#fff';cx.lineWidth=4;rr(x+2,y+2,w-4,h-4,7);cx.stroke()}}}
   cx.globalAlpha=1}
-function arrow(x,y,r,dir,c){cx.save();cx.translate(x,y);cx.rotate({up:0,right:Math.PI/2,down:Math.PI,left:-Math.PI/2}[dir]);cx.beginPath();cx.moveTo(0,r);cx.lineTo(0,-r*.8);cx.moveTo(-r*.72,-r*.15);cx.lineTo(0,-r);cx.lineTo(r*.72,-r*.15);cx.strokeStyle=c;cx.lineWidth=r*.36;cx.lineCap=cx.lineJoin='round';cx.stroke();cx.restore()}
-// a note that wanders: a ribbon to follow with the finger
+const TURN={up:0,right:Math.PI/2,down:Math.PI,left:-Math.PI/2};
+function arrow(x,y,r,dir,c){cx.save();cx.translate(x,y);cx.rotate(TURN[dir]);cx.fillStyle=cx.strokeStyle=c;cx.lineJoin='round';cx.lineWidth=r*.14;cx.beginPath();for(const [a,b] of [[0,-1.1],[.95,-.1],[.95,.3],[.36,-.1],[.36,1],[-.36,1],[-.36,-.1],[-.95,.3],[-.95,-.1]])cx.lineTo(a*r,b*r);cx.closePath();cx.fill();cx.stroke();cx.restore()}
+function chevron(x,y,r,dir){cx.save();cx.translate(x,y);cx.rotate(TURN[dir]);cx.fillStyle='#e0174f';cx.beginPath();for(const [a,b] of [[0,-1],[1.1,0],[1.1,.8],[0,-.2],[-1.1,.8],[-1.1,0]])cx.lineTo(a*r,b*r);cx.closePath();cx.fill();cx.restore()}
+// a line to follow with the finger: as wide as a tile, used up at the red line, with sparks under the finger
 function ribbon(t,n,v){
-  const y=s=>LINE+(n-s)*v,end=t.t+t.hold;t.box=[y(t.t)-SH/2,y(t.t)+SH/2];if(y(end)>H||y(t.t)+SH<0)return;
-  let a=1;if(t.st===2){a=1-(n-t.at)/.38;if(a<=0)return}if(t.st===3)a=Math.max(.16,1-(n-t.at)/.3);cx.globalAlpha=a;
-  const line=(s0,s1)=>{cx.beginPath();const N=Math.max(2,Math.ceil((s1-s0)*40));for(let i=0;i<=N;i++){const s=s0+(s1-s0)*i/N;i?cx.lineTo(whereIs(t,s),y(s)):cx.moveTo(whereIs(t,s),y(s))}},wide=Math.min(CW*.56,110);
-  cx.lineCap=cx.lineJoin='round';line(t.t,end);cx.strokeStyle='#131318';cx.lineWidth=wide;cx.stroke();cx.strokeStyle='#33333e';cx.lineWidth=wide*.76;cx.stroke();
-  if(t.st===1||t.st===2){line(t.t,Math.max(t.t+.01,Math.min(end,t.st===1?n:end)));cx.strokeStyle='#ffc75a';cx.lineWidth=wide*.86;cx.stroke()}
-  line(t.t,end);cx.strokeStyle='#ffb52e';cx.lineWidth=4;cx.stroke();cx.fillStyle='#ffb52e';for(const p of t.path)if(p.t>n||t.st!==1){cx.beginPath();cx.arc(whereIs(t,p.t),y(p.t),wide*.13,0,7);cx.fill()}
-  if(t.st===0||t.st===3){const X=whereIs(t,t.t),w=CW-6;cx.fillStyle='#131318';rr(X-w/2,y(t.t)-SH/2,w,SH,8);cx.fill();cx.fillStyle='#33333e';rr(X-w*.39,y(t.t)-SH/2+4,w*.78,SH-Math.min(16,SH*.13)-4,5);cx.fill();cx.fillStyle='#ffb52e';cx.beginPath();cx.arc(X,y(t.t),wide*.24,0,7);cx.fill()}
-  if(t.st===1){const X=whereIs(t,n);cx.fillStyle='rgba(255,181,46,.35)';cx.beginPath();cx.arc(X,LINE,wide*.8,0,7);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(X,LINE,wide*.34,0,7);cx.fill()}
+  const y=s=>LINE+(n-s)*v,end=t.t+t.hold;t.box=[y(t.t)-SH,y(t.t)+SH/2];if(t.st===2||y(end)>H||y(t.t)<0)return;
+  const from=t.st===1?Math.max(t.t,n):t.t,wide=Math.min(CW-6,SH*1.25,190),held=t.st===1&&t.off<.12;
+  cx.globalAlpha=t.st===3?.3:t.st===1&&!held?.55:1;cx.save();if(t.st===1){cx.beginPath();cx.rect(0,-9,W,LINE+9);cx.clip()}
+  const a=Math.max(t.t,n-(H-LINE)/v-.2,from-.1),b=Math.min(end,n+LINE/v+.2);
+  if(b>a){cx.beginPath();const N=Math.max(2,Math.ceil((b-a)*45));for(let i=0;i<=N;i++){const s=a+(b-a)*i/N;i?cx.lineTo(whereIs(t,s),y(s)):cx.moveTo(whereIs(t,s),y(s))}
+    cx.lineCap='butt';cx.lineJoin='round';for(const [c,w] of [['#ff6fa5',1],['#c4123f',.87],['#e0174f',.6]]){cx.strokeStyle=c;cx.lineWidth=wide*w;cx.stroke()}}
+  cx.restore();
+  if(held){const X=whereIs(t,n),gl=cx.createRadialGradient(X,LINE,4,X,LINE,wide*.85);gl.addColorStop(0,'rgba(255,240,190,.95)');gl.addColorStop(1,'rgba(255,181,46,0)');cx.fillStyle=gl;cx.fillRect(X-wide,LINE-wide,wide*2,wide*2);
+    if(!calm)for(let i=0;i<7;i++){const q=(n*2.1+i/7)%1,s=n-q/2.1;if(s<t.t)continue;cx.globalAlpha=1-q;spark(whereIs(t,s)+Math.sin(i*2.4+n*3)*wide*.3,LINE+q*SH*1.3,wide*(.15-.08*q),i%2?'#ff6fa5':'#ffb52e',n*3+i)}
+    cx.globalAlpha=1;spark(X,LINE,wide*.36*(calm?1:1+.08*Math.sin(n*14)),'#fff3c4',n*1.5);spark(X,LINE,wide*.25,'#ffb52e',n*1.5)}
   cx.globalAlpha=1}
+function spark(x,y,r,c,turn){cx.beginPath();for(let i=0;i<10;i++){const a=turn+i*Math.PI/5,q=i%2?r*.5:r;cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath();cx.fillStyle=c;cx.fill()}
 function star(x,y,r,on){cx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath();cx.fillStyle=on?'#ffb52e':'#d2ccbd';cx.fill()}
 const STARS=[.5,.75,.92],starsOf=p=>STARS.filter(s=>p>=s*10000).length;
 const put=(t,x,y,px,wt=700)=>{cx.font=`${wt} ${px}px ${FONT}`;cx.lineJoin='round';cx.lineWidth=px*.26;cx.strokeStyle='#fbf9f4';cx.strokeText(t,x,y);cx.fillText(t,x,y)};      // an ivory edge: readable over a black key
