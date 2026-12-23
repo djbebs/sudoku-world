@@ -30,7 +30,7 @@ function game({ ua='Android', storage=new Map(), standalone=false } = {}) {
   const sandbox = createContext({
     localStorage, matchMedia, document, HTMLInputElement, console, URLSearchParams, URL, Math,
     navigator:{language:'fr', userAgent:ua, standalone}, location:new URL('sudoku.html',base),
-    CSS:{supports:()=>true}, innerWidth:375, innerHeight:812, isSecureContext:true,
+    CSS:{supports:()=>true}, getComputedStyle:()=>({paddingTop:'0',paddingBottom:'0',paddingLeft:'0',paddingRight:'0'}), innerWidth:375, innerHeight:812, isSecureContext:true,
     addEventListener: events.addEventListener.bind(events),
     requestAnimationFrame: fn => fn(), setInterval:()=>1, clearInterval(){}, setTimeout(){}, clearTimeout(){},
   });

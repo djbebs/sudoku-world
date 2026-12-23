@@ -1875,8 +1875,7 @@ await step('keyboard: Tab walks the header in reading order, every stop has a vi
 await step('hints use the Candidates vocabulary; the keypad row is complete (1-9 + erase) and the old pencil button is gone', async () => {
   for (const [lang, expect] of [['en', 'N = candidates'], ['fr', 'N = candidats']]) {
     const { ctx, P } = await candPage({ width: 1280, height: 800 }, { lang });
-    assert.match(await P.$eval('#hint', h => h.textContent), new RegExp(expect));
-    assert.doesNotMatch(await P.$eval('#hint', h => h.textContent) + await P.$eval('#notes-toggle', b => b.title), /notes?\b|pencil|crayon/i);
+    assert.doesNotMatch(await P.$eval('#notes-toggle', b => b.title), /notes?\b|pencil|crayon/i);
     assert.deepEqual(await P.$$eval('#numpad .num-btn', bs => bs.map(b => b.dataset.v)), ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']);
     assert.equal(await P.$$eval('#numpad .num-btn', bs => bs.some(b => b.textContent.trim() === '✎')), false);
     await ctx.close();

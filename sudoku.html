@@ -656,25 +656,12 @@ body.day .sd-cell[data-r="2"], body.day .sd-cell[data-r="5"] { border-bottom-col
 body.day #board::after { border-color: rgba(44,31,14,0.92); box-shadow: none; }
 body.day .sd-cell.given { background: rgba(80,50,20,0.06); }
 body.day .note.vis { color: rgba(44,31,14,0.86); }
-body.day #hint { color: rgba(44,31,14,0.30); }
 body.day #overlay { background: rgba(232,224,212,0.93); }
 body.day #ov-msg { color: rgba(44,31,14,0.55); }
 body.day .icon-btn { background: rgba(80,50,20,0.07); border-color: rgba(80,50,20,0.14); }
 body.day .cell-num { color: #0a0a0a !important; text-shadow: none !important; }
 body.day .sd-cell.highlight { background: rgba(0,230,118,0.30); }
 body.day .num-btn.num-selected { background: rgba(0,230,118,0.45); border-color: #00e676; color: #007a3d; box-shadow: 0 0 18px rgba(0,230,118,0.45); }
-
-/* ── HINT ── */
-#hint {
-  margin-top: 12px;
-  max-width: 480px;
-  text-align: center;
-  line-height: 1.5;
-  color: rgba(255,255,255,0.13);
-  font-size: 0.67rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
 
 /* ── DAILY CHALLENGE ── */
 .diff-btn.daily-btn, .lb-lvl.daily-lvl {
@@ -856,8 +843,12 @@ body.stack {
   overflow-y: auto;
   touch-action: pan-y;
   padding-top: calc(6px + env(safe-area-inset-top));
-  padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  padding-bottom: calc(6px + env(safe-area-inset-bottom));
 }
+body.stack.fits { overflow: hidden; touch-action: none; }   /* everything is on screen: nothing to scroll */
+body.stack #cand-tip { position: relative; top: auto; flex: 1 0 100%; margin-top: 0; }   /* takes its own place, so it is never below the screen */
+body.stack.tight .cand-btn { min-height: calc(40 * var(--u)); }
+body.stack.tight #numpad { gap: calc(4 * var(--u)); margin-top: calc(6 * var(--u)); }
 body.stack #layout {
   flex-direction: column;
   align-items: center;
@@ -867,6 +858,7 @@ body.stack #layout {
 /* Bigger touch targets: digits on two rows (1-6, then 7-9 + erase + notes) */
 body.stack #numpad { flex-wrap: wrap; gap: 8px 6px; }
 body.stack .num-btn { flex: 1 0 15%; height: max(58px, calc(44px / var(--fit))); font-size: 1.35rem; }   /* never below 44 px on screen, even when the layout is scaled down */
+body.stack.tight .num-btn { flex: 1 1 8%; min-width: 0; padding: 0; }   /* very short screen: the ten keys on one row, the grid gets the space */
 
 /* ── PHONE HEADER: sized in SCREEN pixels. The layout is a 480px column scaled down to the phone's width (--fit, set by fitScreen()),
       so --u = "one screen pixel, in layout pixels" keeps the buttons tappable and their text readable whatever the scale. ── */
@@ -909,7 +901,7 @@ body.stack #newbtn { flex: 1 1 auto; margin-left: 0; min-height: calc(36 * var(-
   body.stack .daily-group .diff-btn.daily-btn, body.stack #newbtn { font-size: max(0.68rem, calc(11 * var(--u))); letter-spacing: 0.02em; padding: 0 calc(8 * var(--u)); }
 }
 
-/* a short phone screen (iPhone SE, 5.5" Androids…): the page scrolls anyway, so keep the header as low as it can be without
+/* a short phone screen (iPhone SE, 5.5" Androids…): keep the header as low as it can be without
    shrinking the 44px icons or the text: tighter gaps, 28px-high pills */
 @media (max-height: 700px) {
   body.stack #header { gap: calc(3 * var(--u)); margin-bottom: calc(4 * var(--u)); }
@@ -1413,6 +1405,7 @@ body.day .sd-cell:not(.given) .symbol-icon { color: #005c69; }
 }
 .num-btn.num-selected[data-left]::before { color: #fff; }
 body.stack .num-btn[data-left]::before { top: calc(3 * var(--u)); right: calc(6 * var(--u)); font-size: calc(11 * var(--u)); }
+body.stack.tight .num-btn[data-left]::before { top: calc(1 * var(--u)); right: calc(3 * var(--u)); font-size: calc(10 * var(--u)); }
 body.day .num-btn[data-left]::before { color: rgba(44,31,14,0.72); }
 body.day .num-btn.num-selected[data-left]::before { color: #00522a; }
 .num-btn.num-selected.completed { opacity: .85; }
@@ -1463,10 +1456,6 @@ body.day .preview .symbol-icon { color: #006277; }
 }
 
 /* Tablet: fit the square and its controls as a unit, including temporary prompts. */
-body.tablet #hint { display: none; }
-@media (max-aspect-ratio: 2/3) {
-  body.tablet #hint { display: block; max-width: 560px; color: var(--quiet); }
-}
 body.tablet #cand-tip {
   position: relative; top: auto; flex: 1 0 100%; grid-column: 1 / -1; margin-top: 4px;
 }
@@ -1741,7 +1730,6 @@ body.tablet:not(.side-pad) .note:nth-child(n+6) .season-art, body.tablet:not(.si
     </div>
   </div>
 
-  <div id="hint"></div>
 </div>
 
 </div>
@@ -1906,7 +1894,6 @@ const TARGET_CLUES = { easy:37, medium:29, hard:23 };
 // dynamic text (overlay, scoreboard) goes through t() directly.
 // ══════════════════════════════════════════════════════════════
 const NBSP = ' ';
-const HINT_SEP = ' ' + NBSP + '·' + NBSP + ' ';
 // Polish has three plural forms: 1 wyzwanie · 2-4 wyzwania · 5-21 wyzwań · 22-24 wyzwania …
 const plPlural = (n, one, few, many) => n === 1 ? one : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? few : many;
 const I18N = {
@@ -1924,8 +1911,6 @@ const I18N = {
     newGame: 'New Game', theme: 'Toggle theme', language: 'Language', notes: 'Candidates mode (N)',
     candidates: 'Candidates', candTip: 'Add possible numbers as small notes in cells.',
     time: 'Time', best: 'Best', mistakes: 'Mistakes',
-    hint:      ['Click a cell', 'Pick a symbol on the board to repeat it', 'N = candidates', 'Arrows navigate'].join(HINT_SEP),
-    hintTouch: ['Tap a cell', 'Pick a symbol on the board to repeat it', 'Candidates = possible symbols'].join(HINT_SEP),
     sbTitle: 'Leaderboard', sbPlayer: 'Player', sbTime: 'Time',
     sbEmpty: 'No scores yet.<br>Finish a puzzle to get on the board!',
     won: 'You Won!', lost: 'Game Over',
@@ -1995,8 +1980,6 @@ const I18N = {
     newGame: 'Nouvelle partie', theme: 'Changer de thème', language: 'Langue', notes: 'Mode candidats (N)',
     candidates: 'Candidats', candTip: 'Inscris de petits chiffres possibles dans les cases.',
     time: 'Temps', best: 'Record', mistakes: 'Erreurs',
-    hint:      ['Cliquez une case', 'Choisissez un symbole dans la grille pour le répéter', 'N = candidats', 'Flèches pour naviguer'].join(HINT_SEP),
-    hintTouch: ['Touchez une case', 'Choisissez un symbole dans la grille pour le répéter', 'Candidats = symboles possibles'].join(HINT_SEP),
     sbTitle: 'Classement', sbPlayer: 'Joueur', sbTime: 'Temps',
     sbEmpty: 'Aucun score pour l’instant.<br>Terminez une grille pour entrer au classement' + NBSP + '!',
     won: 'Victoire' + NBSP + '!', lost: 'Perdu' + NBSP + '!',
@@ -2066,8 +2049,6 @@ const I18N = {
     newGame: 'Nowa gra', theme: 'Zmień motyw', language: 'Język', notes: 'Tryb notatek (N)',
     candidates: 'Notatki', candTip: 'Wpisuj możliwe cyfry jako małe notatki w polach.',
     time: 'Czas', best: 'Rekord', mistakes: 'Błędy',
-    hint:      ['Kliknij pole', 'Wybierz symbol na planszy, aby go powtórzyć', 'N = notatki', 'Strzałki do nawigacji'].join(HINT_SEP),
-    hintTouch: ['Dotknij pole', 'Wybierz symbol na planszy, aby go powtórzyć', 'Notatki = możliwe symbole'].join(HINT_SEP),
     sbTitle: 'Ranking', sbPlayer: 'Gracz', sbTime: 'Czas',
     sbEmpty: 'Brak wyników.<br>Ukończ planszę, aby trafić do rankingu!',
     won: 'Wygrana!', lost: 'Koniec gry',
@@ -2401,7 +2382,6 @@ const sbSubEl    = document.getElementById('sb-sub');
 const sbDateEl   = document.getElementById('sb-date');
 const sbList     = document.getElementById('sb-list');
 const sbEmpty    = document.getElementById('sb-empty');
-const hintEl     = document.getElementById('hint');
 const scoreboardEl = document.getElementById('scoreboard');
 
 // ══════════════════════════════════════════════════════════════
@@ -3518,7 +3498,7 @@ const CAND_TIP_KEY = 'sudoku-cand-tip';   // set the first time the tip is shown
 function hideCandTip() {
   if (candTip.hidden) return;
   candTip.hidden = true;
-  if (document.body.classList.contains('tablet')) fitScreen();
+  fitScreen();
 }
 
 function showCandTipOnce() {
@@ -3527,8 +3507,7 @@ function showCandTipOnce() {
     localStorage.setItem(CAND_TIP_KEY, '1');
   } catch (_) { return; }              // storage blocked: the tip could not be remembered, so it is never shown
   candTip.hidden = false;
-  if (document.body.classList.contains('tablet')) fitScreen();
-  if (document.body.classList.contains('stack')) candTip.scrollIntoView({ block: 'nearest', behavior: 'smooth' });   // phone: the page scrolls, keep the tip on screen
+  fitScreen();
 }
 
 function syncNotesBtn() {
@@ -3546,10 +3525,10 @@ function setNotesMode(on) {
 notesBtn.addEventListener('click', () => setNotesMode(!notesMode));
 document.getElementById('cand-tip-close').addEventListener('click', hideCandTip);
 // a press anywhere else dismisses the tip and still goes through (the player is never blocked)
-// A tablet tip is in the layout. Wait until the tap lands before moving the keys.
+// On a phone or tablet the tip is in the layout. Wait until the tap lands before moving the keys.
 function dismissTip(e) {
   if (candTip.hidden || candTip.contains(e.target)) return;
-  if ((e.type === 'click') === document.body.classList.contains('tablet')) hideCandTip();
+  if ((e.type === 'click') === (document.body.classList.contains('tablet') || document.body.classList.contains('stack'))) hideCandTip();
 }
 document.addEventListener('pointerdown', dismissTip, true);
 document.addEventListener('click', dismissTip, true);
@@ -3661,7 +3640,7 @@ function moveSelection(dr, dc) {
 // ══════════════════════════════════════════════════════════════
 // RESPONSIVE SCALE
 // Tablets fit both axes, with the controls on the right in landscape.
-// Narrow phones fit the width and can scroll. Desktop keeps the original size cap.
+// Phones fit the width, then the height (fitPhoneHeight). Desktop keeps the original size cap.
 // The layout is measured at scale 1, then scaled with CSS zoom (it affects layout, so
 // scrolling works); browsers without zoom fall back to transform.
 // The calendar screen (#home) is scaled the same way while it is the visible one.
@@ -3670,7 +3649,11 @@ const layoutEl = document.getElementById('layout');
 const homeEl   = document.getElementById('home');
 const hasZoom  = CSS.supports('zoom', '1');
 
+const boardWrap = document.getElementById('board-wrap');
+const typing = () => /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '');
 function fitScreen() {
+  // The phone keyboard makes the window much shorter: keep the layout as it is while a name is typed, and let the page scroll
+  if (typing() && document.body.classList.contains('stack')) { document.body.classList.remove('fits'); return; }
   const width = window.innerWidth, height = window.innerHeight;
   const tablet = Math.min(width, height) >= 600 &&
     (width <= height || isTouch || matchMedia('(any-pointer: coarse)').matches);
@@ -3679,6 +3662,8 @@ function fitScreen() {
   body.classList.toggle('stack', stacked);
   body.classList.toggle('tablet', tablet);
   body.classList.toggle('side-pad', tablet && width > height);
+  body.classList.remove('fits', 'tight');
+  boardWrap.style.zoom = '';
   [layoutEl, homeEl].forEach(e => { e.style.zoom = e.style.transform = ''; });
   const el = body.classList.contains('home-open') ? homeEl : layoutEl;
   const padding = tablet ? getComputedStyle(body) : null;
@@ -3700,8 +3685,33 @@ function fitScreen() {
   root.setProperty('--fit', s);
   if (hasZoom) el.style.zoom = s;
   else         el.style.transform = 'scale(' + s + ')';
+  if (stacked && hasZoom) fitPhoneHeight(el, s);
+}
+
+// Phone: the width decides the scale (above); what is still too tall is taken from the grid, so that the buttons keep a size
+// that can be tapped. Only a very short screen also gets its keys on one row, and only an extreme one (split screen) can still scroll.
+function fitPhoneHeight(el, scale) {
+  const body = document.body, pad = getComputedStyle(body);
+  const room = window.innerHeight - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom);
+  const tall = () => el.getBoundingClientRect().height;
+  if (el === homeEl) {
+    if (tall() > room) el.style.zoom = Math.max(0.5, scale * room / tall());
+  } else {
+    const shrinkGrid = () => {
+      boardWrap.style.zoom = '';
+      const over = tall() - room, grid = boardWrap.getBoundingClientRect().height;
+      const k = over > 0 ? (grid - over - 1) / grid : 1;
+      if (k < 1) boardWrap.style.zoom = Math.max(0.55, k);
+      return k;
+    };
+    if (shrinkGrid() < 0.82) { body.classList.add('tight'); shrinkGrid(); }
+  }
+  const fits = tall() <= room + 1;
+  body.classList.toggle('fits', fits);
+  if (fits && window.scrollY > 0) window.scrollTo(0, 0);
 }
 window.addEventListener('resize', fitScreen);
+document.addEventListener('focusout', () => setTimeout(() => { if (!typing()) fitScreen(); }, 100));   // the keyboard is gone
 
 function scrollToTopIfStacked() {
   if (document.body.classList.contains('stack') && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3718,7 +3728,6 @@ function applyLang() {
   renderAll();
   ovName.placeholder = t('yourName');
   ovName.setAttribute('aria-label', t('yourName'));
-  hintEl.textContent = t(isTouch ? 'hintTouch' : 'hint');
   syncSound();
   syncPause();
   updateBest();
