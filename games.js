@@ -222,37 +222,37 @@ const I18N = {
 };
 const OWN = {
   en: {
-    score: 'Score', topTile: 'Top tile', minesLeft: 'Mines', free: 'Free play', flags: 'Flags', keepGoing: 'Keep going', finish: 'Finish', retry: 'Try again',
+    score: 'Score', topTile: 'Top tile', minesLeft: 'Mines', targets: 'Targets', free: 'Free play', flags: 'Flags', keepGoing: 'Keep going', finish: 'Finish', retry: 'Try again',
     sbEmpty: 'No scores yet.<br>Finish a game to get on the board!', games: 'Games', newRecord: 'New record!', over: 'Game over',
     overMsg: (v, tile) => 'Score: ' + v + '  ·  Top tile: ' + tile, reached: 'You reached 2048!', winTime: time => 'Time: ' + time,
     boom: 'You hit a mine.', playPast: 'Play this day', nickHelp: 'Shown in the rankings (14 characters max). It is the same nickname in Sudoku and in the other games.',
-    tag: { g2048: '2048 · Daily challenge', mines: 'Minesweeper · Daily challenge' }, name: { g2048: '2048', mines: 'MINES' }, full: { g2048: '2048', mines: 'Minesweeper' },
+    tag: { g2048: '2048 · Daily challenge', mines: 'Minesweeper · Daily challenge', flux: 'Spectrum Flux · Daily challenge' }, name: { g2048: '2048', mines: 'MINES', flux: 'SPECTRUM' }, full: { g2048: '2048', mines: 'Minesweeper', flux: 'Spectrum Flux' },
     shareSlogan: 'No ads. Just the game.', shareDesc: 'Free. A new Daily Challenge every day.', shareWaMsg: 'No ads. Just the game. Play for free:\n\n',
     shareScore: (v, day) => 'I scored ' + v + ' in 2048' + (day ? ' (Daily Challenge, ' + day + ')' : '') + '. Can you beat me?',
-    shareTime: (v, what) => 'I cleared Minesweeper (' + what + ') in ' + v + '. Can you beat me?',
-    boardName: { g2048: '2048 board', mines: 'Minefield' },
+    shareTime: (v, what) => 'I solved ' + mine('full') + ' (' + what + ') in ' + v + '. Can you beat me?',
+    boardName: { g2048: '2048 board', mines: 'Minefield', flux: 'Grid of pipes' },
   },
   fr: {
-    score: 'Score', topTile: 'Tuile max', minesLeft: 'Mines', free: 'Partie libre', flags: 'Drapeaux', keepGoing: 'Continuer', finish: 'Terminer', retry: 'Réessayer',
+    score: 'Score', topTile: 'Tuile max', minesLeft: 'Mines', targets: 'Cibles', free: 'Partie libre', flags: 'Drapeaux', keepGoing: 'Continuer', finish: 'Terminer', retry: 'Réessayer',
     sbEmpty: 'Aucun score pour l’instant.<br>Terminez une partie pour entrer au classement' + NBSP + '!', games: 'Parties', newRecord: 'Nouveau record' + NBSP + '!', over: 'Partie terminée',
     overMsg: (v, tile) => 'Score' + NBSP + ': ' + v + '  ·  Tuile max' + NBSP + ': ' + tile, reached: 'Vous avez atteint 2048' + NBSP + '!', winTime: time => 'Temps' + NBSP + ': ' + time,
     boom: 'Vous avez touché une mine.', playPast: 'Jouer ce jour', nickHelp: 'Affiché dans les classements (14 caractères max). C’est le même pseudo dans Sudoku et dans les autres jeux.',
-    tag: { g2048: '2048 · Défi du jour', mines: 'Démineur · Défi du jour' }, name: { g2048: '2048', mines: 'DÉMINEUR' }, full: { g2048: '2048', mines: 'Démineur' },
+    tag: { g2048: '2048 · Défi du jour', mines: 'Démineur · Défi du jour', flux: 'Spectrum Flux · Défi du jour' }, name: { g2048: '2048', mines: 'DÉMINEUR', flux: 'SPECTRUM' }, full: { g2048: '2048', mines: 'Démineur', flux: 'Spectrum Flux' },
     shareSlogan: 'Zéro pub. Juste le jeu.', shareDesc: 'Gratuit. Un nouveau défi chaque jour.', shareWaMsg: 'Zéro pub. Juste le jeu. Joue gratuitement :\n\n',
     shareScore: (v, day) => 'J’ai fait ' + v + ' points à 2048' + (day ? ' (Défi du jour, ' + day + ')' : '') + '. Tu fais mieux' + NBSP + '?',
-    shareTime: (v, what) => 'J’ai terminé le Démineur (' + what + ') en ' + v + '. Tu fais mieux' + NBSP + '?',
-    boardName: { g2048: 'Grille de 2048', mines: 'Champ de mines' },
+    shareTime: (v, what) => 'J’ai terminé ' + (GAME.id === 'mines' ? 'le ' : '') + mine('full') + ' (' + what + ') en ' + v + '. Tu fais mieux' + NBSP + '?',
+    boardName: { g2048: 'Grille de 2048', mines: 'Champ de mines', flux: 'Grille de tuyaux' },
   },
   pl: {
-    score: 'Wynik', topTile: 'Maks.', minesLeft: 'Miny', free: 'Gra dowolna', flags: 'Flagi', keepGoing: 'Graj dalej', finish: 'Zakończ', retry: 'Spróbuj ponownie',
+    score: 'Wynik', topTile: 'Maks.', minesLeft: 'Miny', targets: 'Cele', free: 'Gra dowolna', flags: 'Flagi', keepGoing: 'Graj dalej', finish: 'Zakończ', retry: 'Spróbuj ponownie',
     sbEmpty: 'Brak wyników.<br>Ukończ grę, aby trafić do rankingu!', games: 'Gry', newRecord: 'Nowy rekord!', over: 'Koniec gry',
     overMsg: (v, tile) => 'Wynik: ' + v + '  ·  Maks. kafelek: ' + tile, reached: 'Masz 2048!', winTime: time => 'Czas: ' + time,
     boom: 'Trafiono na minę.', playPast: 'Zagraj w ten dzień', nickHelp: 'Wyświetlany w rankingach (maks. 14 znaków). To ten sam pseudonim co w Sudoku i w innych grach.',
-    tag: { g2048: '2048 · Wyzwanie dnia', mines: 'Saper · Wyzwanie dnia' }, name: { g2048: '2048', mines: 'SAPER' }, full: { g2048: '2048', mines: 'Saper' },
+    tag: { g2048: '2048 · Wyzwanie dnia', mines: 'Saper · Wyzwanie dnia', flux: 'Spectrum Flux · Wyzwanie dnia' }, name: { g2048: '2048', mines: 'SAPER', flux: 'SPECTRUM' }, full: { g2048: '2048', mines: 'Saper', flux: 'Spectrum Flux' },
     shareSlogan: 'Bez reklam. Tylko gra.', shareDesc: 'Za darmo. Codziennie nowe wyzwanie.', shareWaMsg: 'Bez reklam. Tylko gra. Zagraj za darmo:\n\n',
     shareScore: (v, day) => 'Mój wynik w 2048' + (day ? ' (Wyzwanie dnia, ' + day + ')' : '') + ' to ' + v + '. Dasz radę więcej?',
-    shareTime: (v, what) => 'Saper (' + what + '): mój czas to ' + v + '. Dasz radę szybciej?',
-    boardName: { g2048: 'Plansza 2048', mines: 'Pole minowe' },
+    shareTime: (v, what) => mine('full') + ' (' + what + '): mój czas to ' + v + '. Dasz radę szybciej?',
+    boardName: { g2048: 'Plansza 2048', mines: 'Pole minowe', flux: 'Plansza z rurami' },
   },
 };
 const LANGS = Object.keys(I18N);
@@ -324,6 +324,7 @@ document.body.insertAdjacentHTML('afterbegin', `
     </div>
   </div>
   ${GAME.flags ? `<div id="pad"><button type="button" class="cand-btn" id="flag-toggle" aria-pressed="false"><span class="cand-ico" aria-hidden="true">🚩</span><span class="cand-label" data-i18n="flags"></span><span class="cand-box" aria-hidden="true">✓</span></button></div>` : ''}
+  ${GAME.pad ? `<div id="pad">${GAME.pad}</div>` : ''}
 </div></div>
 <div id="cal-modal" class="modal" hidden>
 <div id="home" role="dialog" aria-modal="true" aria-labelledby="home-title" tabindex="-1">

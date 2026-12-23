@@ -2,1197 +2,300 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Spectrum Flux</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-
-<script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        fontFamily: { inter: ['Inter', 'system-ui', 'sans-serif'] },
-        colors: {
-          bg: '#0d0d1a', surface: '#0f0f26', card: '#12122a',
-          purple: '#7700ff', magenta: '#ff00aa', gold: '#ffcc00',
-          orange: '#ff6600', red: '#ff2244', green: '#00e676', cyan: '#00ccff',
-        }
-      }
-    }
-  }
-</script>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0d0d1a">
+<title>Spectrum Flux · Wobble Brain Games</title>
+<meta name="description" content="Free light puzzle: turn the pipes, mix the colours. Daily Challenge, rankings and no ads.">
+<link rel="canonical" href="https://djbebs.github.io/sudoku-world/spectrum-flux.html">
+<link rel="icon" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/logo-flux.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Spectrum Flux · Wobble Brain Games">
+<meta property="og:description" content="Free light puzzle: turn the pipes, mix the colours. Daily Challenge, rankings and no ads.">
+<meta property="og:url" content="https://djbebs.github.io/sudoku-world/spectrum-flux.html">
+<meta property="og:image" content="https://djbebs.github.io/sudoku-world/assets/og-flux.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="games.css?v=2">
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body {
-  background: #0d0d1a;
-  font-family: 'Inter', system-ui, sans-serif;
-  color: #fff;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  min-height: 100vh;
-}
-
-.ambient-bg {
-  position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  background:
-    radial-gradient(ellipse at 20% 10%, rgba(119,0,255,0.18) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 90%, rgba(255,0,170,0.13) 0%, transparent 50%),
-    radial-gradient(ellipse at 60% 40%, rgba(255,204,0,0.05) 0%, transparent 40%);
-}
-.grid-mesh {
-  position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  background-image:
-    linear-gradient(rgba(119,0,255,0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(119,0,255,0.04) 1px, transparent 1px);
-  background-size: 60px 60px;
-  mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
-  animation: meshDrift 20s ease-in-out infinite alternate;
-}
-@keyframes meshDrift { from{background-position:0 0} to{background-position:30px 30px} }
-
-.orb { position: fixed; border-radius: 50%; filter: blur(60px); pointer-events: none; z-index: 0; animation: orbFloat linear infinite alternate; }
-.orb-1 { width:500px;height:500px;background:rgba(119,0,255,0.12);top:-100px;left:-100px;animation-duration:18s; }
-.orb-2 { width:400px;height:400px;background:rgba(255,0,170,0.10);bottom:-80px;right:-80px;animation-duration:22s;animation-delay:-5s; }
-.orb-3 { width:300px;height:300px;background:rgba(255,204,0,0.06);top:40%;right:20%;animation-duration:15s;animation-delay:-10s; }
-@keyframes orbFloat {
-  0%{transform:translate(0,0) scale(1)} 33%{transform:translate(40px,-30px) scale(1.05)}
-  66%{transform:translate(-20px,40px) scale(0.97)} 100%{transform:translate(30px,-10px) scale(1.02)}
-}
-
-.glass { background:rgba(15,15,38,0.55);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.07); }
-.glass-strong { background:rgba(18,18,42,0.80);backdrop-filter:blur(32px);-webkit-backdrop-filter:blur(32px);border:1px solid rgba(255,255,255,0.09); }
-
-.grad-rainbow {
-  background: linear-gradient(90deg,#ff2244 0%,#ff6600 14%,#ffcc00 28%,#aaff00 43%,#00ff88 57%,#00ccff 71%,#7700ff 85%,#ff00aa 100%);
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-}
-.grad-primary {
-  background: linear-gradient(135deg,#7700ff,#ff00aa);
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-}
-
-.btn-primary {
-  background: linear-gradient(135deg, #7700ff, #ff00aa);
-  border: none; border-radius: 100px; color: #fff;
-  font-size: 0.85rem; font-weight: 700; padding: 12px 28px;
-  cursor: pointer; letter-spacing: 0.05em; text-transform: uppercase;
-  transition: filter 0.2s, transform 0.15s, box-shadow 0.2s;
-  box-shadow: 0 0 20px rgba(119,0,255,0.3);
-  text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
-}
-.btn-primary:hover {
-  filter: brightness(1.2);
-  box-shadow: 0 0 35px rgba(119,0,255,0.5), 0 0 60px rgba(255,0,170,0.2);
-  transform: translateY(-2px);
-}
-.btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(255,255,255,0.6), 0 0 35px rgba(119,0,255,0.5); }
-.btn-primary:active { transform: scale(0.96); }
-@keyframes btnPulse {
-  0%,100% { box-shadow: 0 0 20px rgba(119,0,255,0.4), 0 0 40px rgba(255,0,170,0.2); }
-  50%      { box-shadow: 0 0 40px rgba(119,0,255,0.7), 0 0 80px rgba(255,0,170,0.4); }
-}
-.btn-pulse { animation: btnPulse 2s ease-in-out infinite; }
-
-/* ── GAME GRID ── */
-#game-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  grid-template-rows: repeat(5, 1fr);
-  gap: 4px;
-  width: 100%;
-  aspect-ratio: 1;
-  position: relative;
-}
-
-.tile {
-  position: relative;
-  background: rgba(15,15,38,0.7);
-  border: 1px solid rgba(119,0,255,0.15);
-  border-radius: 8px;
-  cursor: pointer;
-  overflow: hidden;
-  transition: border-color 0.2s, background 0.2s, transform 0.1s;
-  aspect-ratio: 1;
-  display: flex; align-items: center; justify-content: center;
-}
-.tile:hover { border-color: rgba(119,0,255,0.4); background: rgba(119,0,255,0.08); transform: scale(1.04); }
-.tile:focus-visible { outline: none; border-color: rgba(119,0,255,0.6); background: rgba(119,0,255,0.1); box-shadow: 0 0 0 2px rgba(119,0,255,0.5), 0 0 16px rgba(119,0,255,0.4); }
-.tile.locked { cursor: default; }
-.tile.locked:hover { transform: none; }
-.tile.locked:focus-visible { outline: none; box-shadow: none; border-color: inherit; }
-
-/* Tile inner SVG wrapper — rotates */
-.tile-inner {
-  width: 80%; height: 80%;
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-/* Persistent rotate affordance on every clickable pipe tile, so it always
-   reads as "click = rotate this" rather than an ambiguous decoration. */
-.rotate-badge {
-  position: absolute; bottom: 3px; right: 5px;
-  font-size: 0.6rem; line-height: 1;
-  color: rgba(255,255,255,0.3);
-  pointer-events: none;
-  transition: color 0.2s, transform 0.25s;
-}
-.tile:not(.locked):hover .rotate-badge { color: rgba(255,255,255,0.9); transform: rotate(75deg); }
-
-/* Beam overlay on tile */
-.tile-beam {
-  position: absolute; inset: 0; pointer-events: none;
-  border-radius: 8px;
-}
-
-/* Prism tile */
-.tile.prism { border-color: rgba(255,204,0,0.3); background: rgba(30,25,10,0.7); }
-
-/* Win overlay */
-#win-overlay {
-  display: none;
-  position: fixed; inset: 0; z-index: 200;
-  background: rgba(8,8,20,0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  align-items: center; justify-content: center;
-}
-#win-overlay.show { display: flex; }
-
-.win-card {
-  background: rgba(18,18,42,0.90);
-  backdrop-filter: blur(32px);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 24px;
-  padding: 40px 48px;
-  text-align: center;
-  max-width: 380px;
-  width: 90vw;
-  animation: cardIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
-}
-@keyframes cardIn {
-  from { transform: scale(0.7) translateY(30px); opacity: 0; }
-  to   { transform: scale(1) translateY(0); opacity: 1; }
-}
-
-/* Streak fire */
-@keyframes firePulse {
-  0%,100% { text-shadow: 0 0 10px #ff6600, 0 0 24px #ff2244; }
-  50%      { text-shadow: 0 0 20px #ffcc00, 0 0 40px #ff6600, 0 0 60px #ff2244; }
-}
-.fire-icon { animation: firePulse 1.2s ease-in-out infinite; display: inline-block; }
-
-/* Particle burst */
-.particle {
-  position: fixed; pointer-events: none; z-index: 300;
-  width: 8px; height: 8px; border-radius: 50%;
-  animation: particleFly var(--dur, 0.8s) ease-out forwards;
-}
-@keyframes particleFly {
-  0%   { transform: translate(0,0) scale(1); opacity: 1; }
-  100% { transform: translate(var(--tx,0px), var(--ty,0px)) scale(0); opacity: 0; }
-}
-
-/* Beam canvas layer */
-#beam-canvas {
-  position: absolute; inset: 0; pointer-events: none;
-  width: 100%; height: 100%;
-}
-
-/* Color target display */
-.color-swatch {
-  width: 32px; height: 32px; border-radius: 8px;
-  border: 2px solid rgba(255,255,255,0.2);
-  box-shadow: 0 0 12px var(--swatch-color, #ffffff);
-  flex-shrink: 0;
-}
-
-/* Level indicator */
-.level-badge {
-  background: linear-gradient(135deg, #7700ff, #ff00aa);
-  border-radius: 100px; padding: 4px 14px;
-  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
-}
-
-/* Timer */
-#timer { font-variant-numeric: tabular-nums; }
-
-/* Hint pulse on receiver when close */
-@keyframes receiverPulse {
-  0%,100% { border-color: rgba(255,255,255,0.3); }
-  50%      { border-color: rgba(255,255,255,0.8); box-shadow: 0 0 16px rgba(255,255,255,0.55); }
-}
-.tile.receiver.connected { animation: receiverPulse 1s ease-in-out infinite; }
-
-/* Empty cell — always visible */
-.tile.empty {
-  border: 1px dashed rgba(119,0,255,0.15);
-  background: rgba(119,0,255,0.025);
-  pointer-events: none; cursor: default;
-}
-.tile.empty:hover { transform:none; border-color:rgba(119,0,255,0.15); background:rgba(119,0,255,0.025); }
-
-/* Source tile */
-.tile.source { border-color: var(--src-border,rgba(0,204,255,0.5)); background:rgba(8,8,28,0.95); cursor:default; }
-.tile.source:hover { transform:none; }
-.source-orb-dot {
-  border-radius:50%;
-  animation: srcPulse 1.8s ease-in-out infinite;
-}
-@keyframes srcPulse {
-  0%,100% { box-shadow:0 0 10px var(--sc),0 0 20px var(--sc); }
-  50%      { box-shadow:0 0 20px var(--sc),0 0 40px var(--sc),0 0 60px var(--sc)40; }
-}
-.source-dir-arrow { font-size:0.9rem; line-height:1; opacity:0.7; }
-
-/* Receiver tile */
-.tile.receiver { border-color:var(--rcv-border,rgba(255,255,255,0.25)); background:rgba(8,8,28,0.95); cursor:default; }
-.tile.receiver:hover { transform:none; }
-.receiver-ring-outer { border-radius:50%; border:2px solid var(--rc); opacity:0.45; }
-.receiver-ring-inner { border-radius:50%; border:2px solid var(--rc); box-shadow:0 0 8px var(--rc); }
-.receiver-dot        { border-radius:50%; background:var(--rc); box-shadow:0 0 8px var(--rc); }
-.tile.receiver.connected .receiver-ring-inner { box-shadow:0 0 18px var(--rc),0 0 36px var(--rc); }
-
-/* Grid wrapper card */
-#grid-wrapper {
-  position:relative;
-  width:min(420px,92vw);
-  background:rgba(8,6,24,0.7);
-  border:1px solid rgba(119,0,255,0.3);
-  border-radius:14px;
-  padding:8px;
-  box-shadow:0 0 50px rgba(119,0,255,0.1),0 4px 40px rgba(0,0,0,0.5);
-}
-
-/* Beam-lit pipe tiles */
-.tile.beam-lit {
-  border-color:var(--bc,#00ccff) !important;
-  box-shadow:inset 0 0 12px rgba(0,204,255,0.15),0 0 8px var(--bc,#00ccff) !important;
-}
-
-/* How-to-play strip */
-#how-to-play {
-  width:min(420px,92vw);
-  display:flex; align-items:stretch;
-  background:rgba(8,6,24,0.6);
-  border:1px solid rgba(119,0,255,0.18);
-  border-radius:12px;
-  overflow:hidden;
-  margin-bottom:10px;
-}
-.htp-step {
-  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:4px; padding:8px 4px;
-  border-right:1px solid rgba(119,0,255,0.12);
-  text-align:center;
-}
-.htp-step:last-child { border-right:none; }
-.htp-icon { font-size:1.1rem; line-height:1; }
-.htp-title { font-size:0.6rem; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:rgba(255,255,255,0.7); }
-.htp-desc  { font-size:0.56rem; font-weight:500; color:rgba(255,255,255,0.5); line-height:1.3; }
-
-/* Win match row */
-.win-match-row {
-  display:flex; align-items:center; justify-content:center; gap:8px;
-  padding:10px 16px; margin-bottom:16px;
-  background:rgba(0,255,136,0.05);
-  border:1px solid rgba(0,255,136,0.2);
-  border-radius:12px;
-}
-.win-match-swatch {
-  display:flex; flex-direction:column; align-items:center; gap:3px;
-}
-.win-match-swatch-dot {
-  width:24px; height:24px; border-radius:6px;
-  border:2px solid rgba(255,255,255,0.2);
-}
-.win-match-swatch-lbl { font-size:0.54rem; font-weight:700; letter-spacing:0.07em; text-transform:uppercase; color:rgba(255,255,255,0.55); }
-.win-match-check { font-size:0.8rem; font-weight:900; color:#00ff88; text-shadow:0 0 14px #00ff88; white-space:nowrap; }
-.win-reason { font-size:0.72rem; color:rgba(255,255,255,0.6); margin-bottom:14px; }
-
-.sr-only {
-  position: absolute; width: 1px; height: 1px;
-  padding: 0; margin: -1px; overflow: hidden;
-  clip: rect(0,0,0,0); white-space: nowrap; border: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .grid-mesh, .orb, .fire-icon, .source-orb-dot,
-  .tile.receiver.connected, .btn-pulse {
-    animation: none !important;
-  }
-  .win-card { animation: cardIn 0.01s linear; }
-  .particle { animation: none !important; opacity: 0 !important; }
-  .tile, .tile-inner, .btn-primary {
-    transition-duration: 0.01s !important;
-  }
-}
+/* The pipes; everything else is in games.css. The board stays dark in the day theme: lights need it */
+.flux #board, body.day .flux #board { display: grid; grid-template: repeat(var(--n), 1fr) / repeat(var(--n), 1fr); padding: 10px; background: #0f0f26; touch-action: none; cursor: pointer; }
+.flux #board::after { display: none; }
+.cell { position: relative; min-width: 0; min-height: 0; }
+.cell::before { content: ''; position: absolute; inset: 1.5px; border-radius: 16%; background: #1d1d40; box-shadow: inset 0 1px 0 rgba(255,255,255,0.09); transition: background 0.15s; }
+.cell.lock::before { background: #0f0f26; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.28); }
+.cell.cur::before { box-shadow: inset 0 0 0 3px #00ccff; }
+.cell svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transition: transform 0.22s cubic-bezier(.3,1.7,.5,1); }
+.cell path { fill: none; stroke-linejoin: round; }
+.tube { stroke: #50508c; stroke-width: 30; }
+.glow { stroke: var(--k); stroke-width: 30; opacity: 0; transition: opacity 0.18s, stroke 0.18s; transition-delay: var(--wait, 0ms); }
+.beam { stroke: var(--k, #0b0b1f); stroke-width: 13; transition: stroke 0.18s; transition-delay: var(--wait, 0ms); }
+.cell.lit .glow { opacity: 0.38; }
+.src { fill: var(--own); } .src-core { fill: #fff; } .src-ray { stroke: var(--own); stroke-width: 7; stroke-linecap: round; }
+.goal-back { fill: #0f0f26; } .goal-ring { fill: none; stroke: var(--own); stroke-width: 10; } .goal-in { fill: var(--k, #0f0f26); transition: fill 0.18s; transition-delay: var(--wait, 0ms); }
+.goal-gap { fill: none; stroke: #0f0f26; stroke-width: 6; transition: stroke 0.18s; }
+.cell.ok .goal-gap { stroke: var(--own); }
+.tick { stroke: #14142b; stroke-width: 8; stroke-linecap: round; opacity: 0; }
+.cell.ok .tick { opacity: 1; }
+.cell.ok.fresh svg g { animation: goal 0.5s; transform-origin: 50px 50px; }
+@keyframes goal { 35% { transform: scale(1.32); } 65% { transform: scale(0.92); } }
+.cell.no { animation: shake 0.3s; }
+.cell.wave { animation: wave 0.5s both; }
+@keyframes wave { 40% { transform: scale(1.12); } }
+/* recipe of the colours, and the ? button */
+#pad.flux-pad { align-items: center; justify-content: space-between; gap: 8px; }
+.mix { display: flex; flex: 1; align-items: center; justify-content: space-around; min-height: max(44px, calc(40px / var(--fit))); border: 1px solid var(--edge); border-radius: 10px; background: #12122a; }
+.mix span { display: flex; align-items: center; gap: 4px; color: rgba(255,255,255,0.75); font-size: 0.95rem; font-weight: 800; }
+.mix i { width: 17px; height: 17px; border-radius: 50%; background: var(--d); } .mix i + i { margin-left: -9px; mix-blend-mode: screen; } .mix i:last-child { margin: 0; width: 21px; height: 21px; }
+#help-btn { flex: none; width: max(48px, calc(44px / var(--fit))); height: max(44px, calc(42px / var(--fit))); border: 1px solid var(--edge); border-radius: 10px; background: var(--wash); color: var(--accent); font: 900 1.25rem system-ui; cursor: pointer; }
+#help { position: absolute; inset: 0; z-index: 18; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 26px; border-radius: 18px; background: rgba(8,8,22,0.95); color: #fff; }
+#help ol { display: grid; gap: 17px; list-style: none; width: 100%; }
+#help li { display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 14px; font-size: 1.2rem; font-weight: 650; line-height: 1.35; }
+#help li svg { width: 58px; height: 58px; }
+body.side-pad .mix { flex-wrap: wrap; padding: 8px 0; gap: 8px 0; } body.side-pad .mix span { flex: 0 0 48%; justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .cell, .cell svg, .cell svg g { animation: none !important; transition: none !important; } }
 </style>
 </head>
-<body class="font-inter min-h-screen">
-
-<!-- Background layers -->
-<div class="ambient-bg"></div>
-<div class="grid-mesh"></div>
-<div class="orb orb-1"></div>
-<div class="orb orb-2"></div>
-<div class="orb orb-3"></div>
-
-<div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
-
-<!-- Nav -->
-<nav class="fixed top-0 left-0 right-0 z-50 px-6 py-4 flex items-center justify-between"
-     style="background:rgba(13,13,26,0.7);backdrop-filter:blur(24px);border-bottom:1px solid rgba(255,255,255,0.05)">
-  <a href="landing.html" class="font-black text-xl tracking-tight" style="letter-spacing:-0.04em">
-    <span class="grad-rainbow">MIND</span><span style="color:rgba(255,255,255,0.9)">PLAY</span>
-  </a>
-  <a href="landing.html" class="text-xs font-medium uppercase tracking-widest"
-     style="color:rgba(255,255,255,0.5);text-decoration:none;transition:color 0.2s"
-     onmouseover="this.style.color='rgba(255,255,255,0.9)'" onmouseout="this.style.color='rgba(255,255,255,0.5)'">
-    ← Back to Hub
-  </a>
-</nav>
-
-<!-- Main -->
-<main class="relative z-10 min-h-screen flex flex-col items-center justify-start pt-20 pb-8 px-4">
-
-  <!-- Header -->
-  <div class="text-center mb-4">
-    <div class="level-badge mb-2" id="level-badge">Level 1</div>
-    <h1 class="text-3xl font-black tracking-tight">
-      <span class="grad-rainbow">Spectrum</span>
-      <span style="color:rgba(255,255,255,0.92)"> Flux</span>
-    </h1>
-  </div>
-
-  <!-- Stats bar -->
-  <div class="flex items-center gap-6 mb-4 glass rounded-2xl px-6 py-2">
-    <div class="text-center">
-      <div class="text-xs uppercase tracking-widest mb-1" style="color:rgba(255,255,255,0.5)">Time</div>
-      <div id="timer" class="text-base font-bold" style="color:#00ccff">0:00</div>
-    </div>
-    <div style="width:1px;height:28px;background:rgba(255,255,255,0.08)"></div>
-    <div class="text-center">
-      <div class="text-xs uppercase tracking-widest mb-1" style="color:rgba(255,255,255,0.5)">Moves</div>
-      <div id="move-count" class="text-base font-bold" style="color:#ffcc00">0</div>
-    </div>
-    <div style="width:1px;height:28px;background:rgba(255,255,255,0.08)"></div>
-    <div class="flex items-center gap-2">
-      <div class="text-center">
-        <div class="text-xs uppercase tracking-widest mb-1" style="color:rgba(255,255,255,0.5)">Streak</div>
-        <div class="text-base font-bold" style="color:#ff6600">
-          <span class="fire-icon">🔥</span>
-          <span id="streak-count">0</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Target color display -->
-  <div class="flex items-center gap-3 mb-4 glass rounded-xl px-5 py-2">
-    <span class="text-xs uppercase tracking-widest" style="color:rgba(255,255,255,0.55)">Target</span>
-    <div class="color-swatch" id="target-swatch" style="--swatch-color:#00ccff;background:#00ccff"></div>
-    <span id="target-label" class="text-sm font-bold" style="color:#00ccff">Cyan</span>
-    <div style="width:1px;height:20px;background:rgba(255,255,255,0.08)"></div>
-    <span class="text-xs uppercase tracking-widest" style="color:rgba(255,255,255,0.55)">Current</span>
-    <div class="color-swatch" id="current-swatch" style="--swatch-color:#7700ff;background:#7700ff"></div>
-    <span id="current-label" class="text-sm font-bold" style="color:#7700ff">—</span>
-  </div>
-
-  <!-- How to play strip -->
-  <div id="how-to-play">
-    <div class="htp-step">
-      <div class="htp-icon">⊙</div>
-      <div class="htp-title">Source</div>
-      <div class="htp-desc">Emits the light beam</div>
-    </div>
-    <div class="htp-step">
-      <div class="htp-icon">↻</div>
-      <div class="htp-title">Click to rotate</div>
-      <div class="htp-desc">Pipes rotate 90°</div>
-    </div>
-    <div class="htp-step">
-      <div class="htp-icon">◈</div>
-      <div class="htp-title">Prism</div>
-      <div class="htp-desc">Shifts beam color</div>
-    </div>
-    <div class="htp-step">
-      <div class="htp-icon">◎</div>
-      <div class="htp-title">Receiver</div>
-      <div class="htp-desc">Match target color!</div>
-    </div>
-  </div>
-
-  <!-- Grid wrapper with beam canvas -->
-  <div id="grid-wrapper">
-    <canvas id="beam-canvas" style="position:absolute;inset:0;z-index:5;pointer-events:none;width:100%;height:100%"></canvas>
-    <div id="game-grid"></div>
-  </div>
-
-  <!-- Hint / reset row -->
-  <div class="flex gap-3 mt-4">
-    <button id="reset-btn" class="btn-primary" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);box-shadow:none;color:rgba(255,255,255,0.7)">
-      ↺ Reset
-    </button>
-  </div>
-
-</main>
-
-<!-- Win Overlay -->
-<div id="win-overlay">
-  <div class="win-card">
-    <div class="text-xs uppercase tracking-widest mb-2" style="color:rgba(255,255,255,0.55)">Puzzle Solved</div>
-    <h2 class="text-3xl font-black tracking-tight mb-1">
-      <span class="grad-rainbow">LEVEL</span>
-      <span style="color:rgba(255,255,255,0.95)"> COMPLETE</span>
-    </h2>
-    <div style="height:2px;background:linear-gradient(90deg,transparent,#7700ff,#ff00aa,transparent);border-radius:2px;margin:16px 0"></div>
-
-    <!-- Color match explanation -->
-    <p id="win-reason" class="win-reason">You routed the beam to the receiver!</p>
-    <div class="win-match-row" id="win-match-row">
-      <div class="win-match-swatch">
-        <div class="win-match-swatch-dot" id="win-src-dot"></div>
-        <div class="win-match-swatch-lbl">Source</div>
-      </div>
-      <span style="color:rgba(255,255,255,0.25);font-size:1rem">→</span>
-      <div class="win-match-swatch" id="win-prism-slot" style="display:none">
-        <div class="win-match-swatch-dot" style="background:linear-gradient(135deg,#ffcc00,#ff6600);box-shadow:0 0 10px #ffcc0080"></div>
-        <div class="win-match-swatch-lbl">Prism</div>
-      </div>
-      <span id="win-prism-arrow" style="color:rgba(255,255,255,0.25);font-size:1rem;display:none">→</span>
-      <div class="win-match-swatch">
-        <div class="win-match-swatch-dot" id="win-tgt-dot"></div>
-        <div class="win-match-swatch-lbl">Target</div>
-      </div>
-      <span class="win-match-check">✓ MATCHED</span>
-    </div>
-
-    <div class="flex justify-center gap-8 mb-6">
-      <div class="text-center">
-        <div class="text-xs uppercase tracking-widest mb-1" style="color:rgba(255,255,255,0.5)">Time</div>
-        <div id="win-time" class="text-2xl font-black" style="color:#00ccff">0:00</div>
-      </div>
-      <div class="text-center">
-        <div class="text-xs uppercase tracking-widest mb-1" style="color:rgba(255,255,255,0.5)">Moves</div>
-        <div id="win-moves" class="text-2xl font-black" style="color:#ffcc00">0</div>
-      </div>
-    </div>
-
-    <div class="flex items-center justify-center gap-2 mb-6 rounded-xl py-3"
-         style="background:rgba(255,102,0,0.1);border:1px solid rgba(255,102,0,0.2)">
-      <span class="fire-icon text-2xl">🔥</span>
-      <span class="text-sm uppercase tracking-widest" style="color:rgba(255,255,255,0.5)">Win Streak</span>
-      <span id="win-streak" class="text-2xl font-black" style="color:#ff6600">0</span>
-    </div>
-
-    <button id="next-level-btn" class="btn-primary btn-pulse w-full justify-center text-base">
-      Next Level →
-    </button>
-    <button id="replay-btn" class="mt-3 text-xs uppercase tracking-widest"
-            style="background:none;border:none;color:rgba(255,255,255,0.5);cursor:pointer;transition:color 0.2s"
-            onmouseover="this.style.color='rgba(255,255,255,0.7)'" onmouseout="this.style.color='rgba(255,255,255,0.5)'">
-      Replay level
-    </button>
-  </div>
-</div>
-
+<body class="booting">
 <script>
-/* ═══════════════════════════════════════════════════════
-   SPECTRUM FLUX — Game Engine
-   ═══════════════════════════════════════════════════════ */
-
-// ── CONSTANTS ──
-const COLORS = {
-  red:    { hex: '#ff2244', label: 'Red'    },
-  orange: { hex: '#ff6600', label: 'Orange' },
-  yellow: { hex: '#ffcc00', label: 'Yellow' },
-  green:  { hex: '#00ff88', label: 'Green'  },
-  cyan:   { hex: '#00ccff', label: 'Cyan'   },
-  blue:   { hex: '#7700ff', label: 'Blue'   },
-  magenta:{ hex: '#ff00aa', label: 'Magenta'},
+const MIX = ['', '#ff3b4e', '#2fe06e', '#ffd92e', '#3d7bff', '#ff4fd8', '#2fe3f5', '#ffffff'];   // bits: 1 red, 2 green, 4 blue. Together they add up like real light
+const dotsOf = m => [1, 2, 4].filter(b => m & b).map(b => `<i style="--d:${MIX[b]}"></i>`).join('');
+const GAME = { id: 'flux', pre: 'flux-', page: 'spectrum-flux.html', logo: 'assets/logo-flux.png', emoji: '🌈 ', levels: ['easy', 'medium', 'hard'], third: 'targets', timed: true,
+  pad: `<div class="mix" role="img" id="mix">${[3, 5, 6, 7].map(m => `<span>${dotsOf(m)}=<i style="--d:${MIX[m]}"></i></span>`).join('')}</div><button type="button" id="help-btn">?</button>` };
+</script>
+<script src="games.js?v=2"></script>
+<script>
+'use strict';
+// Every square is a piece of pipe. The grid is cut into separate networks; each one holds one, two or three lights and only
+// the targets that want exactly that mix. Turning the pieces must rebuild networks that give every target its colour.
+const SIZES = { easy: { n: 5, nets: 3, mixes: 1 }, medium: { n: 7, nets: 4, mixes: 2 }, hard: { n: 9, nets: 6, mixes: 3 } };
+const WORDS = {
+  en: { help: ['Tap a square to turn it.', 'Fill every target with the colour of its ring.', 'Lights mix when their pipes join.', 'Hold a square to lock it.'], play: 'Play', how: 'How to play', mix: 'Red and green make yellow, red and blue make pink, green and blue make light blue, all three make white' },
+  fr: { help: ['Touchez une case pour la tourner.', 'Remplissez chaque cible avec la couleur de son anneau.', 'Les lumières se mélangent quand leurs tuyaux se rejoignent.', 'Appuyez longtemps sur une case pour la verrouiller.'], play: 'Jouer', how: 'Comment jouer', mix: 'Rouge et vert font jaune, rouge et bleu font rose, vert et bleu font bleu clair, les trois font blanc' },
+  pl: { help: ['Dotknij pola, aby je obrócić.', 'Wypełnij każdy cel kolorem jego obręczy.', 'Światła mieszają się, gdy ich rury się łączą.', 'Przytrzymaj pole, aby je zablokować.'], play: 'Graj', how: 'Jak grać', mix: 'Czerwony i zielony dają żółty, czerwony i niebieski różowy, zielony i niebieski błękitny, wszystkie trzy biały' },
 };
-const COLOR_KEYS = Object.keys(COLORS);
+byId('pad').classList.add('flux-pad');
 
-// Directions: 0=up, 1=right, 2=down, 3=left
-const DIR_NAMES = ['up','right','down','left'];
-const DIR_VEC   = [[-1,0],[0,1],[1,0],[0,-1]];
-const OPPOSITE  = [2,3,0,1];
+// ── making a grid (always the same for the same seed) ──
+// openings: 1 up, 2 right, 4 down, 8 left
+const turn = (m, k) => ((m << k) | (m >> (4 - k))) & 15;
+const bits = m => (m & 1) + (m >> 1 & 1) + (m >> 2 & 1) + (m >> 3 & 1);
+const next = (i, d, n) => d === 0 ? (i >= n ? i - n : -1) : d === 1 ? (i % n < n - 1 ? i + 1 : -1) : d === 2 ? (i < n * (n - 1) ? i + n : -1) : i % n ? i - 1 : -1;
 
-// Pipe types: which directions have openings (bitmask or array of dirs)
-// Types: straight (0°,90°), elbow, T, cross, deadend
-const PIPE_TYPES = {
-  straight_h: { dirs:[1,3],  symbol:'━' },
-  straight_v: { dirs:[0,2],  symbol:'┃' },
-  elbow_ne:   { dirs:[0,1],  symbol:'┗' },
-  elbow_se:   { dirs:[2,1],  symbol:'┏' },
-  elbow_sw:   { dirs:[2,3],  symbol:'┓' },
-  elbow_nw:   { dirs:[0,3],  symbol:'┛' },
-  tee_r:      { dirs:[0,1,2],symbol:'┣' },
-  tee_l:      { dirs:[0,2,3],symbol:'┫' },
-  tee_u:      { dirs:[0,1,3],symbol:'┻' },
-  tee_d:      { dirs:[1,2,3],symbol:'┳' },
-  cross:      { dirs:[0,1,2,3],symbol:'╋' },
-};
-const PIPE_KEYS = Object.keys(PIPE_TYPES);
-
-// Prism color cycle order
-const PRISM_CYCLE = ['red','orange','yellow','green','cyan','blue','magenta'];
-
-/* ── LEVEL DEFINITIONS ──
-   Each level specifies a 5×5 grid of tiles.
-   Tile types: 'empty'|pipe key|'source'|'receiver'|'prism'|'block'
-   source/receiver have a color and fixed pipe type.
-   rotation: 0-3 (each = 90° clockwise)
-*/
-const LEVELS = [
-  // Level 1 — simple straight path, no prism
-  {
-    target: 'cyan',
-    sourceColor: 'cyan',
-    grid: [
-      ['empty',      'empty',       'empty',     'empty',     'empty'     ],
-      ['empty',      'empty',       'empty',     'empty',     'empty'     ],
-      ['source',     'straight_h',  'straight_h','straight_h','receiver'  ],
-      ['empty',      'empty',       'empty',     'empty',     'empty'     ],
-      ['empty',      'empty',       'empty',     'empty',     'empty'     ],
-    ],
-    // rotation per cell [row][col]
-    rotations: [
-      [0,0,0,0,0],
-      [0,0,0,0,0],
-      [0,0,0,0,0],
-      [0,0,0,0,0],
-      [0,0,0,0,0],
-    ],
-    // which non-source/receiver pipes start rotated (puzzle pieces)
-    scramble: [[2,1],[2,2],[2,3]],
-  },
-
-  // Level 2 — L-shaped path
-  {
-    target: 'magenta',
-    sourceColor: 'magenta',
-    sourceDir: 2, // emit downward
-    grid: [
-      ['empty',    'empty',    'empty',    'empty',    'empty'   ],
-      ['empty',    'source',   'empty',    'empty',    'empty'   ],
-      ['empty',    'straight_v','empty',   'empty',    'empty'   ],
-      ['empty',    'elbow_ne', 'straight_h','straight_h','receiver'],
-      ['empty',    'empty',    'empty',    'empty',    'empty'   ],
-    ],
-    rotations: [[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],
-    scramble: [[2,1],[3,1],[3,2],[3,3]],
-  },
-
-  // Level 3 — straight path through prism changes color
-  {
-    target: 'red',
-    sourceColor: 'blue',
-    grid: [
-      ['empty',    'empty',    'empty',      'empty',    'empty'    ],
-      ['empty',    'empty',    'empty',      'empty',    'empty'    ],
-      ['source',   'straight_h','prism',     'straight_h','receiver'],
-      ['empty',    'empty',    'empty',      'empty',    'empty'    ],
-      ['empty',    'empty',    'empty',      'empty',    'empty'    ],
-    ],
-    rotations: [[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],
-    scramble: [[2,1],[2,3]],
-    prismAt: [[2,2]], // prism shifts blue(5)+2=7%7=0=red
-    prismShift: { '2,2': 2 },
-  },
-
-  // Level 4 — Z-shape routing
-  // Path: source[2,0] -> right -> [2,1] -> right -> [2,2] elbow_sw (left+down)
-  //       -> down -> [3,2] straight_v -> down -> [4,2] elbow_ne (up+right)
-  //       -> right -> [4,3] straight_h -> right -> [4,4] receiver
-  {
-    target: 'green',
-    sourceColor: 'green',
-    sourceDir: 1,
-    grid: [
-      ['empty',    'empty',    'empty',      'empty',    'empty'    ],
-      ['empty',    'empty',    'empty',      'empty',    'empty'    ],
-      ['source',   'straight_h','elbow_sw',  'empty',    'empty'    ],
-      ['empty',    'empty',    'straight_v', 'empty',    'empty'    ],
-      ['empty',    'empty',    'elbow_ne',   'straight_h','receiver'],
-    ],
-    rotations: [[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],
-    scramble: [[2,1],[2,2],[3,2],[4,2],[4,3]],
-  },
-
-  // Level 5 — prism + L-turn
-  // Path: src[1,0]→R→[1,1]str_h→[1,2]prism(cyan+2=magenta)→[1,3]str_h→[1,4]
-  //       elbow_sw dirs[2,3]: left+down. entry left=3 ✓, exit down=2
-  //       →[2,4]str_v→[3,4]str_v→[4,4]receiver ✓
-  {
-    target: 'magenta',
-    sourceColor: 'cyan',
-    sourceDir: 1,
-    grid: [
-      ['empty',   'empty',    'empty',     'empty',    'empty'    ],
-      ['source',  'straight_h','prism',    'straight_h','elbow_sw'],
-      ['empty',   'empty',    'empty',     'empty',    'straight_v'],
-      ['empty',   'empty',    'empty',     'empty',    'straight_v'],
-      ['empty',   'empty',    'empty',     'empty',    'receiver' ],
-    ],
-    rotations: [[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],
-    scramble: [[1,1],[1,3],[1,4],[2,4],[3,4]],
-    prismAt: [[1,2]],
-    prismShift: { '1,2': 2 }, // cyan(4)+2=6=magenta
-  },
-];
-
-/* ── STATE ── */
-let currentLevel = 0;
-let tiles        = [];      // 5×5 array of tile objects
-let moves        = 0;
-let timerSec     = 0;
-let timerInterval= null;
-let gameWon      = false;
-let streak       = 0;
-let lastStreakTs  = null;
-
-/* ── STREAK (localStorage) ── */
-function loadStreak() {
-  const s  = parseInt(localStorage.getItem('sf-streak') || '0', 10);
-  const ts = parseInt(localStorage.getItem('sf-streak-ts') || '0', 10);
-  const now = Date.now();
-  if (ts && (now - ts) > 86400000) {
-    streak = 0;
-    localStorage.setItem('sf-streak','0');
-    localStorage.setItem('sf-streak-ts', String(now));
-  } else {
-    streak = isNaN(s) ? 0 : s;
-    lastStreakTs = ts || now;
-  }
-  updateStreakUI();
-}
-function saveStreak(val) {
-  streak = val;
-  const now = Date.now();
-  localStorage.setItem('sf-streak', String(val));
-  localStorage.setItem('sf-streak-ts', String(now));
-  updateStreakUI();
-}
-function updateStreakUI() {
-  document.getElementById('streak-count').textContent = streak;
-  document.getElementById('win-streak').textContent   = streak;
-}
-
-/* ── TIMER ── */
-function startTimer() {
-  stopTimer();
-  timerSec = 0;
-  renderTimer();
-  timerInterval = setInterval(() => { timerSec++; renderTimer(); }, 1000);
-}
-function stopTimer() { clearInterval(timerInterval); timerInterval = null; }
-function renderTimer() {
-  const m = Math.floor(timerSec/60);
-  const s = String(timerSec%60).padStart(2,'0');
-  document.getElementById('timer').textContent = `${m}:${s}`;
-}
-
-/* ── TILE LOGIC ── */
-function getPipeDirs(typeKey, rotation) {
-  if (!PIPE_TYPES[typeKey]) return [];
-  const baseDirs = PIPE_TYPES[typeKey].dirs;
-  return baseDirs.map(d => (d + rotation) % 4);
-}
-
-function tileHasOpenings(tile, dirIn, dirOut) {
-  // Does this tile connect dirIn (beam arrives) to dirOut (beam exits)?
-  const dirs = getPipeDirs(tile.type, tile.rotation);
-  const entryDir = OPPOSITE[dirIn]; // beam comes from dirIn direction relative to us
-  return dirs.includes(entryDir) && dirs.includes(dirOut);
-}
-
-/* ── BEAM TRACING ── */
-function traceBeam() {
-  const levelDef = LEVELS[currentLevel];
-  let beamPaths = []; // array of {cells: [{r,c}], color, complete}
-
-  // Find source position
-  let srcR = -1, srcC = -1;
-  for (let r=0;r<5;r++) for (let c=0;c<5;c++) {
-    if (tiles[r][c].type === 'source') { srcR=r; srcC=c; break; }
-    if (srcR !== -1) break;
-  }
-  if (srcR < 0) return beamPaths;
-
-  const sourceColor = levelDef.sourceColor;
-
-  // Source emits in the direction defined by the level (default: right=1)
-  const sourcePipeDirs = [levelDef.sourceDir !== undefined ? levelDef.sourceDir : 1];
-
-  // Trace from source in each of its open directions
-  for (const startDir of sourcePipeDirs) {
-    const path = { cells: [{r:srcR, c:srcC}], color: sourceColor, complete: false };
-    let curR = srcR, curC = srcC, curDir = startDir;
-    let colorKey = sourceColor;
-    const visited = new Set();
-
-    for (let step=0; step<25; step++) {
-      const [dr, dc] = DIR_VEC[curDir];
-      const nR = curR + dr;
-      const nC = curC + dc;
-      if (nR<0||nR>=5||nC<0||nC>=5) break;
-
-      const nextTile = tiles[nR][nC];
-      if (!nextTile || nextTile.type === 'empty' || nextTile.type === 'block') break;
-
-      const key = `${nR},${nC},${curDir}`;
-      if (visited.has(key)) break;
-      visited.add(key);
-
-      // Check if next tile accepts beam from curDir
-      if (nextTile.type === 'receiver') {
-        // Receiver just needs the beam to arrive
-        path.cells.push({r:nR, c:nC});
-        path.complete = true;
-        path.finalColor = colorKey;
-        break;
-      }
-
-      if (nextTile.type === 'prism') {
-        // Beam passes through prism and shifts color
-        const shift = (levelDef.prismShift && levelDef.prismShift[`${nR},${nC}`]) || 1;
-        const idx = PRISM_CYCLE.indexOf(colorKey);
-        colorKey = PRISM_CYCLE[(idx + shift) % PRISM_CYCLE.length];
-        path.cells.push({r:nR, c:nC});
-        // Prism passes beam straight through in curDir
-        curR = nR; curC = nC;
-        continue;
-      }
-
-      // Regular pipe tile — find exit direction
-      const pipeDirs = getPipeDirs(nextTile.type, nextTile.rotation);
-      const entryFromDir = OPPOSITE[curDir]; // direction beam came FROM
-      if (!pipeDirs.includes(entryFromDir)) break; // tile doesn't accept from this direction
-
-      // Find exit direction (other opening)
-      const exitDirs = pipeDirs.filter(d => d !== entryFromDir);
-      if (exitDirs.length === 0) break;
-
-      path.cells.push({r:nR, c:nC});
-      curR = nR; curC = nC;
-      // For simplicity take first exit (single path)
-      curDir = exitDirs[0];
+function make(name, seed) {
+  const { n, nets, mixes } = SIZES[name], N = n * n, rnd = mulberry32(seed), pick = k => Math.floor(rnd() * k);
+  const shuffle = a => { for (let k = a.length - 1; k > 0; k--) { const j = pick(k + 1); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+  for (;;) {
+    // 1. one tree through all the squares, never four openings
+    const open = Array(N).fill(0), seen = Array(N).fill(false), edges = [], live = [pick(N)];
+    seen[live[0]] = true;
+    while (live.length) {
+      const at = rnd() < 0.55 ? live.length - 1 : pick(live.length), i = live[at];
+      const ways = [0, 1, 2, 3].filter(d => { const j = next(i, d, n); return j >= 0 && !seen[j]; });
+      if (!ways.length || bits(open[i]) > 2) { live.splice(at, 1); continue; }
+      const d = ways[pick(ways.length)], j = next(i, d, n);
+      open[i] |= 1 << d; open[j] |= 1 << (d + 2) % 4;
+      edges.push([i, d]); seen[j] = true; live.push(j);
     }
-
-    if (path.cells.length > 1) beamPaths.push(path);
+    if (!seen.every(Boolean)) continue;
+    // 2. cut it into networks of a fair size
+    const group = from => { const out = new Set([from]); for (const i of out) for (let d = 0; d < 4; d++) if (open[i] >> d & 1) out.add(next(i, d, n)); return [...out]; };
+    const least = Math.floor(N / nets * 0.55);
+    let cuts = 0;
+    for (const [i, d] of shuffle(edges)) {
+      if (cuts === nets - 1) break;
+      const j = next(i, d, n);
+      open[i] ^= 1 << d; open[j] ^= 1 << (d + 2) % 4;
+      const ends = g => g.filter(k => bits(open[k]) === 1).length, a = group(i), b = group(j);
+      if (a.length >= least && b.length >= least && ends(a) > 1 && ends(b) > 1) cuts++;
+      else { open[i] |= 1 << d; open[j] |= 1 << (d + 2) % 4; }
+    }
+    if (cuts < nets - 1) continue;
+    // 3. a different mix of lights for each network; the richest mixes where there are the most ends
+    const left = new Set(open.keys()), parts = [];
+    while (left.size) { const g = group([...left][0]); g.forEach(k => left.delete(k)); parts.push({ ends: shuffle(g.filter(k => bits(open[k]) === 1)) }); }
+    const plain = shuffle([1, 2, 4]), two = shuffle([3, 5, 6]);
+    const wants = [...(mixes === 3 ? [7] : []), ...two.slice(0, mixes === 3 ? 2 : mixes), ...plain].slice(0, nets);
+    parts.sort((a, b) => b.ends.length - a.ends.length);
+    if (parts.some((p, k) => p.ends.length < bits(wants[k]) + 1)) continue;
+    const src = Array(N).fill(0), goal = Array(N).fill(0);
+    parts.forEach((p, k) => { const lights = [1, 2, 4].filter(b => wants[k] & b); p.ends.forEach((i, e) => { if (e < lights.length) src[i] = lights[e]; else goal[i] = wants[k]; }); });
+    return { n, open, src, goal, turns: open.map(() => pick(4)) };
   }
-
-  return beamPaths;
 }
 
-/* ── BEAM RENDERING ── */
-function renderBeams(paths) {
-  const canvas = document.getElementById('beam-canvas');
-  const grid   = document.getElementById('game-grid');
-  const gRect  = grid.getBoundingClientRect();
+// ── game ──
+let puzzle, n, name, cells = [], turns = [], cur = null;
+const mask = i => turn(puzzle.open[i], turns[i] % 4);
 
-  canvas.width  = gRect.width;
-  canvas.height = gRect.height;
+const HALF = ['M50 50V0', 'M50 50H100', 'M50 50V100', 'M50 50H0'];
+function pipe(m) {
+  if (m === 5) return 'M50 0V100'; if (m === 10) return 'M0 50H100';
+  if (bits(m) === 2) { const e = [[50, 0], [100, 50], [50, 100], [0, 50]].filter((_, d) => m >> d & 1); return `M${e[0]}Q50 50 ${e[1]}`; }
+  return HALF.filter((_, d) => m >> d & 1).join('');
+}
+const RAYS = [0, 45, 90, 135, 180, 225, 270, 315].map(a => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); return `M${50 + c * 35} ${50 + s * 35}L${50 + c * 41} ${50 + s * 41}`; }).join('');
+function drawing(m, src, goal) {
+  const p = pipe(m), tube = `<path class="tube" d="${p}"/><path class="glow" d="${p}"/><path class="beam" d="${p}"/>`;
+  if (src) return `${tube}<g><circle cx="50" cy="50" r="42" fill="#1d1d40"/><path class="src-ray" d="${RAYS}"/><circle class="src" cx="50" cy="50" r="27"/><circle class="src-core" cx="50" cy="50" r="10"/></g>`;
+  if (goal) return `${tube}<g><circle class="goal-back" cx="50" cy="50" r="39"/><circle class="goal-in" cx="50" cy="50" r="22"/><circle class="goal-gap" cx="50" cy="50" r="25"/><circle class="goal-ring" cx="50" cy="50" r="33"/></g>`;
+  return tube;
+}
+function build(isDaily, seed) {
+  name = isDaily ? 'medium' : level;
+  puzzle = make(name, seed);
+  ({ n } = puzzle);
+  turns = [...puzzle.turns];
+  CELL_SZ = 460 / n;
+  cur = null;
+  boardEl.style.setProperty('--n', n);
+  boardEl.replaceChildren(...puzzle.open.map((m, i) => {
+    const e = el('div', 'cell' + (puzzle.src[i] ? ' is-src' : puzzle.goal[i] ? ' is-goal' : ''));
+    e.dataset.i = i;
+    e.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${drawing(m, puzzle.src[i], puzzle.goal[i])}</svg>` + (puzzle.goal[i] ? '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="tick" d="M38 51l9 9 17-19"/></svg>' : '');
+    e.style.setProperty('--own', MIX[puzzle.src[i] || puzzle.goal[i]]);
+    return e;
+  }));
+  cells = [...boardEl.children];
+  if (solved()) turns = turns.map(k => k + 1);
+  cells.forEach((_, i) => place(i));
+  shine(null);
+}
+const place = i => { cells[i].firstChild.style.transform = `rotate(${turns[i] * 90}deg)`; };
 
-  // Clear beam-lit from all tiles
-  document.querySelectorAll('.tile.beam-lit').forEach(el => {
-    el.classList.remove('beam-lit');
-    el.style.removeProperty('--bc');
+// The light of each square: all the lights its network holds, and how far it is from `from` (the new colour spreads from there)
+function lights(from) {
+  const got = Array(n * n).fill(0), far = Array(n * n).fill(0), done = new Set();
+  const order = from === null ? [...got.keys()] : [from, ...got.keys()];
+  for (const start of order) {
+    if (done.has(start)) continue;
+    const net = [start];
+    let mix = 0;
+    done.add(start);
+    for (const i of net) {
+      mix |= puzzle.src[i];
+      for (let d = 0; d < 4; d++) {
+        const j = next(i, d, n);
+        if (j < 0 || done.has(j) || !(mask(i) >> d & 1) || !(mask(j) >> (d + 2) % 4 & 1)) continue;
+        done.add(j); far[j] = far[i] + 1; net.push(j);
+      }
+    }
+    net.forEach(i => { got[i] = mix; });
+  }
+  return { got, far };
+}
+const solved = () => { const { got } = lights(null); return puzzle.goal.every((g, i) => !g || got[i] === g); };
+
+function shine(from) {
+  const { got, far } = lights(from);
+  let right = 0, all = 0, fresh = 0;
+  cells.forEach((e, i) => {
+    e.style.setProperty('--wait', from === null ? '0ms' : Math.min(far[i], 14) * 22 + 'ms');
+    if (got[i]) e.style.setProperty('--k', MIX[got[i]]); else e.style.removeProperty('--k');
+    e.classList.toggle('lit', got[i] > 0);
+    if (!puzzle.goal[i]) return;
+    all++;
+    const ok = got[i] === puzzle.goal[i];
+    if (ok) right++;
+    if (ok && !e.classList.contains('ok') && from !== null) { fresh++; e.classList.add('fresh'); } else if (!ok) e.classList.remove('fresh');
+    e.classList.toggle('ok', ok);
   });
+  thirdEl.textContent = right + '/' + all;
+  if (fresh) [0, 1].forEach(k => note(660 + right * 40 + k * 220, 0.05 + k * 0.08, 0.3, 0.08));
+  return right === all;
+}
+function rotate(i, way = 1) {
+  if (over || paused) return;
+  const e = cells[i];
+  if (e.classList.contains('lock')) { e.classList.remove('no'); void e.offsetWidth; e.classList.add('no'); note(170, 0, 0.1, 0.05, 'square'); return; }
+  turns[i] += way;
+  if (turns[i] < 0) { turns[i] += 4; e.firstChild.style.transition = 'none'; e.firstChild.style.transform = `rotate(${(turns[i] + 1) * 90}deg)`; void e.offsetWidth; e.firstChild.style.transition = ''; }
+  place(i);
+  moved();
+  noise(0.04, 'bandpass', 1500, 0.06);
+  if (shine(i)) win();
+}
+function lock(i) {
+  if (over || paused) return;
+  cells[i].classList.toggle('lock');
+  note(cells[i].classList.contains('lock') ? 520 : 390, 0, 0.09, 0.05, 'square');
+  buzz(18);
+}
+function win() {
+  const mid = (n - 1) / 2;
+  cells.forEach((e, i) => { e.style.animationDelay = 250 + Math.hypot(i % n - mid, Math.floor(i / n) - mid) * 70 + 'ms'; e.classList.add('wave'); });
+  setTimeout(() => {
+    if (!over) return;
+    startSplat();
+    puzzle.goal.forEach((g, i) => { if (g) drawSplat(10 + (i % n + 0.5) * CELL_SZ, 10 + (Math.floor(i / n) + 0.5) * CELL_SZ, [MIX[g], MIX[g], MIX[g]]); });
+    endSplat();
+  }, 450);
+  endGame({ value: Math.max(1, timerSecs), win: true }, 1300);
+}
 
-  // Apply beam-lit to all cells in paths
-  for (const path of paths) {
-    const hex = COLORS[path.color]?.hex || '#ffffff';
-    for (const {r,c} of path.cells) {
-      const el = getTileEl(r,c);
-      if (el && !el.classList.contains('source') && !el.classList.contains('receiver')) {
-        el.classList.add('beam-lit');
-        el.style.setProperty('--bc', hex);
-      }
-    }
+// Tap: a quarter turn. Hold: lock. Right click: a quarter turn the other way
+let press = null;
+const at = e => { const c = document.elementFromPoint(e.clientX, e.clientY)?.closest('.cell'); return c ? +c.dataset.i : null; };
+const drop = () => { if (press) clearTimeout(press.timer); press = null; };
+boardEl.addEventListener('pointerdown', e => {
+  if (e.button || over || paused) return;
+  const i = at(e);
+  if (i === null) return;
+  drop();
+  cells[cur]?.classList.remove('cur'); cur = null;
+  press = { i, timer: setTimeout(() => { drop(); lock(i); }, 380) };
+});
+document.addEventListener('pointerup', e => { if (!press) return; const { i } = press; drop(); if (at(e) === i) rotate(i); });
+document.addEventListener('pointercancel', drop);
+boardEl.addEventListener('contextmenu', e => { e.preventDefault(); if (e.pointerType !== 'touch' && !press) { const i = at(e); if (i !== null) rotate(i, -1); } });
+document.addEventListener('keydown', e => {
+  if (busyScreen() || over || paused || e.ctrlKey || e.metaKey || e.altKey || !help.hidden) return;
+  const d = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].indexOf(e.key);
+  if (d >= 0) {
+    e.preventDefault();
+    const j = cur === null ? Math.floor(n * n / 2) : next(cur, d, n);
+    if (j < 0) return;
+    cells[cur]?.classList.remove('cur'); cur = j; cells[j].classList.add('cur');
+  } else if (cur !== null && !document.activeElement.closest('button, a')) {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); rotate(cur); }
+    else if (e.key.toLowerCase() === 'l') lock(cur);
   }
-
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  const cellW = gRect.width / 5;
-  const cellH = gRect.height / 5;
-
-  for (const path of paths) {
-    const colorHex = COLORS[path.color]?.hex || '#ffffff';
-    ctx.strokeStyle = colorHex;
-    ctx.lineWidth   = 4;
-    ctx.lineCap     = 'round';
-    ctx.shadowBlur  = 18;
-    ctx.shadowColor = colorHex;
-
-    ctx.beginPath();
-    for (let i = 0; i < path.cells.length; i++) {
-      const {r,c} = path.cells[i];
-      const x = c * cellW + cellW / 2;
-      const y = r * cellH + cellH / 2;
-      if (i === 0) ctx.moveTo(x, y);
-      else         ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-
-    // Second thinner bright core
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth   = 1.5;
-    ctx.shadowBlur  = 6;
-    ctx.shadowColor = '#ffffff';
-    ctx.globalAlpha = 0.6;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-  }
-
-  // Update current color indicator
-  const completePaths = paths.filter(p => p.complete);
-  const currentColorKey = completePaths.length > 0 ? completePaths[0].finalColor : null;
-  updateCurrentColor(currentColorKey);
-
-  return completePaths;
-}
-
-function updateCurrentColor(colorKey) {
-  const swatch = document.getElementById('current-swatch');
-  const label  = document.getElementById('current-label');
-  if (colorKey && COLORS[colorKey]) {
-    const hex = COLORS[colorKey].hex;
-    swatch.style.background  = hex;
-    swatch.style.setProperty('--swatch-color', hex);
-    label.style.color        = hex;
-    label.textContent        = COLORS[colorKey].label;
-  } else {
-    swatch.style.background  = '#333';
-    swatch.style.setProperty('--swatch-color','rgba(255,255,255,0.2)');
-    label.style.color        = 'rgba(255,255,255,0.3)';
-    label.textContent        = '—';
-  }
-}
-
-/* ── WIN CHECK ── */
-function checkWin(completePaths) {
-  if (gameWon) return;
-  const levelDef = LEVELS[currentLevel];
-  for (const path of completePaths) {
-    if (path.finalColor === levelDef.target) {
-      triggerWin();
-      return;
-    }
-  }
-  // Highlight receiver as connected if beam arrives (even wrong color)
-  const receiverConnected = completePaths.length > 0;
-  for (let r=0;r<5;r++) for (let c=0;c<5;c++) {
-    const el = getTileEl(r,c);
-    if (tiles[r][c].type === 'receiver') {
-      el.classList.toggle('connected', receiverConnected);
-    }
-  }
-}
-
-function getTileEl(r,c) {
-  return document.querySelectorAll('.tile')[r*5+c];
-}
-
-/* ── WIN TRIGGER ── */
-function triggerWin() {
-  gameWon = true;
-  stopTimer();
-  const newStreak = streak + 1;
-  saveStreak(newStreak);
-
-  document.getElementById('win-time').textContent  = document.getElementById('timer').textContent;
-  document.getElementById('win-moves').textContent = moves;
-  document.getElementById('win-streak').textContent = newStreak;
-
-  // Populate color match row
-  const levelDef = LEVELS[currentLevel];
-  const srcHex = COLORS[levelDef.sourceColor]?.hex || '#fff';
-  const tgtHex = COLORS[levelDef.target]?.hex || '#fff';
-  const hasPrism = levelDef.prismAt && levelDef.prismAt.length > 0;
-  const srcDot = document.getElementById('win-src-dot');
-  const tgtDot = document.getElementById('win-tgt-dot');
-  srcDot.style.background = srcHex;
-  srcDot.style.boxShadow  = `0 0 10px ${srcHex}`;
-  tgtDot.style.background = tgtHex;
-  tgtDot.style.boxShadow  = `0 0 10px ${tgtHex}`;
-  document.getElementById('win-prism-slot').style.display  = hasPrism ? 'flex' : 'none';
-  document.getElementById('win-prism-arrow').style.display = hasPrism ? 'inline' : 'none';
-  const srcLabel = COLORS[levelDef.sourceColor]?.label || '';
-  const tgtLabel = COLORS[levelDef.target]?.label || '';
-  const reasonText = hasPrism
-    ? `The ${srcLabel} beam passed through a prism and became ${tgtLabel}!`
-    : `Your ${srcLabel} beam reached the ${tgtLabel} receiver — perfect match!`;
-  document.getElementById('win-reason').textContent = reasonText;
-
-  const overlay = document.getElementById('win-overlay');
-  overlay.classList.add('show');
-  announce(`Level ${currentLevel + 1} complete. ${reasonText}`);
-
-  // Particle burst from center of grid
-  const grid = document.getElementById('game-grid');
-  const rect  = grid.getBoundingClientRect();
-  const cx    = rect.left + rect.width/2;
-  const cy    = rect.top  + rect.height/2;
-  spawnParticles(cx, cy, newStreak > 1);
-}
-
-/* ── PARTICLE BURST ── */
-function spawnParticles(cx, cy, big) {
-  const count = big ? 64 : 40;
-  const colorPalette = ['#ff2244','#ff6600','#ffcc00','#00ff88','#00ccff','#7700ff','#ff00aa'];
-  for (let i=0; i<count; i++) {
-    const p = document.createElement('div');
-    p.className = 'particle';
-    const angle = (Math.random() * 2 * Math.PI);
-    const dist  = 60 + Math.random() * 180;
-    const tx    = Math.cos(angle) * dist;
-    const ty    = Math.sin(angle) * dist;
-    const dur   = 0.5 + Math.random() * 0.7;
-    const color = colorPalette[Math.floor(Math.random() * colorPalette.length)];
-    const size  = 4 + Math.random() * 8;
-    p.style.cssText = `left:${cx}px;top:${cy}px;width:${size}px;height:${size}px;background:${color};` +
-                      `box-shadow:0 0 6px ${color};--tx:${tx}px;--ty:${ty}px;--dur:${dur}s;`;
-    document.body.appendChild(p);
-    setTimeout(() => p.remove(), (dur + 0.1) * 1000);
-  }
-}
-
-/* ── SCREEN-READER ANNOUNCER ── */
-function announce(text) {
-  document.getElementById('sr-status').textContent = text;
-}
-
-/* ── BUILD GRID ── */
-function buildGrid() {
-  const levelDef = LEVELS[currentLevel];
-  const gridEl   = document.getElementById('game-grid');
-  gridEl.innerHTML = '';
-  tiles = [];
-
-  for (let r=0; r<5; r++) {
-    tiles[r] = [];
-    for (let c=0; c<5; c++) {
-      const typeKey = levelDef.grid[r][c];
-      const rot     = (levelDef.rotations && levelDef.rotations[r][c]) || 0;
-      const tileObj = { type: typeKey, rotation: rot, r, c };
-      tiles[r][c] = tileObj;
-
-      const el = document.createElement('div');
-      el.className = 'tile';
-      el.dataset.r = r;
-      el.dataset.c = c;
-
-      const isFixed = typeKey === 'source' || typeKey === 'receiver' || typeKey === 'empty' || typeKey === 'block';
-      if (isFixed) el.classList.add('locked');
-      if (typeKey === 'empty') el.classList.add('empty');
-      if (typeKey === 'source') {
-        const sc = COLORS[levelDef.sourceColor]?.hex || '#fff';
-        el.style.setProperty('--src-border', sc + '60');
-      }
-      if (typeKey === 'receiver') {
-        const rc = COLORS[levelDef.target]?.hex || '#fff';
-        el.style.setProperty('--rcv-border', rc + '60');
-        el.style.setProperty('--rc', rc);
-      }
-
-      // Scramble puzzle pieces — only pick a rotation that actually differs
-      // from the solved orientation (symmetric pipes like straight pieces
-      // look/behave identical at 0deg and 180deg, so a naive random pick
-      // could silently leave the puzzle pre-solved).
-      if (levelDef.scramble) {
-        const isScrambled = levelDef.scramble.some(([sr,sc]) => sr===r && sc===c);
-        if (isScrambled) {
-          const solvedDirs = new Set(getPipeDirs(typeKey, rot));
-          const realOptions = [0,1,2,3].filter(extra => {
-            const dirs = getPipeDirs(typeKey, (rot + extra) % 4);
-            return dirs.length !== solvedDirs.size || dirs.some(d => !solvedDirs.has(d));
-          });
-          const choices = realOptions.length > 0 ? realOptions : [1,2,3];
-          const extraRot = choices[Math.floor(Math.random() * choices.length)];
-          tileObj.rotation = (rot + extraRot) % 4;
-        }
-      }
-
-      el.innerHTML = renderTileHTML(tileObj, levelDef);
-
-      if (!isFixed) {
-        el.tabIndex = 0;
-        el.setAttribute('role', 'button');
-        el.setAttribute('aria-label', `Rotate ${PIPE_KEYS.includes(typeKey) ? typeKey.replace('_', ' ') : 'pipe'} tile, row ${r + 1}, column ${c + 1}`);
-        el.addEventListener('click', () => rotateTile(r, c));
-        el.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            rotateTile(r, c);
-          }
-        });
-      }
-
-      gridEl.appendChild(el);
-    }
-  }
-
-  updateTargetUI(levelDef);
-  document.getElementById('level-badge').textContent = `Level ${currentLevel + 1}`;
-  updateBeams();
-}
-
-function renderTileHTML(tileObj, levelDef) {
-  const {type, rotation, r, c} = tileObj;
-
-  if (type === 'empty') return '';
-  if (type === 'block') return `<div style="width:60%;height:60%;background:rgba(255,255,255,0.05);border-radius:4px"></div>`;
-
-  if (type === 'source') {
-    const color = COLORS[levelDef.sourceColor]?.hex || '#ffffff';
-    const dir = levelDef.sourceDir !== undefined ? levelDef.sourceDir : 1;
-    const arrows = ['▲','▶','▼','◀'];
-    return `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;width:100%">
-      <div class="source-orb-dot" style="--sc:${color};width:22px;height:22px;background:${color};box-shadow:0 0 12px ${color},0 0 24px ${color}60"></div>
-      <div class="source-dir-arrow" style="color:${color}">${arrows[dir]}</div>
-      <div style="font-size:0.5rem;font-weight:900;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.55)">SOURCE</div>
-    </div>`;
-  }
-
-  if (type === 'receiver') {
-    const color = COLORS[levelDef.target]?.hex || '#ffffff';
-    return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 0;width:100%;--rc:${color}">
-      <div style="position:relative;width:28px;height:28px;display:flex;align-items:center;justify-content:center">
-        <div class="receiver-ring-outer" style="position:absolute;width:28px;height:28px;--rc:${color}"></div>
-        <div class="receiver-ring-inner" style="position:absolute;width:16px;height:16px;--rc:${color}"></div>
-        <div class="receiver-dot" style="position:absolute;width:6px;height:6px;--rc:${color}"></div>
-      </div>
-      <div style="font-size:0.5rem;font-weight:900;letter-spacing:0.1em;text-transform:uppercase;color:${color};opacity:0.85">TARGET</div>
-    </div>`;
-  }
-
-  if (type === 'prism') {
-    return `<div style="position:relative;width:70%;height:70%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px">
-      <div style="width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:28px solid rgba(255,204,0,0.85);filter:drop-shadow(0 0 8px #ffcc00)"></div>
-      <div style="font-size:0.44rem;font-weight:900;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,204,0,0.85)">PRISM</div>
-    </div>`;
-  }
-
-  return `<div class="tile-inner" style="transform:rotate(${rotation*90}deg)">${pipeSVG(type)}</div><div class="rotate-badge">↻</div>`;
-}
-
-function pipeSVG(typeKey) {
-  // Render each pipe as a tube: a dim outer duct wall, a bright inner
-  // lumen, and a glowing port dot at every open end (so it's unambiguous
-  // which sides of the tube actually connect to neighboring tiles).
-  const lumenColor = 'rgba(210,180,255,0.95)';
-  const wallColor  = 'rgba(90,40,160,0.55)';
-  const pipeGlow   = 'rgba(150,80,255,0.5)';
-  const wallStroke  = `stroke="${wallColor}" stroke-width="18" stroke-linecap="round" fill="none"`;
-  const lumenStroke = `stroke="${lumenColor}" stroke-width="7" stroke-linecap="round" fill="none"`;
-
-  const paths = {
-    straight_h: 'M0,50 L100,50',
-    straight_v: 'M50,0 L50,100',
-    elbow_ne:   'M50,100 L50,50 L100,50',
-    elbow_se:   'M50,0 L50,50 L100,50',
-    elbow_sw:   'M50,0 L50,50 L0,50',
-    elbow_nw:   'M50,100 L50,50 L0,50',
-    tee_r:      'M50,0 L50,100 M50,50 L100,50',
-    tee_l:      'M50,0 L50,100 M50,50 L0,50',
-    tee_u:      'M0,50 L100,50 M50,50 L50,0',
-    tee_d:      'M0,50 L100,50 M50,50 L50,100',
-    cross:      'M0,50 L100,50 M50,0 L50,100',
-  };
-
-  // Edge point for each open direction, used to draw a port dot marking
-  // where this tube connects to the neighboring tile.
-  const PORT_POINT = { 0:[50,4], 1:[96,50], 2:[50,96], 3:[4,50] };
-  const dirs = (PIPE_TYPES[typeKey] && PIPE_TYPES[typeKey].dirs) || [];
-  const ports = dirs.map(d => {
-    const [x,y] = PORT_POINT[d];
-    return `<circle cx="${x}" cy="${y}" r="9" fill="${wallColor}"/><circle cx="${x}" cy="${y}" r="4.5" fill="#ffffff"/>`;
-  }).join('');
-
-  const d = paths[typeKey] || '';
-  return `<svg viewBox="0 0 100 100" style="width:100%;height:100%;filter:drop-shadow(0 0 4px ${pipeGlow})">
-    <path d="${d}" ${wallStroke}/>
-    <path d="${d}" ${lumenStroke}/>
-    ${ports}
-  </svg>`;
-}
-
-function updateTargetUI(levelDef) {
-  const color = COLORS[levelDef.target];
-  const swatch = document.getElementById('target-swatch');
-  const label  = document.getElementById('target-label');
-  swatch.style.background = color.hex;
-  swatch.style.setProperty('--swatch-color', color.hex);
-  label.textContent  = color.label;
-  label.style.color  = color.hex;
-}
-
-/* ── ROTATE TILE ── */
-function rotateTile(r, c) {
-  if (gameWon) return;
-  const tile = tiles[r][c];
-  tile.rotation = (tile.rotation + 1) % 4;
-  moves++;
-  document.getElementById('move-count').textContent = moves;
-
-  // Update DOM rotation of tile-inner
-  const el = getTileEl(r, c);
-  const inner = el.querySelector('.tile-inner');
-  if (inner) inner.style.transform = `rotate(${tile.rotation * 90}deg)`;
-
-  updateBeams();
-}
-
-/* ── UPDATE BEAMS ── */
-function updateBeams() {
-  const paths = traceBeam();
-  const completePaths = renderBeams(paths);
-  checkWin(completePaths);
-}
-
-/* ── INIT LEVEL ── */
-function initLevel(lvl) {
-  currentLevel = lvl % LEVELS.length;
-  moves        = 0;
-  gameWon      = false;
-  document.getElementById('move-count').textContent = '0';
-  document.getElementById('win-overlay').classList.remove('show');
-  buildGrid();
-  startTimer();
-  announce(`Level ${currentLevel + 1} started.`);
-}
-
-/* ── RESET ── */
-function resetLevel() { initLevel(currentLevel); }
-
-/* ── NEXT LEVEL ── */
-function nextLevel() { initLevel(currentLevel + 1); }
-
-/* ── EVENT LISTENERS ── */
-document.getElementById('reset-btn').addEventListener('click', resetLevel);
-document.getElementById('next-level-btn').addEventListener('click', nextLevel);
-document.getElementById('replay-btn').addEventListener('click', resetLevel);
-
-/* ── RESPONSIVE CANVAS ── */
-window.addEventListener('resize', () => {
-  const grid   = document.getElementById('game-grid');
-  const canvas = document.getElementById('beam-canvas');
-  const gRect  = grid.getBoundingClientRect();
-  canvas.style.width  = gRect.width  + 'px';
-  canvas.style.height = gRect.height + 'px';
-  updateBeams();
 });
 
-/* ── BOOT ── */
-loadStreak();
-initLevel(0);
+// ── how to play: shown before the very first game, then behind the ? button ──
+boardWrap.insertAdjacentHTML('beforeend', '<div id="help" role="dialog" hidden><ol></ol><button type="button" class="ov-btn" id="help-close"></button></div>');
+const help = byId('help');
+const picture = (m, src, goal, k, extra = '') => `<svg viewBox="0 0 100 100" aria-hidden="true" class="cell${k ? ' lit' : ''}" style="position:static;--k:${MIX[k] || '#0b0b1f'};--own:${MIX[src || goal]}"><rect x="3" y="3" width="94" height="94" rx="16" fill="#1d1d40"/>${drawing(m, src, goal)}${extra}</svg>`;
+function writeHelp() {
+  const w = WORDS[lang];
+  const art = [picture(3, 0, 0, 2), picture(4, 0, 3, 3), `<svg viewBox="0 0 100 100" aria-hidden="true"><g style="isolation:isolate">${[[36, 38, 1], [64, 38, 2], [50, 62, 4]].map(([x, y, b]) => `<circle cx="${x}" cy="${y}" r="29" fill="${['', '#ff2030', '#10e050', '', '#2050ff'][b]}" style="mix-blend-mode:screen"/>`).join('')}</g></svg>`, picture(14, 0, 0, 5, '<rect x="5" y="5" width="90" height="90" rx="15" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>')];
+  help.querySelector('ol').innerHTML = w.help.map((s, i) => `<li>${art[i]}<span>${s}</span></li>`).join('');
+  help.setAttribute('aria-label', w.how);
+  byId('help-close').textContent = w.play;
+  byId('help-btn').title = w.how;
+  byId('help-btn').setAttribute('aria-label', w.how);
+  byId('mix').setAttribute('aria-label', w.mix);
+}
+function showHelp(on) {
+  help.hidden = !on;
+  if (on) stopTimer(); else { write('flux-help', '1'); if (playing && !over && !paused) runTimer(); }
+}
+byId('help-btn').addEventListener('click', () => { if (!paused) showHelp(help.hidden); });
+byId('help-close').addEventListener('click', () => showHelp(false));
+
+startKit({
+  begin: (seed, isDaily) => build(isDaily, seed),
+  save: () => ({ turns: turns.map(k => k % 4).join(''), locks: cells.map(e => +e.classList.contains('lock')).join('') }),
+  restore(s, seed, isDaily) {
+    build(isDaily, seed);
+    const N = n * n;
+    if (!s || !/^[0-3]+$/.test(s.turns) || s.turns.length !== N || !/^[01]+$/.test(s.locks) || s.locks.length !== N) return false;
+    turns = [...s.turns].map(Number);
+    cells.forEach((e, i) => { place(i); e.classList.toggle('lock', s.locks[i] === '1'); });
+    return !shine(null);
+  },
+  relabel: writeHelp,
+});
+if (!read('flux-help')) showHelp(true);
 </script>
 </body>
 </html>
