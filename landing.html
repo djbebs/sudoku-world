@@ -152,13 +152,22 @@ play(k,T){const x=k.x[0],o=k.o[0];foot(x);foot(o);
  run(o,T,[[0,X()],...hit(480,-1),...rec(480,-1),...hit(1160,-1),...rec(1160,-1),[1560,X(0,0,.95,1.05)],[1780,X(2,0,.95,1.05)],[1830,X(5,-4,.6,1.25)],[2130,O(1,42,-64,.8,.8,420)],[2131,O(0,42,-64)],[2540,O(0,0,-90)],[2541,O(1,0,-90,.85,1.2),'ease-in'],[2700,O(1,0,0,1.3,.66)],[2800,O(1,0,-5,.9,1.13)],[2900,O(1,0,0,1.06,.95)],[T,O(1)]].map(([t,s,z])=>[t,{opacity:1,...s},z]));
  run(k.st[0],T,[[0,O(0,0,8,.2)],...[480,1160].flatMap(t=>[[t-1,O(0,0,8,.2)],[t+60,O(1,0,8,.8,.8,20)],[t+190,O(0,0,8,1.05,1.05,40)],[t+191,O(0,0,8,.2)]]),[1829,O(0,18,14,.3)],[1900,O(1,18,14,1.35,1.35,25)],[2090,O(0,18,14,1.6,1.6,50)],[T,O(0)]]);
  run(k.s2[0],T,[[0,X()],[1830,X()],[1950,X(0,0,.1)],[2560,X(0,0,.1)],[2700,X(0,0,1.25)],[2850,X()],[T,X()]]);run(k.s1[0],T,[[0,X()],[1700,X(-6)],[1830,X(30)],[2400,X(24)],[2630,X()],[T,X()]]);burst(k.p,T,1835,58)}};
-const scenes={sudoku:[sA],g2048:[a2,c2],mines:[a5,b5],flux:[fA],ttt:[tA,tB]},tap={g2048:{from:200,rate:1.5,hit:870,leave:1350},mines:{from:450,rate:1.25,hit:710,leave:1250},ttt:{from:830,rate:1.25,hit:800,leave:1350},sudoku:{from:1540,rate:1,hit:330,leave:900},flux:{from:1400,rate:1,hit:430,leave:900}};
+const at9=i=>[12+i%3*26,3+(i/3|0)*26],plate=(x,y)=>`<rect x="${x}" y="${y}" width="24" height="24" rx="6" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.28)"/>`;
+const digit=(n,i,k)=>{const [x,y]=at9(i);return `<g data-k="${k}">${mis.includes(i)?jb(x,y,24,n):plate(x,y)+`<text x="${x+12}" y="${y+17.6}" style="font-size:16px;fill:#fff">${n}</text>`}</g>`};
+// Sudoku, on a tap: the numbers whirl round and land in order, 1 to 9
+const s3={name:'Whirl to order',T:1500,svg:`${[...Array(9)].map((_,i)=>plate(...at9(i))).join('')}${[...box].map((n,i)=>digit(n,i,'f')).join('')}${[...Array(9)].map((_,i)=>{const [x,y]=at9(i);return `<rect data-k="w" x="${x}" y="${y}" width="24" height="24" rx="6" fill="#fff" opacity="0"/>`}).join('')}${ring(50,41,34,'#ffd24a','r')}${dots(14,50,41,['#ffd24a','#fff','#b56bff'],'p')}`,
+play(k,T){[...box].forEach((n,i)=>{const e=k.f[i],[x,y]=at9(i),[tx,ty]=at9(n-1),x0=x-38,y0=y-29,x1=tx-38,y1=ty-29,f=[[0,X()]],S=16,a0=(n-1)/9*6.283;
+  for(let j=1;j<S;j++){const q=j/S,m=Math.sin(Math.PI*Math.min(1,q*1.05))**.7,a=a0+q*q*(3-2*q)*9.42,w=1-m,bx=x0+(x1-x0)*q,by=y0+(y1-y0)*q;f.push([40+q*660,X(bx*w+Math.cos(a)*34*m-x0,by*w+Math.sin(a)*30*m-y0,1-.22*m,1-.22*m,0),'linear'])}
+  const l=710+(n-1)*22,dx=x1-x0,dy=y1-y0;f.push([l,X(dx,dy,1.18,.8)],[l+90,X(dx,dy-2,.92,1.12)],[l+180,X(dx,dy)],[T,X(dx,dy)]);run(e,T,f)});
+ k.w.forEach((e,i)=>{const t=800+i*30;run(e,T,[[0,{opacity:0}],[t,{opacity:0}],[t+60,{opacity:.85}],[t+330,{opacity:0}],[T,{opacity:0}]])});boom(k.r[0],T,860,2.2);burst(k.p,T,860,64,540)}};
+
+const scenes={sudoku:[sA,s3],g2048:[a2,c2],mines:[a5,b5],flux:[fA],ttt:[tA,tB]},tap={g2048:{from:200,rate:1.5,hit:870,leave:1350},mines:{from:450,rate:1.25,hit:710,leave:1250},ttt:{from:830,rate:1.25,hit:800,leave:1350},sudoku:{from:0,rate:1,hit:800,leave:1350},flux:{from:1400,rate:1,hit:430,leave:900}};
 // w: 0 the scene that plays by itself, 1 the tap scene
 function scene(t,w,start=true){const list=scenes[t.dataset.a],v=Math.min(w,list.length-1),o=list[v],svgs=[...t.querySelectorAll('svg')],k={};
  (t.made||[]).forEach(a=>a.cancel());(t.later||[]).forEach(clearTimeout);made=t.made=[];t.later=[];svgs.forEach((e,i)=>e.style.visibility=i===v?'visible':'hidden');if(!start||calm||!t.animate)return;
  svgs[v].querySelectorAll('[data-k]').forEach(e=>(k[e.dataset.k]??=[]).push(e));({from,rate}=w?tap[t.dataset.a]:{from:0,rate:1});
  o.play(k,o.T,(f,ms)=>t.later.push(setTimeout(f,Math.max(0,(ms-from)/rate))));
- if(v)made.push(svgs[v].animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.6},{transform:'none'}],{duration:200,easing:'ease-out'}))}
+ if(v&&from)made.push(svgs[v].animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.6},{transform:'none'}],{duration:200,easing:'ease-out'}))}
 const G=[['sudoku','sudoku',['Sudoku','Sudoku','Sudoku'],'#b56bff',523],
 ['2048','g2048',['2048','2048','2048'],'#ffb52e',587],
 ['minesweeper','mines',['Minesweeper','Démineur','Saper'],'#35ccff',659],
