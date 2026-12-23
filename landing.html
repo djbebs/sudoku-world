@@ -7,7 +7,7 @@
 <link rel="icon" href="assets/icon-wobble-32.png" sizes="32x32">
 <link rel="icon" href="assets/icon-wobble-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/icon-wobble-192.png">
-<script src="install.js?v=9" data-name="Wobble Brain Games" data-icon="assets/icon-wobble-512.png" data-hub></script>
+<script src="install.js?v=10" data-name="Wobble Brain Games" data-icon="assets/icon-wobble-512.png" data-hub></script>
 <link rel="canonical" href="https://djbebs.github.io/sudoku-world/landing.html">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Baloo+2:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -25,7 +25,7 @@ body .tile{--edge:linear-gradient(140deg,var(--c),rgba(255,255,255,.25) 45%,var(
 .sky i:nth-child(2){right:-48vmax;bottom:-40vmax;background:radial-gradient(closest-side,var(--k2),transparent);animation-duration:23s;animation-delay:-8s}
 .sky i:nth-child(3){left:0;top:8vmax;width:64vmax;height:64vmax;background:radial-gradient(closest-side,var(--k3),transparent);animation-duration:27s;animation-delay:-14s}
 @keyframes drift{to{transform:translate(9vmax,7vmax) scale(1.12)}}
-main{flex:1;min-height:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:12px;padding:14px 14px max(14px,env(safe-area-inset-bottom));width:100%;max-width:1120px;margin:auto}
+main{flex:1;min-height:0;display:grid;grid-template:repeat(4,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:12px;padding:14px 14px max(14px,env(safe-area-inset-bottom));width:100%;max-width:1120px;margin:auto}
 .brand{position:relative;display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1.6vh,28px);padding:2px 4px}
 h1 span{white-space:nowrap}h1{margin:0;font-size:clamp(20px,min(7.1vw,4.7vh),50px);line-height:.98;font-weight:700;letter-spacing:-.01em}
 #add-icon{position:absolute;right:2px;top:6px;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.09);color:var(--dim)}#add-icon[hidden]{display:none}#add-icon svg{width:23px}#add-icon:active{transform:scale(.9)}
@@ -60,8 +60,11 @@ text{font-family:Fredoka,sans-serif;font-weight:700;text-anchor:middle;fill:var(
 .door div{width:min(44vw,190px);height:8px;margin-top:30px;border-radius:8px;background:rgba(255,255,255,.13);overflow:hidden}
 .door i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#05d9e8,#7700ff,#ff00aa);transform-origin:left;transform:scaleX(.03)}
 .playing main,.playing .sky{visibility:hidden}
-@media(min-width:680px){main{grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:18px;padding:24px}.tile{padding:18px 22px}}
-@media(max-height:560px){.blob,#add-icon{display:none}}
+@media(orientation:portrait),(max-width:679px){.blob{width:clamp(44px,7.4vh,96px)}.brand{gap:clamp(3px,.9vh,14px)}}
+.tile[data-a=piano]{grid-column:span 2}          /* the last row is full */
+@media(min-width:680px) and (orientation:landscape){main{grid-template:repeat(2,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:18px;padding:24px;max-width:1320px}.tile{padding:18px 20px}}
+@media(max-width:679px) and (max-height:679px){html,body,.tile{touch-action:pan-y}body{overflow-y:auto}main{flex:none;grid-template-rows:166px repeat(3,150px)}}
+@media(max-height:560px) and (min-width:680px){.blob,#add-icon{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -186,7 +189,20 @@ play(k,T){const b=k.b[0];foot(b);dash(k.sp[0],T,0,300);run(k.g[0],T,[[0,O(1)],[2
  const off={fill:'#574f80'},dim={fill:'#b39a4e'},on={fill:'#ffe14d'};run(k.c[0],T,[[0,off],[690,off],[720,dim],[760,off],[800,off],[825,dim],[860,off],[890,on],[T,on]]);
  const wi=(c,w)=>({stroke:c,strokeWidth:w}),w0=wi('#8a82ad','2.6px'),w1=wi('#ffb52e','3px'),w2=wi('#ff8a1f','3.4px');run(k.w[0],T,[[0,w0],[690,w0],[720,w1],[760,w0],[800,w0],[825,w1],[860,w0],[890,w2],[T,w2]]);
  run(k.gl[0],T,[[0,O(0)],[885,O(0,0,0,.6)],[960,O(1,0,0,1.25)],[1200,O(.6,0,0,1.05)],[1450,O(.85,0,0,1.15)],[T,O(.7,0,0,1.1)]]);run(k.ra[0],T,[[0,O(0,0,0,.5)],[885,O(0,0,0,.5)],[1000,O(1,0,0,1.06)],[1120,O(1,0,0,.96,.96,8)],[T,O(1,0,0,1,1,26)]]);burst(k.p,T,890,60,520)}};
-const scenes={sudoku:[sA,s3],g2048:[a2,c2],mines:[a5,b5],flux:[fA,g1],ttt:[tA,tB]},tap={g2048:{from:200,rate:1.5,hit:870,leave:1350},mines:{from:450,rate:1.25,hit:710,leave:1250},ttt:{from:830,rate:1.25,hit:800,leave:1350},sudoku:{from:0,rate:1,hit:800,leave:1350},flux:{from:0,rate:1,hit:890,leave:1400}};
+// Piano, by itself: black tiles come down to the red felt and the keys light up
+const PX=i=>12+i*19,PY=[[0,18],[2,38],[1,-22],[3,-2]],felt=57,keys=k=>[0,1,2,3].map(i=>`<g data-k="${k}"><rect x="${PX(i)+.7}" y="58" width="17.600" height="23" rx="3.500" fill="#f4f1ea"/><rect data-k="${k}l" x="${PX(i)+.7}" y="58" width="17.600" height="23" rx="3.500" fill="#ffb52e" opacity="0"/></g>`).join(''),
+ lanes=`<rect x="12" y="0" width="76" height="81" rx="7" fill="rgba(255,255,255,.1)"/>${[1,2,3].map(i=>`<path d="M${PX(i)} 2V56" stroke="#fff" stroke-opacity=".16" stroke-width="1"/>`).join('')}`,
+ ptile=(i,y,k)=>`<g data-k="${k}"><rect x="${PX(i)+1.5}" y="${y}" width="16" height="20" rx="3" fill="#fff"/><rect x="${PX(i)+4}" y="${y+2.500}" width="2.200" height="12" rx="1.100" fill="#ff4b5c" opacity=".75"/></g>`,red='<rect x="10" y="55" width="80" height="4" rx="2" fill="#ff4b5c"/>';
+const pA={name:'Falling tiles',T:2600,svg:`<clipPath id="pc"><rect x="12" y="0" width="76" height="56"/></clipPath>${lanes}<g clip-path="url(#pc)">${PY.map(([c,y])=>ptile(c,y,'t')).join('')}</g>${keys('q')}${red}`,
+play(k,T){const v=80/T;k.t.forEach((e,j)=>{const y=PY[j][1],out=(58-y)/v;run(e,T,[[0,X(),'linear'],[out,X(0,58-y),'linear'],[out+1,X(0,-22-y),'linear'],[T,X(0,0)]]);
+  const hit=(felt-20-y)/v,q=k.q[PY[j][0]],l=k.ql[PY[j][0]],a=Math.max(1,hit);q.style.transformOrigin='50% 0';
+  run(q,T,[[0,X()],[a,X()],[a+70,X(0,0,1,.9)],[a+330,X()],[T,X()]]);run(l,T,[[0,{opacity:0}],[a,{opacity:0}],[a+60,{opacity:1}],[Math.min(T-1,a+480),{opacity:0}],[T,{opacity:0}]])})}};
+// Piano, on a tap: a run up and down the keys, the notes fly off
+const pn=(x,y,c)=>`<g data-k="n" opacity="0"><ellipse cx="${x}" cy="${y}" rx="4.600" ry="3.600" transform="rotate(-20)" fill="${c}"/><path d="M${x+4} ${y-1}V${y-15}q5 1 6 6" fill="none" stroke="${c}" stroke-width="2.200" stroke-linecap="round"/></g>`,SEQ=[0,1,2,3,2,1,3];
+const pB={name:'Run of notes',T:1500,svg:`${lanes}${keys('q')}${red}${SEQ.map((c,i)=>pn(PX(c)+8,48,['#fff','#ff8c97','#ffd24a'][i%3])).join('')}`,
+play(k,T){const at=i=>60+i*115,L=[0,1,2,3].map(()=>[]);SEQ.forEach((c,i)=>{L[c].push(at(i));const d=(i%2?1:-1)*(3+i);run(k.n[i],T,[[0,O(0,0,6,.3)],[at(i),O(0,0,6,.3)],[at(i)+70,O(1,0,-4,1.2)],[at(i)+520,O(0,d*1.5,-46,1,1,d*3)],[T,O(0,d,-46)]])});
+ L.forEach((h,c)=>{k.q[c].style.transformOrigin='50% 0';run(k.q[c],T,[[0,X()],...h.flatMap(t=>[[t,X()],[t+45,X(0,0,1,.86)],[t+190,X()]]),[T,X()]]);run(k.ql[c],T,[[0,{opacity:0}],...h.flatMap(t=>[[t,{opacity:0}],[t+35,{opacity:1}],[t+225,{opacity:0}]]),[T,{opacity:0}]])})}};
+const scenes={sudoku:[sA,s3],g2048:[a2,c2],mines:[a5,b5],flux:[fA,g1],ttt:[tA,tB],piano:[pA,pB]},tap={g2048:{from:200,rate:1.5,hit:870,leave:1350},mines:{from:450,rate:1.25,hit:710,leave:1250},ttt:{from:830,rate:1.25,hit:800,leave:1350},sudoku:{from:0,rate:1,hit:800,leave:1350},flux:{from:0,rate:1,hit:890,leave:1400},piano:{from:0,rate:1,hit:750,leave:1250}};
 // w: 0 the scene that plays by itself, 1 the tap scene
 function scene(t,w,start=true){const list=scenes[t.dataset.a],v=Math.min(w,list.length-1),o=list[v],svgs=[...t.querySelectorAll('svg')],k={};
  (t.made||[]).forEach(a=>a.cancel());(t.later||[]).forEach(clearTimeout);made=t.made=[];t.later=[];svgs.forEach((e,i)=>e.style.visibility=i===v?'visible':'hidden');if(!start||calm||!t.animate)return;
@@ -197,7 +213,8 @@ const G=[['sudoku','sudoku',['Sudoku','Sudoku','Sudoku'],'#b56bff',523],
 ['2048','g2048',['2048','2048','2048'],'#ffb52e',587],
 ['minesweeper','mines',['Minesweeper','Démineur','Saper'],'#35ccff',659],
 ['spectrum-flux','flux',['Spectrum Flux','Spectrum Flux','Spectrum Flux'],'#2ee99a',784],
-['tictactoe','ttt',['Tic-Tac-Toe','Morpion','Kółko i krzyżyk'],'#ff5aa9',880]];
+['tictactoe','ttt',['Tic-Tac-Toe','Morpion','Kółko i krzyżyk'],'#ff5aa9',880],
+['piano','piano',['Piano','Piano','Pianino'],'#ff4b5c',988]];
 $('main').insertAdjacentHTML('beforeend',G.map((g,i)=>`<a class="tile" style="--i:${i}" data-i="${i}" data-a="${g[1]}" href="${g[0]}.html"><span class="art" aria-hidden="true">${scenes[g[1]].map((o,w)=>`<svg viewBox="0 -4 100 90"${w?' style="visibility:hidden"':''}>${o.svg}</svg>`).join('')}</span><b></b></a>`).join(''));
 // the language is shared with Sudoku, in both directions; the sound follows the choice made there
 const store=k=>{try{return localStorage.getItem(k)}catch{return null}},L=['en','fr','pl'];
@@ -223,7 +240,7 @@ let busy=0,leaving=false;
 // ── a game, in this very page ──
 // Leaving for another page cannot be smooth in the installed app: Android opens a second window. So the game runs in a frame over the
 // tiles (same site: same scores, same settings). The phone's Back button and the game's logo bring the tiles back.
-const ICONS={sudoku:'assets/sudoku-512.png',g2048:'assets/icon-2048-512.png',mines:'assets/icon-mines-512.png',flux:'assets/icon-flux-512.png',ttt:'assets/icon-ttt-512.png'};
+const ICONS={sudoku:'assets/sudoku-512.png',g2048:'assets/icon-2048-512.png',mines:'assets/icon-mines-512.png',flux:'assets/icon-flux-512.png',ttt:'assets/icon-ttt-512.png',piano:'assets/icon-piano-512.png'};
 const stage=$('#stage'),wait=ms=>new Promise(f=>setTimeout(f,ms)),SMOOTH='cubic-bezier(.45,.05,.15,1)';
 let trip=0,open=null,frame=null,door=null;            // trip changes at each opening and closing, so that an older one stops
 const move=(e,k,ms,easing=SMOOTH)=>calm||!e.animate?Promise.resolve():e.animate(k,{duration:ms,easing,fill:'both'}).finished.catch(()=>{});

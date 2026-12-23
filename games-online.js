@@ -38,18 +38,28 @@ export async function open(board) {
   } catch (_) { return false; }
 }
 
+// The server writes when a result arrives. A result that leaves later than it was played (offline, or older than these rankings)
+// carries the moment it was played at the end of its document name: …_~<time in base 36>
+const LATE_MS = 120000;
+function playedAt(id, ts) {
+  const m = /_~([0-9a-z]{6,10})$/.exec(id), at = m ? parseInt(m[1], 36) : ts;
+  return at <= ts && at > ts - 400 * 86400000 ? at : ts;
+}
+
 // The best results of a board, best first
 export async function top(board) {
   const { db, fs, uid } = await connect();
   const snap = await fs.getDocsFromServer(fs.query(fs.collection(db, 'games', board, 'scores'), fs.orderBy('sort'), fs.limit(40)));
-  return snap.docs.map(d => { const x = d.data(); return { id: x.ts.toMillis(), name: x.nickname, value: x.value, extra: x.extra, mine: x.uid === uid }; });
+  return snap.docs.map(d => { const x = d.data(); return { id: playedAt(d.id, x.ts.toMillis()), name: x.nickname, value: x.value, extra: x.extra, mine: x.uid === uid }; });
 }
 
-// Posts a result if it is better than the one this player already has there
-export async function post(board, { name, value, extra, timed }) {
+// Posts a result if it is better than the one this player already has there. `at`: when it was played
+export async function post(board, { name, value, extra, timed, at }) {
   const { db, fs, uid } = await connect();
-  const ref = fs.doc(db, 'games', board, 'scores', uid + '_' + encodeURIComponent(name.toLowerCase()));
-  const sort = timed ? value : -value, old = await fs.getDoc(ref);
-  if (old.exists() && old.data().sort <= sort) return;
+  const scores = fs.collection(db, 'games', board, 'scores'), id = uid + '_' + encodeURIComponent(name.toLowerCase());
+  const sort = timed ? value : -value, old = await fs.getDoc(fs.doc(scores, id)), late = at && Date.now() - at > LATE_MS;
+  if (old.exists() && (old.data().sort < sort || (old.data().sort === sort && !(late && Math.abs(old.data().ts.toMillis() - at) > LATE_MS)))) return;
+  const ref = fs.doc(scores, late ? id + '_~' + Math.floor(at).toString(36) : id);
+  if (late && (await fs.getDoc(ref)).exists()) return;
   await fs.setDoc(ref, { uid, board, nickname: name, value, sort, extra: extra || 0, ts: fs.serverTimestamp() });
 }

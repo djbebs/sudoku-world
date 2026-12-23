@@ -17,8 +17,8 @@
 <meta property="og:url" content="https://djbebs.github.io/sudoku-world/spectrum-flux.html">
 <meta property="og:image" content="https://djbebs.github.io/sudoku-world/assets/og-flux.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<script src="install.js?v=9" data-name="Spectrum Flux" data-icon="assets/icon-flux-512.png"></script>
-<link rel="stylesheet" href="games.css?v=6">
+<script src="install.js?v=10" data-name="Spectrum Flux" data-icon="assets/icon-flux-512.png"></script>
+<link rel="stylesheet" href="games.css?v=7">
 <style>
 /* The pipes; everything else is in games.css. The board stays dark in the day theme: lights need it */
 .flux #board, body.day .flux #board { display: grid; grid-template: repeat(var(--n), 1fr) / repeat(var(--n), 1fr); padding: 10px; background: #0f0f26; touch-action: none; cursor: pointer; }
@@ -68,7 +68,7 @@ const dotsOf = m => [1, 2, 4].filter(b => m & b).map(b => `<i style="--d:${MIX[b
 const GAME = { id: 'flux', pre: 'flux-', page: 'spectrum-flux.html', logo: 'assets/logo-flux.png', emoji: '🌈 ', levels: ['easy', 'medium', 'hard'], third: 'targets', timed: true,
   pad: `<div class="mix" role="img" id="mix">${[3, 5, 6, 7].map(m => `<span>${dotsOf(m)}=<i style="--d:${MIX[m]}"></i></span>`).join('')}</div><button type="button" id="hint-btn" class="pad-btn">💡</button><button type="button" id="help-btn" class="pad-btn">?</button>` };
 </script>
-<script src="games.js?v=6"></script>
+<script src="games.js?v=7"></script>
 <script>
 'use strict';
 // Every square is a piece of pipe. The grid is cut into separate networks; each one holds one, two or three lights and only

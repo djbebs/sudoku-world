@@ -85,8 +85,8 @@ const splashTime = (() => {
     if (hub !== undefined && asked === true) {      // the small button of the landing page: the icons of the games too, each on its own page
       const row = document.createElement('div');
       row.style.cssText = 'display:flex;justify-content:space-between;width:100%;padding:' + (added() ? '0 4px 14px' : '4px 4px 0');
-      row.innerHTML = [['sudoku', 'favicon-192', 'Sudoku'], ['2048', 'icon-2048-192', '2048'], ['minesweeper', 'icon-mines-192', 'Minesweeper'], ['spectrum-flux', 'icon-flux-192', 'Spectrum Flux'], ['tictactoe', 'icon-ttt-192', 'Tic-Tac-Toe']]
-        .map(([page, icon, label]) => `<a href="${page}.html" aria-label="${label}"><img src="assets/${icon}.png" alt="" width="50" height="50" style="display:block;border-radius:13px"></a>`).join('');
+      row.innerHTML = [['sudoku', 'favicon-192', 'Sudoku'], ['2048', 'icon-2048-192', '2048'], ['minesweeper', 'icon-mines-192', 'Minesweeper'], ['spectrum-flux', 'icon-flux-192', 'Spectrum Flux'], ['tictactoe', 'icon-ttt-192', 'Tic-Tac-Toe'], ['piano', 'icon-piano-192', 'Piano']]
+        .map(([page, icon, label]) => `<a href="${page}.html" aria-label="${label}"><img src="assets/${icon}.png" alt="" width="46" height="46" style="display:block;border-radius:12px"></a>`).join('');
       card.style.flexWrap = 'wrap';
       if (added()) card.insertBefore(row, card.querySelector('button')); else card.append(row);
     }

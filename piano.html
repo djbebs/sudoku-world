@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0d0d1a">
+<title>Piano · Wobble Brain Games</title>
+<meta name="description" content="Free piano tiles game: classics, carols and nursery rhymes. Daily Challenge, rankings and no ads.">
+<link rel="canonical" href="https://djbebs.github.io/sudoku-world/piano.html">
+<link rel="manifest" href="piano.webmanifest">
+<link rel="icon" href="assets/icon-piano-32.png" sizes="32x32">
+<link rel="icon" href="assets/icon-piano-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="assets/icon-piano-192.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Piano · Wobble Brain Games">
+<meta property="og:description" content="Free piano tiles game: classics, carols and nursery rhymes. Daily Challenge, rankings and no ads.">
+<meta property="og:url" content="https://djbebs.github.io/sudoku-world/piano.html">
+<meta property="og:image" content="https://djbebs.github.io/sudoku-world/assets/og-piano.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script src="install.js?v=10" data-name="Piano" data-icon="assets/icon-piano-512.png"></script>
+<link rel="stylesheet" href="games.css?v=7">
+<style>
+/* The list of tunes takes the place of the board; a tune is played over the whole screen */
+.piano #board { display: block; padding: 10px; overflow: hidden auto; background: #15142a; touch-action: pan-y; }
+.piano #board::after { display: none; }
+body.day .piano #board { background: #f5efe4; }
+.song { display: flex; align-items: center; gap: 14px; width: 100%; height: 59px; margin-bottom: 7px; padding: 0 14px 0 9px; border: 0; border-radius: 12px; background: #232140; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.song:last-child { margin: 0; }
+.song:active { background: #322f58; }
+.song:focus-visible { outline: 3px solid #ffb52e; outline-offset: -3px; }
+.song .go { flex: none; display: grid; place-items: center; width: 42px; height: 43px; border-radius: 3px 3px 9px 9px; background: #f4f1ea; color: #16161c; box-shadow: inset 0 -4px 0 #d8d2c4; }
+.song .n { flex: 1; min-width: 0; }
+.song b { display: block; font-size: 18px; font-weight: 800; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.song small { font-size: 14px; color: #b3afcb; }
+.stars { flex: none; color: #55517a; font-size: 19px; letter-spacing: 2px; white-space: nowrap; }
+.stars i, .ov-stars i { font-style: normal; color: #ffb52e; }
+body.day .song { background: #fffdf8; color: #2c1f0e; } body.day .song small { color: #6f6250; } body.day .stars { color: #cfc5b1; } body.day .stars i { color: #c77700; }
+.today { display: grid; place-content: center; justify-items: center; gap: 16px; height: 100%; text-align: center; color: #fff; }
+body.day .today { color: #2c1f0e; }
+.today h2 { margin: 0; font-size: 36px; line-height: 1.15; text-wrap: balance; } .today p { margin: 0; font-size: 18px; opacity: 0.75; }
+.today .song { width: auto; height: 66px; justify-content: center; padding: 0 30px; background: #ffb52e; color: #2e1c00; font-size: 22px; font-weight: 800; }
+.ov-stars { display: block; font-size: 44px; line-height: 1.15; letter-spacing: 6px; color: #55517a; }
+#pn { position: fixed; inset: 0; z-index: 45; background: #0d0d1a; user-select: none; -webkit-user-select: none; }
+#pn-stage { position: absolute; inset: 0; margin: auto; }
+#pn-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+#pn-pause { position: absolute; right: 8px; top: max(8px, env(safe-area-inset-top)); width: 46px; height: 46px; display: grid; place-items: center; border: 0; background: none; color: #3b372f; cursor: pointer; }
+#pn-hold { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(13,13,26,0.74); }
+#pn-hold > div { width: min(100%, 350px); padding: 26px 22px 22px; border-radius: 22px; background: #1c1b30; color: #fff; text-align: center; }
+#pn-hold h3 { margin: 0; font-size: 1.4rem; } #pn-hold p { margin: 6px 0 20px; color: #b3afcb; }
+#pn-hold .row { display: flex; gap: 10px; } #pn-hold .row button { flex: 1; min-height: 52px; border: 0; border-radius: 14px; background: #35325a; color: #fff; font: inherit; font-weight: 800; cursor: pointer; } #pn-hold .row #pn-resume { background: #ffb52e; color: #2e1c00; }
+</style>
+</head>
+<body class="booting">
+<script>
+const GAME = { id: 'piano', pre: 'piano-', page: 'piano.html', logo: 'assets/logo-piano.png', emoji: '🎹 ', levels: ['easy', 'medium', 'hard'], third: 'stars', timed: false,
+  title: i => i.stars ? t('bravo') : null,
+  msg: i => '<span class="ov-stars" aria-label="' + i.stars + '/3">' + [0, 1, 2].map(k => k < i.stars ? '<i>★</i>' : '★').join('') + '</span>' + i.song.name[LANGS.indexOf(lang)] + '<br><b>' + fmtValue(i.value) + '</b> / ' + fmtValue(10000),
+  shareMsg: (i, day) => t('sharePiano')(fmtValue(i.value), i.song.name[LANGS.indexOf(lang)], day ? t('daily') + ', ' + day : t(i.level)) };
+</script>
+<script src="games.js?v=7"></script>
+<script>
+'use strict';
+(() => {
+const WORDS = {
+  en: { perfect: 'Perfect', good: 'Good', early: 'A bit early', late: 'A bit late', miss: 'Missed', list: 'Tunes', go: 'Play', today: 'Tune of the day', how: 'Touch the black tiles. Keep your finger on those with a golden line.', cat: { xmas: 'Christmas', classic: 'Classical', nursery: 'Nursery rhyme', world: 'England' } },
+  fr: { perfect: 'Parfait', good: 'Bien', early: 'Un peu tôt', late: 'Un peu tard', miss: 'Raté', list: 'Morceaux', go: 'Jouer', today: 'Morceau du jour', how: 'Touchez les tuiles noires. Gardez le doigt sur celles qui ont un trait doré.', cat: { xmas: 'Noël', classic: 'Classique', nursery: 'Comptine', world: 'Angleterre' } },
+  pl: { perfect: 'Idealnie', good: 'Dobrze', early: 'Za wcześnie', late: 'Za późno', miss: 'Pudło', list: 'Melodie', go: 'Graj', today: 'Melodia dnia', how: 'Dotykaj czarnych kafelków. Przytrzymaj te ze złotą linią.', cat: { xmas: 'Święta', classic: 'Klasyka', nursery: 'Dla dzieci', world: 'Anglia' } },
+};
+const W4 = () => WORDS[lang], nameOf = s => s.name[LANGS.indexOf(lang)], calm = matchMedia('(prefers-reduced-motion: reduce)').matches, FONT = getComputedStyle(document.body).fontFamily;
+
+// Airs in the public domain, written by hand as note:beats. Lower-case octave numbers are scientific pitch (C4 = middle C); r = rest
+const V = 'D4 B4 A4 G4 D4:3 D4:.5 D4:.5 D4 B4 A4 G4 E4:4 E4 C5 B4 A4 F#4:4 D5 D5 C5 A4 B4:4 D4 B4 A4 G4 D4:4 D4 B4 A4 G4 E4:3 E4 E4 C5 B4 A4 D5 D5 D5 D5 E5 D5 C5 A4 G4:2 D5:2 ';
+const C1 = 'B4 B4 B4:2 B4 B4 B4:2 B4 D5 G4:1.5 A4:.5 B4:4 C5 C5 C5:1.5 C5:.5 C5 B4 B4 B4:.5 B4:.5 ';
+const GS = 'C5:2 D5 E5:1.5 F#5:.5 E5 D5:2 B4 G4:1.5 A4:.5 B4 ', GC = 'G5:3 G5:1.5 F#5:.5 E5 D5:2 B4 G4:1.5 A4:.5 B4 ', GE = 'C5:1.5 B4:.5 A4 G#4:1.5 F#4:.5 G#4 A4:3 ';
+const OD = 'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 ', FA = 'E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4 r:.5 C4:.5 E4:.5 A4:.5 B4 r:.5 E4:.5 ';
+const F1 = FA + 'G#4:.5 B4:.5 C5 r:.5 E4:.5 E5:.5 D#5:.5 ' + FA + 'C5:.5 B4:.5 ', LU = 'C5 C5 C5 D5 E5:2 D5:2 C5 E5 D5 D5 C5:4 ';
+const SONGS = [
+  { id: 'jingle', cat: 'xmas', name: ['Jingle Bells', 'Vive le vent', 'Pada śnieg'], bpm: 168, bar: 4,
+    notes: V + C1 + 'B4 A4 A4 B4 A4:2 D5:2 ' + C1 + 'D5 D5 C5 A4 G4:4',
+    chords: 'G G G C C D D G G G G C Am D D G G G G G C G Am D G G G G C G D G' },
+  { id: 'silent', cat: 'xmas', name: ['Silent Night', 'Douce nuit', 'Cicha noc'], bpm: 92, bar: 3,
+    notes: 'G4:1.5 A4:.5 G4 E4:3 G4:1.5 A4:.5 G4 E4:3 D5:2 D5 B4:3 C5:2 C5 G4:3 A4:2 A4 C5:1.5 B4:.5 A4 G4:1.5 A4:.5 G4 E4:3 A4:2 A4 C5:1.5 B4:.5 A4 G4:1.5 A4:.5 G4 E4:3 D5:2 D5 F5:1.5 D5:.5 B4 C5:3 E5:3 C5 G4 E4 G4:1.5 F4:.5 D4 C4:3',
+    chords: 'C C C C G G C C F F C C F F C C G G C C C G C' },
+  { id: 'elise', cat: 'classic', name: ['Für Elise', 'La Lettre à Élise', 'Dla Elizy'], by: 'Beethoven', bpm: 122, bar: 3, pick: 1,
+    notes: 'E5:.5 D#5:.5 ' + F1 + 'A4 r E5:.5 D#5:.5 ' + F1 + 'A4 r:.5 B4:.5 C5:.5 D5:.5 E5:1.5 G4:.5 F5:.5 E5:.5 D5:1.5 F4:.5 E5:.5 D5:.5 C5:1.5 E4:.5 D5:.5 C5:.5 B4 r:.5 E4:.5 E5:.5 r:.5 r:.5 E5:.5 E6:.5 r:1 D#5:.5 E5:.5 r:1 D#5:.5 E5:.5 D#5:.5 ' + F1 + 'A4:3',
+    chords: '- Am E Am - Am E Am - Am E Am - Am E Am C G Am E - - - Am E Am - Am E Am', arp: true },
+  { id: 'ode', cat: 'classic', name: ['Ode to Joy', 'Ode à la joie', 'Oda do radości'], by: 'Beethoven', bpm: 126, bar: 4,
+    notes: OD + 'E4:1.5 D4:.5 D4:2 ' + OD + 'D4:1.5 C4:.5 C4:2 D4 D4 E4 C4 D4 E4:.5 F4:.5 E4 C4 D4 E4:.5 F4:.5 E4 D4 C4 D4 G3:2 ' + OD + 'D4:1.5 C4:.5 C4:2', up: 12,
+    chords: 'C G C G C G C C G C G G C G C C' },
+  { id: 'jacques', cat: 'nursery', name: ['Frère Jacques', 'Frère Jacques', 'Panie Janie'], bpm: 116, bar: 4, times: 2,
+    notes: 'C5 D5 E5 C5 C5 D5 E5 C5 E5 F5 G5:2 E5 F5 G5:2 G5:.5 A5:.5 G5:.5 F5:.5 E5 C5 G5:.5 A5:.5 G5:.5 F5:.5 E5 C5 C5 G4 C5:2 C5 G4 C5:2', chords: 'C C C C C C C C' },
+  { id: 'lune', cat: 'nursery', name: ['By the Light of the Moon', 'Au clair de la lune', 'Au clair de la lune'], bpm: 120, bar: 4,
+    notes: LU + LU + 'D5 D5 D5 D5 A4:2 A4:2 D5 C5 B4 A4 G4:4 ' + LU, chords: 'C G G C C G G C G Dm G G C G G C' },
+  { id: 'green', cat: 'world', name: ['Greensleeves', 'Greensleeves', 'Greensleeves'], by: 'England', bpm: 118, bar: 3, pick: 1,
+    notes: 'A4 ' + GS + 'C5:2 A4 A4:1.5 G#4:.5 A4 B4:2 G#4 E4:2 A4 ' + GS + GE + 'A4:3 ' + GC + 'C5:2 A4 A4:1.5 G#4:.5 A4 B4:2 G#4 E4:3 ' + GC + GE + 'A4:3',
+    chords: 'Am Am G G Am Am E E Am Am G G Am E Am Am C C G G Am Am E E C C G G Am E Am Am' },
+];
+const PC = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
+const midi = s => { const m = /^([A-G]#?)(\d)$/.exec(s); return PC[m[1]] + 12 * (+m[2] + 1); };
+const triad = c => { const m = c.endsWith('m'), r = PC[m ? c.slice(0, -1) : c]; return [r, (r + (m ? 3 : 4)) % 12, (r + 7) % 12]; };
+const TEMPO = { easy: 0.82, medium: 1, hard: 1.18 };
+
+// A song and a level → the tiles to touch and the notes that play by themselves, in seconds. Always the same for everybody
+function chart(song, level) {
+  const beat = 60 / (song.bpm * TEMPO[level]), all = [], auto = [], pick = song.pick || 0, chords = song.chords.split(' ');
+  let b = 0;
+  for (let k = 0; k < (song.times || 1); k++) for (const x of song.notes.trim().split(/\s+/)) {
+    const [n, d = 1] = x.split(':');
+    if (n !== 'r') all.push({ b, d: +d, m: midi(n) + (song.up || 0) });
+    b += +d;
+  }
+  const beats = b, chordAt = x => { const i = Math.floor((x - pick + 1e-6) / song.bar); return i < 0 ? null : chords[i % chords.length]; };
+  let seed = 7; for (const c of song.id) seed = seed * 31 + c.charCodeAt(0) >>> 0;
+  const rnd = () => ((seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 0x9e3779b9 >>> 0) >>> 8) / 16777216;
+  const gap = { easy: 0.46, medium: 0.29, hard: 0 }[level], tiles = [];
+  let last = null, col = 1;
+  all.forEach((n, i) => {
+    const t = n.b * beat, len = n.d * beat, bar = (n.b - pick) % song.bar === 0, end = i === all.length - 1;
+    if (last && t - last.t < gap - 1e-6) { auto.push({ t, m: n.m, len, v: 0.5 }); return; }
+    // the hand follows the tune: up goes right, down goes left; a quick note never falls in the same column twice
+    let free = [0, 1, 2, 3].filter(c => c !== col);
+    if (last && last.pair >= 0) free = free.filter(c => c !== last.pair);
+    const dir = last ? Math.sign(n.m - last.m) : 0, good = dir ? free.filter(c => (c - col) * dir > 0) : free;
+    const from = good.length ? good : free, step = last && Math.abs(n.m - last.m) > 4 ? 2 : 1;
+    col = from.length > 1 ? from.reduce((a, c) => Math.abs(Math.abs(c - col) - step) + rnd() * 0.7 < Math.abs(Math.abs(a - col) - step) + 0.35 ? c : a) : from[0];
+    const long = len >= (level === 'easy' ? 0.95 : 0.72), tile = { t, m: n.m, col, len, hold: long ? len - Math.min(0.2, len * 0.22) : 0, pair: -1 };
+    tiles.push(tile);
+    const c = chordAt(n.b), two = c && c !== '-' && (end || (level === 'medium' && bar && long) || (level === 'hard' && bar && len >= 0.3));
+    if (two) {
+      let m = n.m - 3; const pc = triad(c); while (!pc.includes((m % 12 + 12) % 12)) m--;
+      tile.pair = (col + 2) % 4;
+      tiles.push({ ...tile, m, col: tile.pair, pair: col, second: true });
+    }
+    last = tile;
+  });
+  // left hand
+  for (let i = 0; pick + i * song.bar < beats - 0.01; i++) {
+    const c = chords[i % chords.length], at = pick + i * song.bar;
+    if (c === '-') continue;
+    const [r, th, f] = triad(c), low = 36 + r + (r < 4 ? 12 : 0), up = x => { let m = low + 12; while (m % 12 !== x) m++; return m; };
+    const hit = (d, m, l, v) => { if (at + d < beats - 0.01) auto.push({ t: (at + d) * beat, m, len: l * beat, v }); };
+    if (song.arp) { hit(0, low, 1.4, 0.42); hit(0.5, low + 7, 1.2, 0.34); hit(1, low + 12, 1.4, 0.34); }
+    else if (song.bar === 3) { hit(0, low, 2.6, 0.42); [1, 2].forEach(d => { hit(d, up(th), 0.8, 0.24); hit(d, up(f), 0.8, 0.24); }); }
+    else { hit(0, low, 1.8, 0.42); hit(2, low + 7 > 52 ? low - 5 : low + 7, 1.8, 0.36); [1, 3].forEach(d => { hit(d, up(th), 0.8, 0.22); hit(d, up(f), 0.8, 0.22); }); }
+  }
+  auto.sort((a, z) => a.t - z.t);
+  return { tiles, auto, end: beats * beat, beats };
+}
+
+document.body.insertAdjacentHTML('beforeend', `<section id="pn" hidden><div id="pn-stage"><canvas id="pn-canvas"></canvas><button type="button" id="pn-pause"><svg width="18" height="20" viewBox="0 0 18 20" fill="currentColor" aria-hidden="true"><rect width="6" height="20" rx="2"/><rect x="12" width="6" height="20" rx="2"/></svg></button></div>
+<div id="pn-hold" hidden><div><h3></h3><p id="pn-name"></p><div class="row"><button type="button" id="pn-quit"></button><button type="button" id="pn-resume"></button></div></div></div></section>`);
+const play = byId('pn'), hold = byId('pn-hold');
+
+// ── the piano: a few strings computed once, then stretched to the other notes ──
+let ac,out,wet;const strings={};
+function string(m){                      // additive: slightly sharp partials, high ones fade first, two unison strings beating softly
+  const sr=ac.sampleRate,f=440*2**((m-69)/12),T=m<52?3.4:m<70?2.8:1.9,n=sr*T|0,buf=ac.createBuffer(1,n,sr),d=buf.getChannelData(0),K=Math.min(m<52?14:m<70?10:7,Math.floor(sr*.42/f));
+  for(let k=1;k<=K;k++){const fk=f*k*Math.sqrt(1+.00038*k*k),a=(k===1?1:.62/k**1.15)*(k===7?.4:1),tau=(m<52?1.25:m<70?.85:.5)/(1+.34*(k-1));
+    for(const [det,g] of[[.9997,.55],[1.0004,.45]]){const w=2*Math.PI*fk*det/sr,c=2*Math.cos(w);let s0=0,s1=Math.sin(w),e=a*g;const q=Math.exp(-1/(tau*sr));for(let i=0;i<n;i++){d[i]+=s0*e;const s=c*s1-s0;s0=s1;s1=s;e*=q}}}
+  let l=0;for(let i=0;i<sr*.022;i++){l+=((Math.random()*2-1)-l)*.18;d[i]+=l*.7*(1-i/(sr*.022))}          // the hammer
+  let p=0;for(let i=0;i<n;i++)p=Math.max(p,Math.abs(d[i]));const A=sr*.0025,Z=sr*.12;for(let i=0;i<n;i++)d[i]*=.9/p*Math.min(1,i/A)*Math.min(1,(n-i)/Z);
+  return buf}
+function build(){if(ac)return;ac=new(window.AudioContext||webkitAudioContext)({latencyHint:'interactive'});const co=ac.createDynamicsCompressor();co.threshold.value=-14;co.ratio.value=4;out=ac.createGain();out.connect(co);co.connect(ac.destination);
+    const r=ac.createConvolver(),n=ac.sampleRate*1.3|0,b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let l=0;for(let i=0;i<n;i++){l+=((Math.random()*2-1)-l)*.35;d[i]=l*(1-i/n)**3}}r.buffer=b;wet=ac.createGain();wet.gain.value=.16;wet.connect(r);r.connect(co)}
+const NOTES=[];for(let m=36;m<=96;m+=4)NOTES.push(m);
+const warm=()=>{try{build()}catch{return}const m=NOTES.find(m=>!strings[m]);if(m){strings[m]=string(m);setTimeout(warm,30)}};
+function wake(){try{wake1()}catch(e){oops(e)}}
+function wake1(){
+  build();for(const m of NOTES)strings[m]||=string(m);
+  out.gain.value=soundOn?.62:0;wet.gain.value=soundOn?.16:0;if(ac.state!=='running')ac.resume()}
+function strike(m,at,len,v){try{return strike1(m,at,len,v)}catch(e){oops(e);return{off(){}}}}
+const oops=e=>console.error('piano sound:',e);
+function strike1(m,at,len,v){
+  const r=Math.max(36,Math.min(96,Math.round(m/4)*4)),s=ac.createBufferSource(),g=ac.createGain(),lp=ac.createBiquadFilter();s.buffer=strings[r];s.playbackRate.value=2**((m-r)/12);
+  lp.type='lowpass';lp.frequency.value=900+v*7500;g.gain.setValueAtTime(v,at);s.connect(lp);lp.connect(g);g.connect(out);g.connect(wet);s.start(at);
+  const off=t=>{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(v,t);g.gain.setTargetAtTime(0,t,.09);try{s.stop(t+.7)}catch{}};if(len)off(at+Math.max(.16,len*1.05));return{off:()=>off(ac.currentTime)}}
+
+// ── a run ──
+const cv=byId('pn-canvas'),cx=cv.getContext('2d');let W,H,D,LINE,CW,SH;
+const FALL={easy:2.1,medium:1.65,hard:1.3},LATE=.32,EARLY=.5;       // seconds from the top to the red felt; when a touch still counts
+let song,ch,G=null,raf,lv='medium',entry=false;
+function size(){const w=innerWidth,h=innerHeight,sw=Math.min(w,h*.66,560);byId('pn-stage').style.width=sw+'px';W=sw;H=h;D=Math.min(devicePixelRatio||1,2);cv.width=W*D;cv.height=H*D;LINE=H*.76;CW=W/4;SH=Math.min(H*.19,CW*1.7)}
+function start(s){
+  song=s;lv=lateDay||dailyMode?'medium':level;ch=chart(s,lv);wake();size();moved();
+  G={t0:0,now:-2.4,last:0,run:false,auto:0,sum:0,total:ch.tiles.reduce((a,t)=>a+(t.hold?1.5:1),0),combo:0,max:0,ok:0,great:0,miss:0,say:null,down:{},keys:[0,0,0,0],shown:0};
+  ch.tiles.forEach((t,i)=>{t.st=0;t.at=0;const x=ch.tiles.slice(i+1).find(z=>z.col===t.col&&z.t>t.t);t.room=x?x.t-t.t-t.hold:9});
+  play.hidden=false;hold.hidden=true;byId('pn-name').textContent=nameOf(s);
+  if(!entry){history.pushState({piano:true},'');entry=true}
+  go()}
+function go(){if(ac&&ac.state!=='running')ac.resume().catch(()=>{});G.run=true;G.last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+function stop(){if(!G||!G.run)return;G.run=false;cancelAnimationFrame(raf);for(const k in G.down)release(k);if(out)out.gain.value=0;hold.hidden=false}
+const points=()=>Math.round(10000*G.sum/G.total);
+function tick(ms){
+  if(!G.run)return;
+  G.now+=Math.min(.1,(ms-G.last)/1000);G.last=ms;const n=G.now;
+  while(G.auto<ch.auto.length&&ch.auto[G.auto].t<n+.06){const a=ch.auto[G.auto++];strike(a.m,(ac?ac.currentTime:0)+Math.max(0,a.t-n),a.len,a.v)}
+  for(const t of ch.tiles){
+    if(t.st===0&&n>t.t+LATE){t.st=3;t.at=n;G.miss++;G.combo=0;G.say={w:W4().miss,at:n,c:'#a8242f'}}
+    if(t.st===1&&n>=t.t+t.hold)letGo(t,true)}
+  draw();
+  if(n>ch.end+1.3)return finish();
+  raf=requestAnimationFrame(tick)}
+function press(id,col,y){
+  if(!G||!G.run)return;if(ac&&ac.state!=='running')ac.resume().catch(()=>{});const n=G.now;G.keys[col]=n;
+  let t=null;for(const x of ch.tiles)if(x.st===0&&x.col===col&&n>x.t-EARLY&&n<=x.t+LATE&&(!t||x.t<t.t))t=x;
+  if(!t&&y!==undefined){const v=LINE/FALL[lv];t=ch.tiles.find(x=>x.st===0&&x.col===col&&x.box&&y>=x.box[0]-14&&y<=x.box[1]+14)||null;if(t&&ch.tiles.some(x=>x.st===0&&x.col===col&&x.t<t.t))t=null}
+  if(!t){if(n>0){G.combo=0;G.sum=Math.max(0,G.sum-.25)}return}          // a key with no tile: a few points less
+  const e=Math.abs(n-t.t),acc=e<=.07?1:e>=.42?.35:1-(e-.07)/.35*.65,h=strike(t.m,ac?ac.currentTime:0,t.hold?0:Math.max(.25,t.len),t.second?.62:.95);
+  G.sum+=acc;G.combo++;G.max=Math.max(G.max,G.combo);acc>.86?G.great++:G.ok++;t.st=t.hold?1:2;t.at=n;t.voice=h;
+  G.say={w:acc>.86?W4().perfect:acc>.62?W4().good:n<t.t?W4().early:W4().late,at:n,c:acc>.86?'#b86a00':'#5d5648'};
+  if(t.hold)G.down[id]=t;buzz(8)}
+function letGo(t,full){if(t.st!==1)return;const part=full?1:Math.max(0,Math.min(1,(G.now-t.t)/t.hold));G.sum+=.5*(part>.85?1:part);t.st=2;t.at=G.now;t.part=part;t.voice?.off()}
+function release(id){const t=G?.down[id];if(t){delete G.down[id];letGo(t,false)}}
+
+// ── drawing ──
+const rr=(x,y,w,h,r)=>{cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)};
+function key(t,n,v){
+  const x=t.col*CW+3,w=CW-6,h=t.hold?t.hold*v+Math.min(SH*.42,t.room*v-8):Math.min(SH,t.room*v-8),y=LINE+(n-t.t)*v-h;
+  t.box=[y,y+h];if(y>LINE+2||y+h<-4)return;
+  let lit=0,a=1;if(t.st===1)lit=1;if(t.st===2){const q=(n-t.at)/.38;if(q>=1)return;lit=1;a=1-q}if(t.st===3){a=Math.max(.16,1-(n-t.at)/.3)}
+  cx.globalAlpha=a;
+  cx.fillStyle='rgba(60,45,20,.18)';rr(x+2,y+5,w,h,7);cx.fill();
+  cx.fillStyle='#131318';rr(x,y,w,h,[4,4,8,8]);cx.fill();
+  const ix=x+w*.11,iw=w*.78,ih=h-Math.min(16,h*.13)-4,g=cx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#4a4a57');g.addColorStop(.18,'#33333e');g.addColorStop(1,'#212129');cx.fillStyle=g;rr(ix,y+4,iw,ih,4);cx.fill();
+  cx.fillStyle='rgba(255,255,255,.2)';rr(ix+iw*.1,y+10,iw*.07,Math.max(4,ih-22),3);cx.fill();
+  if(t.hold){cx.fillStyle='#ffb52e';rr(x+w/2-2,y+18,4,Math.max(2,ih-44),2);cx.fill();cx.beginPath();cx.arc(x+w/2,y+ih-18,w*.11,0,7);cx.fill()}
+  if(lit){cx.save();rr(x,y,w,h,[4,4,8,8]);cx.clip();const top=t.hold&&t.st===1?LINE-26-(calm?0:Math.sin(n*9)*4):y,lg=cx.createLinearGradient(0,top,0,LINE);lg.addColorStop(0,'#ffe9b0');lg.addColorStop(1,'#ffb52e');cx.fillStyle=lg;cx.fillRect(x,top,w,y+h-top+4);cx.restore()}
+  cx.globalAlpha=1}
+function star(x,y,r,on){cx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath();cx.fillStyle=on?'#ffb52e':'#d2ccbd';cx.fill()}
+const STARS=[.5,.75,.92],starsOf=p=>STARS.filter(s=>p>=s*10000).length;
+const put=(t,x,y,px,wt=700)=>{cx.font=`${wt} ${px}px ${FONT}`;cx.lineJoin='round';cx.lineWidth=px*.26;cx.strokeStyle='#fbf9f4';cx.strokeText(t,x,y);cx.fillText(t,x,y)};      // an ivory edge: readable over a black key
+function draw(){
+  const n=G.now,v=LINE/FALL[lv];cx.setTransform(D,0,0,D,0,0);
+  const bg=cx.createLinearGradient(0,0,0,LINE);bg.addColorStop(0,'#fbf9f4');bg.addColorStop(1,'#efeadf');cx.fillStyle=bg;cx.fillRect(0,0,W,H);
+  for(let c=0;c<4;c++)if(n-G.keys[c]<.25&&G.keys[c]){const q=1-(n-G.keys[c])/.25,l=cx.createLinearGradient(0,LINE*.35,0,LINE);l.addColorStop(0,'rgba(255,181,46,0)');l.addColorStop(1,`rgba(255,181,46,${.34*q})`);cx.fillStyle=l;cx.fillRect(c*CW,LINE*.35,CW,LINE*.65)}
+  cx.fillStyle='#ddd6c7';for(let c=1;c<4;c++)cx.fillRect(c*CW-.5,0,1,LINE);
+  for(const t of ch.tiles)if(t.t<n+FALL[lv]+1&&t.t+t.hold>n-1.2)key(t,n,v);
+  // the keyboard, under the red felt
+  cx.fillStyle='#16161c';cx.fillRect(0,LINE,W,H-LINE);
+  for(let c=0;c<4;c++){const held=ch.tiles.some(t=>t.st===1&&t.col===c),p=held?1:Math.max(0,1-(n-(G.keys[c]||-9))/.16),y=LINE+6,h=H-y-8+p*4,g=cx.createLinearGradient(0,y,0,y+h);
+    g.addColorStop(0,held?'#ffdf9a':'#e6e0d2');g.addColorStop(.12,held?'#ffe9b8':'#f8f5ee');g.addColorStop(1,held?'#ffd27a':'#efe9dc');cx.fillStyle='#bfb8a7';rr(c*CW+2,y,CW-4,h,[0,0,10,10]);cx.fill();cx.fillStyle=g;rr(c*CW+2,y,CW-4,h-10+p*7,[0,0,9,9]);cx.fill()}
+  cx.fillStyle='#a8242f';cx.fillRect(0,LINE-3,W,9);cx.fillStyle='rgba(255,255,255,.22)';cx.fillRect(0,LINE-3,W,2);cx.fillStyle='rgba(0,0,0,.22)';cx.fillRect(0,LINE+6,W,5);
+  // score
+  const p=points();G.shown+=(p-G.shown)*.25;const top=Math.max(14,H*.02),bw=W-90;cx.fillStyle='rgba(251,249,244,.9)';cx.fillRect(0,0,W,top+30);
+  cx.fillStyle='#ddd6c7';rr(18,top+8,bw,8,4);cx.fill();cx.fillStyle='#ffb52e';rr(18,top+8,Math.max(8,bw*Math.min(1,G.shown/10000)),8,4);cx.fill();STARS.forEach(s=>star(18+bw*s,top+12,11,p>=s*10000));
+  cx.textAlign='center';cx.fillStyle='#16161c';put(Math.round(G.shown).toLocaleString(lang==='en'?'en-GB':lang),W/2,top+34+W*.09,W*.105);
+  if(G.say&&n-G.say.at<.6){const q=(n-G.say.at)/.6,z=calm?1:1+.16*Math.max(0,1-q*6);cx.globalAlpha=q<.6?1:1-(q-.6)/.4;cx.fillStyle=G.say.c;put(G.say.w,W/2,top+40+W*.18,W*.068*z);if(G.combo>2){put('× '+G.combo,W/2,top+42+W*.245,W*.05,600)}cx.globalAlpha=1}
+  if(n<0){const k=Math.ceil(-n/.8);if(k<=3){cx.globalAlpha=Math.min(1,(-n/.8-k+1)*1.6);cx.fillStyle='#16161c';cx.font=`700 ${W*.28}px ${FONT}`;cx.fillText(k,W/2,LINE*.62);cx.globalAlpha=1}}}
+
+// ── the end, the list, the way out ──
+let best = {};
+try { best = JSON.parse(read(PRE + 'songs')) || {}; } catch (_) { /* unreadable: start again */ }
+function close() {
+  if (G) for (const k in G.down) release(k);
+  G = null; cancelAnimationFrame(raf); if (out) out.gain.value = 0;
+  play.hidden = true;
+  if (entry) { entry = false; history.back(); }
+}
+function quit() { close(); if (lateDay) newGame(lateDay); else if (dailyMode) startDaily(); else newGame(); }
+function finish() {
+  const p = points(), stars = starsOf(p), id = song.id + '-' + lv, s = song;
+  if (p > (best[id] || 0)) { best[id] = p; write(PRE + 'songs', JSON.stringify(best)); }
+  if (!p) { quit(); return; }
+  close();
+  scoreEl.textContent = fmtValue(p);
+  endGame({ value: p, win: stars > 0, stars, song: s }, 100);
+}
+const starRow = k => '<span class="stars" aria-label="' + k + '/3">' + [0, 1, 2].map(i => i < k ? '<i>★</i>' : '★').join('') + '</span>';
+const ICO = '<svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor" aria-hidden="true"><path d="M1 1.800v14.400a1.200 1.200 0 0 0 1.800 1L15 10a1.200 1.200 0 0 0 0-2L2.800.8A1.200 1.200 0 0 0 1 1.800Z"/></svg>';
+let ofDay = null;
+const scoreEl = byId('score-el');
+function list() {
+  const l = ofDay ? 'medium' : level;
+  boardEl.innerHTML = ofDay
+    ? `<div class="today"><p>${W4().today}</p><h2>${nameOf(ofDay)}</h2><button type="button" class="song" data-s="${ofDay.id}">${ICO} ${W4().go}</button><p style="max-width:380px">${W4().how}</p></div>`
+    : SONGS.map(s => { const p = best[s.id + '-' + l] || 0; return `<button type="button" class="song" data-s="${s.id}"><span class="go">${ICO}</span><span class="n"><b>${nameOf(s)}</b><small>${[s.by && s.by !== 'England' ? s.by : W4().cat[s.cat], p ? fmtValue(p) : Math.round(chart(s, l).end) + ' s'].join(' · ')}</small></span>${starRow(starsOf(p))}</button>`; }).join('');
+  thirdEl.textContent = SONGS.reduce((a, s) => a + starsOf(best[s.id + '-' + l] || 0), 0) + '/' + SONGS.length * 3;
+  hold.querySelector('h3').textContent = t('pause'); byId('pn-quit').textContent = W4().list; byId('pn-resume').textContent = t('resume');
+  byId('pn-pause').setAttribute('aria-label', t('pause')); cv.setAttribute('aria-label', mine('boardName')); again.textContent = t('replay');
+  if (song) byId('pn-name').textContent = nameOf(song);
+}
+const again = document.createElement('button');            // "Play again" in the end window: the same tune, straight away
+again.type = 'button'; again.className = 'ov-btn'; again.id = 'pn-again';
+byId('ov-newgame').before(again); byId('ov-newgame').classList.add('ghost');
+again.addEventListener('click', () => { const s = song; quit(); start(s); });
+boardEl.addEventListener('click', e => { const b = e.target.closest('.song'); if (b) start(SONGS.find(s => s.id === b.dataset.s)); });
+byId('pn-pause').addEventListener('click', stop);
+byId('pn-resume').addEventListener('click', () => { hold.hidden = true; wake(); go(); });
+byId('pn-quit').addEventListener('click', quit);
+addEventListener('popstate', () => { if (entry && !play.hidden) { entry = false; quit(); } });       // the phone's Back button: back to the tunes
+cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) { /* fine */ } const r = cv.getBoundingClientRect(); press('p' + e.pointerId, Math.max(0, Math.min(3, Math.floor((e.clientX - r.left) / CW))), e.clientY - r.top); });
+for (const k of ['pointerup', 'pointercancel']) cv.addEventListener(k, e => release('p' + e.pointerId));
+cv.addEventListener('contextmenu', e => e.preventDefault());
+const KEYS = { d: 0, f: 1, j: 2, k: 3 };
+addEventListener('keydown', e => { if (e.repeat || !G) return; const c = KEYS[e.key.toLowerCase()]; if (c !== undefined) press(e.key.toLowerCase(), c); else if (e.key === 'Escape') stop(); });
+addEventListener('keyup', e => release(e.key.toLowerCase()));
+document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+addEventListener('resize', () => { if (G) { size(); if (!G.run) draw(); } });
+setTimeout(warm, 2600);
+window.PIANO = { get G() { return G; }, get ch() { return ch; }, start, press, release, SONGS };
+
+startKit({
+  begin(seed, daily) { ofDay = daily ? SONGS[seed % SONGS.length] : null; scoreEl.textContent = '0'; list(); },
+  save: () => null,
+  restore: () => false,
+  relabel: list,
+});
+})();
+</script>
+</body>
+</html>

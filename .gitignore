@@ -27,6 +27,7 @@
 !/minesweeper.html
 !/spectrum-flux.html
 !/tictactoe.html
+!/piano.html
 
 # Share pages (French / English / Polish): their own link-preview tags, then they open the game
 !/fr/
@@ -36,6 +37,7 @@
 !/fr/minesweeper.html
 !/fr/spectrum-flux.html
 !/fr/tictactoe.html
+!/fr/piano.html
 !/en/
 /en/*
 !/en/index.html
@@ -43,6 +45,7 @@
 !/en/minesweeper.html
 !/en/spectrum-flux.html
 !/en/tictactoe.html
+!/en/piano.html
 !/pl/
 /pl/*
 !/pl/index.html
@@ -50,6 +53,7 @@
 !/pl/minesweeper.html
 !/pl/spectrum-flux.html
 !/pl/tictactoe.html
+!/pl/piano.html
 
 # Link-preview image + favicons (the editable source in assets-src/ stays local)
 !/assets/
@@ -62,6 +66,10 @@
 !/mines.webmanifest
 !/flux.webmanifest
 !/ttt.webmanifest
+!/piano.webmanifest
+!/assets/logo-piano.png
+!/assets/og-piano.jpg
+!/assets/og-piano-*.jpg
 !/wobble.webmanifest
 !/assets/icon-*.png
 !/assets/logo-sudoku.png
