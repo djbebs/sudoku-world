@@ -53,8 +53,8 @@ body.day .today { color: #2c1f0e; }
 </head>
 <body class="booting">
 <script>
-const GAME = { id: 'piano', pre: 'piano-', page: 'piano.html', logo: 'assets/logo-piano.png', emoji: '🎹 ', levels: ['easy', 'medium', 'hard', 'expert'], third: 'stars', timed: false,
-  words: { en: { expert: 'Expert' }, fr: { hard: 'Difficile', expert: 'Expert' }, pl: { hard: 'Trudny', expert: 'Ekspert' } },
+const GAME = { id: 'piano', pre: 'piano-', page: 'piano.html', logo: 'assets/logo-piano.png', emoji: '🎹 ', levels: ['easy', 'medium', 'hard', 'expert', 'luck'], third: 'stars', timed: false,
+  words: { en: { expert: 'Expert', luck: 'Good luck' }, fr: { hard: 'Difficile', expert: 'Expert', luck: 'Good luck' }, pl: { hard: 'Trudny', expert: 'Ekspert', luck: 'Good luck' } },
   title: i => i.stars ? t('bravo') : null,
   msg: i => '<span class="ov-stars" aria-label="' + i.stars + '/3">' + [0, 1, 2].map(k => k < i.stars ? '<i>★</i>' : '★').join('') + '</span>' + i.song.name[LANGS.indexOf(lang)] + '<br><b>' + fmtValue(i.value) + '</b> / ' + fmtValue(10000),
   shareMsg: (i, day) => t('sharePiano')(fmtValue(i.value), i.song.name[LANGS.indexOf(lang)], day ? t('daily') + ', ' + day : t(i.level)) };
@@ -64,9 +64,9 @@ const GAME = { id: 'piano', pre: 'piano-', page: 'piano.html', logo: 'assets/log
 'use strict';
 (() => {
 const WORDS = {
-  en: { perfect: 'Perfect', good: 'Good', early: 'A bit early', late: 'A bit late', miss: 'Missed', list: 'Tunes', go: 'Play', today: 'Tune of the day', how: 'Touch the black tiles. Keep your finger on those with a golden line.', cat: { xmas: 'Christmas', classic: 'Classical', nursery: 'Nursery rhyme', world: 'Traditional' }, from: { en: 'England', us: 'United States', fr: 'France', sc: 'Scotland', wa: 'Wales', ru: 'Russia', pl: 'Poland' }, more: 'New tunes every day' },
-  fr: { perfect: 'Parfait', good: 'Bien', early: 'Un peu tôt', late: 'Un peu tard', miss: 'Raté', list: 'Morceaux', go: 'Jouer', today: 'Morceau du jour', how: 'Touchez les tuiles noires. Gardez le doigt sur celles qui ont un trait doré.', cat: { xmas: 'Noël', classic: 'Classique', nursery: 'Comptine', world: 'Traditionnel' }, from: { en: 'Angleterre', us: 'États-Unis', fr: 'France', sc: 'Écosse', wa: 'Pays de Galles', ru: 'Russie', pl: 'Pologne' }, more: 'De nouveaux morceaux chaque jour' },
-  pl: { perfect: 'Idealnie', good: 'Dobrze', early: 'Za wcześnie', late: 'Za późno', miss: 'Pudło', list: 'Melodie', go: 'Graj', today: 'Melodia dnia', how: 'Dotykaj czarnych kafelków. Przytrzymaj te ze złotą linią.', cat: { xmas: 'Święta', classic: 'Klasyka', nursery: 'Dla dzieci', world: 'Tradycyjna' }, from: { en: 'Anglia', us: 'USA', fr: 'Francja', sc: 'Szkocja', wa: 'Walia', ru: 'Rosja', pl: 'Polska' }, more: 'Codziennie nowe melodie' },
+  en: { perfect: 'Perfect', good: 'Good', early: 'A bit early', late: 'A bit late', miss: 'Missed', list: 'Tunes', go: 'Play', today: 'Tune of the day', luck: 'Arrow: swipe that way. Winding note: follow it with your finger.', how: 'Touch the black tiles. Keep your finger on those with a golden line.', cat: { xmas: 'Christmas', classic: 'Classical', nursery: 'Nursery rhyme', world: 'Traditional' }, from: { en: 'England', us: 'United States', fr: 'France', sc: 'Scotland', wa: 'Wales', ru: 'Russia', pl: 'Poland', ie: 'Ireland' }, more: 'New tunes every day' },
+  fr: { perfect: 'Parfait', good: 'Bien', early: 'Un peu tôt', late: 'Un peu tard', miss: 'Raté', list: 'Morceaux', go: 'Jouer', today: 'Morceau du jour', luck: 'Flèche : glissez dans ce sens. Note qui serpente : suivez-la du doigt.', how: 'Touchez les tuiles noires. Gardez le doigt sur celles qui ont un trait doré.', cat: { xmas: 'Noël', classic: 'Classique', nursery: 'Comptine', world: 'Traditionnel' }, from: { en: 'Angleterre', us: 'États-Unis', fr: 'France', sc: 'Écosse', wa: 'Pays de Galles', ru: 'Russie', pl: 'Pologne', ie: 'Irlande' }, more: 'De nouveaux morceaux chaque jour' },
+  pl: { perfect: 'Idealnie', good: 'Dobrze', early: 'Za wcześnie', late: 'Za późno', miss: 'Pudło', list: 'Melodie', go: 'Graj', today: 'Melodia dnia', luck: 'Strzałka: przesuń palcem w tę stronę. Kręta nuta: prowadź ją palcem.', how: 'Dotykaj czarnych kafelków. Przytrzymaj te ze złotą linią.', cat: { xmas: 'Święta', classic: 'Klasyka', nursery: 'Dla dzieci', world: 'Tradycyjna' }, from: { en: 'Anglia', us: 'USA', fr: 'Francja', sc: 'Szkocja', wa: 'Walia', ru: 'Rosja', pl: 'Polska', ie: 'Irlandia' }, more: 'Codziennie nowe melodie' },
 };
 const W4 = () => WORDS[lang], nameOf = s => s.name[LANGS.indexOf(lang)], calm = matchMedia('(prefers-reduced-motion: reduce)').matches, FONT = getComputedStyle(document.body).fontFamily;
 
@@ -86,89 +86,133 @@ const MA = 'B3:.5 C#4:.5 D4:.5 E4:.5 F#4:.5 D4:.5 F#4 F4:.5 C#4:.5 F4 E4:.5 C4:.
 const MN = 'D5 G4:.5 A4:.5 B4:.5 C5:.5 D5 G4 G4 E5 C5:.5 D5:.5 E5:.5 F#5:.5 G5 G4 G4 C5 D5:.5 C5:.5 B4:.5 A4:.5 B4 C5:.5 B4:.5 A4:.5 G4:.5 ', ME = MN + 'A4 B4:.5 A4:.5 G4:.5 F#4:.5 G4:3 ', EN = 'E4:.5 C5 E4:.5 C5 E4:.5 C5:3 ';
 const OM = 'G4 G4 G4 D4 E4 E4 D4:2 B4 B4 A4 A4 ', TB = 'G4 A4 B4 G4 A4:2 A4 B4 C5:2 C5:2 B4:2 B4:2 G4 A4 B4 G4 A4:2 A4 B4 C5:2 D5:2 G4:4 ', SU = 'E4 G4 G4:1.5 A4:.5 G4 E4 C4:1.5 D4:.5 ';
 const SONGS = [
-  { id: 'jingle', cat: 'xmas', name: ['Jingle Bells', 'Vive le vent', 'Pada śnieg'], bpm: 168, bar: 4,
+  { id: 'jingle', lang: 'en fr pl', cat: 'xmas', name: ['Jingle Bells', 'Vive le vent', 'Pada śnieg'], bpm: 168, bar: 4,
     notes: V + C1 + 'B4 A4 A4 B4 A4:2 D5:2 ' + C1 + 'D5 D5 C5 A4 G4:4',
     chords: 'G G G C C D D G G G G C Am D D G G G G G C G Am D G G G G C G D G' },
-  { id: 'silent', cat: 'xmas', name: ['Silent Night', 'Douce nuit', 'Cicha noc'], bpm: 92, bar: 3,
+  { id: 'silent', lang: 'en fr pl', cat: 'xmas', name: ['Silent Night', 'Douce nuit', 'Cicha noc'], bpm: 92, bar: 3,
     notes: 'G4:1.5 A4:.5 G4 E4:3 G4:1.5 A4:.5 G4 E4:3 D5:2 D5 B4:3 C5:2 C5 G4:3 A4:2 A4 C5:1.5 B4:.5 A4 G4:1.5 A4:.5 G4 E4:3 A4:2 A4 C5:1.5 B4:.5 A4 G4:1.5 A4:.5 G4 E4:3 D5:2 D5 F5:1.5 D5:.5 B4 C5:3 E5:3 C5 G4 E4 G4:1.5 F4:.5 D4 C4:3',
     chords: 'C C C C G G C C F F C C F F C C G G C C C G C' },
-  { id: 'elise', cat: 'classic', name: ['Für Elise', 'La Lettre à Élise', 'Dla Elizy'], by: 'Beethoven', bpm: 122, bar: 3, pick: 1,
+  { id: 'elise', lang: 'x', cat: 'classic', name: ['Für Elise', 'La Lettre à Élise', 'Dla Elizy'], by: 'Beethoven', bpm: 122, bar: 3, pick: 1,
     notes: 'E5:.5 D#5:.5 ' + F1 + 'A4 r E5:.5 D#5:.5 ' + F1 + 'A4 r:.5 B4:.5 C5:.5 D5:.5 E5:1.5 G4:.5 F5:.5 E5:.5 D5:1.5 F4:.5 E5:.5 D5:.5 C5:1.5 E4:.5 D5:.5 C5:.5 B4 r:.5 E4:.5 E5:.5 r:.5 r:.5 E5:.5 E6:.5 r:1 D#5:.5 E5:.5 r:1 D#5:.5 E5:.5 D#5:.5 ' + F1 + 'A4:3',
     chords: '- Am E Am - Am E Am - Am E Am - Am E Am C G Am E - - - Am E Am - Am E Am', arp: true },
-  { id: 'ode', cat: 'classic', name: ['Ode to Joy', 'Ode à la joie', 'Oda do radości'], by: 'Beethoven', bpm: 126, bar: 4,
+  { id: 'ode', lang: 'x', cat: 'classic', name: ['Ode to Joy', 'Ode à la joie', 'Oda do radości'], by: 'Beethoven', bpm: 126, bar: 4,
     notes: OD + 'E4:1.5 D4:.5 D4:2 ' + OD + 'D4:1.5 C4:.5 C4:2 D4 D4 E4 C4 D4 E4:.5 F4:.5 E4 C4 D4 E4:.5 F4:.5 E4 D4 C4 D4 G3:2 ' + OD + 'D4:1.5 C4:.5 C4:2', up: 12,
     chords: 'C G C G C G C C G C G G C G C C' },
-  { id: 'jacques', cat: 'nursery', name: ['Frère Jacques', 'Frère Jacques', 'Panie Janie'], bpm: 116, bar: 4, times: 2,
+  { id: 'jacques', lang: 'en fr pl', cat: 'nursery', name: ['Are You Sleeping? (Frère Jacques)', 'Frère Jacques', 'Panie Janie'], bpm: 116, bar: 4, times: 2,
     notes: 'C5 D5 E5 C5 C5 D5 E5 C5 E5 F5 G5:2 E5 F5 G5:2 G5:.5 A5:.5 G5:.5 F5:.5 E5 C5 G5:.5 A5:.5 G5:.5 F5:.5 E5 C5 C5 G4 C5:2 C5 G4 C5:2', chords: 'C C C C C C C C' },
-  { id: 'lune', cat: 'nursery', name: ['By the Light of the Moon', 'Au clair de la lune', 'Au clair de la lune'], bpm: 120, bar: 4,
+  { id: 'lune', lang: 'fr', cat: 'nursery', name: ['By the Light of the Moon', 'Au clair de la lune', 'Au clair de la lune'], bpm: 120, bar: 4,
     notes: LU + LU + 'D5 D5 D5 D5 A4:2 A4:2 D5 C5 B4 A4 G4:4 ' + LU, chords: 'C G G C C G G C G Dm G G C G G C' },
-  { id: 'green', cat: 'world', name: ['Greensleeves', 'Greensleeves', 'Greensleeves'], from: 'en', bpm: 118, bar: 3, pick: 1,
+  { id: 'green', lang: 'en', cat: 'world', name: ['Greensleeves', 'Greensleeves', 'Greensleeves'], from: 'en', bpm: 118, bar: 3, pick: 1,
     notes: 'A4 ' + GS + 'C5:2 A4 A4:1.5 G#4:.5 A4 B4:2 G#4 E4:2 A4 ' + GS + GE + 'A4:3 ' + GC + 'C5:2 A4 A4:1.5 G#4:.5 A4 B4:2 G#4 E4:3 ' + GC + GE + 'A4:3',
     chords: 'Am Am G G Am Am E E Am Am G G Am E Am Am C C G G Am Am E E C C G G Am E Am Am' },
   // ── Christmas ──
-  { id: 'tree', cat: 'xmas', name: ['O Christmas Tree', 'Mon beau sapin', 'O Tannenbaum'], bpm: 100, bar: 3, pick: 1,
+  { id: 'tree', lang: 'en fr', cat: 'xmas', name: ['O Christmas Tree', 'Mon beau sapin', 'O Tannenbaum'], bpm: 100, bar: 3, pick: 1,
     notes: 'C4 ' + TR + 'G4 F4 C4 ' + TR + 'G4 F4 r:.5 C5:.5 C5:.5 A4:.5 D5:1.5 C5:.5 C5:.5 Bb4:.5 Bb4:1.5 Bb4:.5 Bb4:.5 G4:.5 C5:1.5 Bb4:.5 Bb4:.5 A4:.5 A4 C4 ' + TR + 'G4 F4', chords: 'F F C F F F C F F C C F F F C F' },
-  { id: 'deck', cat: 'xmas', name: ['Deck the Halls', 'Deck the Halls', 'Deck the Halls'], from: 'wa', bpm: 152, bar: 4, times: 2,
+  { id: 'deck', lang: 'en', cat: 'xmas', name: ['Deck the Halls', 'Deck the Halls', 'Deck the Halls'], from: 'wa', bpm: 152, bar: 4, times: 2,
     notes: DK + DK + 'G4:1.5 A4:.5 Bb4 G4 A4:1.5 Bb4:.5 C5 G4 A4:.5 B4:.5 C5 D5:.5 E5:.5 F5 E5 D5 C5:2 C5:1.5 Bb4:.5 A4 G4 F4 G4 A4 F4 D5:.5 D5:.5 D5:.5 D5:.5 C5:1.5 Bb4:.5 A4 G4 F4:2', chords: 'F F C F F F C F C F F C F F Bb F' },
-  { id: 'wish', cat: 'xmas', name: ['We Wish You a Merry Christmas', 'We Wish You a Merry Christmas', 'We Wish You a Merry Christmas'], from: 'en', bpm: 156, bar: 3, pick: 1,
+  { id: 'wish', lang: 'en', cat: 'xmas', name: ['We Wish You a Merry Christmas', 'We Wish You a Merry Christmas', 'We Wish You a Merry Christmas'], from: 'en', bpm: 156, bar: 3, pick: 1,
     notes: 'D4 ' + WI + 'D4 G4 G4 G4 F#4:2 F#4 G4 F#4 E4 D4:2 A4 B4 A4:.5 A4:.5 G4:.5 G4:.5 D5 D4 D4:.5 D4:.5 E4 A4 F#4 G4:2 D4 ' + WI.replace(/ $/, ''), chords: 'G C A D B Em D G G D Em D G D D G G C A D B Em D G' },
-  { id: 'adeste', cat: 'xmas', name: ['O Come, All Ye Faithful', 'Ô peuple fidèle', 'Adeste fideles'], bpm: 122, bar: 4, pick: 1,
+  { id: 'adeste', lang: 'en fr', cat: 'xmas', name: ['O Come, All Ye Faithful', 'Ô peuple fidèle', 'Adeste fideles'], bpm: 122, bar: 4, pick: 1,
     notes: 'G4 G4:2 D4 G4 A4:2 D4:2 B4 A4 B4 C5 B4:2 A4 G4 G4:2 F#4 E4 F#4 G4 A4 B4 F#4:2 E4:1.5 D4:.5 D4:3 r D5:2 C5 B4 C5:2 B4:2 A4 B4 G4 A4 F#4:1.5 E4:.5 D4 G4 G4 F#4 G4 A4 G4:2 D4 B4 B4 A4 B4 C5 B4:2 A4 B4 C5 B4 A4 G4 F#4:2 G4 C5 B4:2 A4:1.5 G4:.5 G4:3', chords: 'G D G G Em D A D G C D D G G G G Am D G G' },
-  { id: 'joy', cat: 'xmas', name: ['Joy to the World', 'Joy to the World', 'Joy to the World'], by: 'Händel', bpm: 84, bar: 2,
+  { id: 'joy', lang: 'en', cat: 'xmas', name: ['Joy to the World', 'Joy to the World', 'Joy to the World'], by: 'Händel', bpm: 84, bar: 2,
     notes: 'D5 C#5:.75 B4:.25 A4:1.5 G4:.5 F#4 E4 D4:1.5 A4:.5 B4:1.5 B4:.5 C#5:1.5 C#5:.5 D5:1.5 D5:.5 D5:.5 C#5:.5 B4:.5 A4:.5 A4:.75 G4:.25 F#4:.5 D5:.5 D5:.5 C#5:.5 B4:.5 A4:.5 A4:.75 G4:.25 F#4:.5 F#4:.5 F#4:.5 F#4:.5 F#4:.5 F#4:.25 G4:.25 A4:1.5 G4:.25 F#4:.25 E4:.5 E4:.5 E4:.5 E4:.25 F#4:.25 G4:1.5 F#4:.25 E4:.25 D4:.5 D5 B4:.5 A4:.75 G4:.25 F#4:.5 G4:.5 F#4 E4 D4:2', chords: 'D D D D G A D D D D D D D A A D D D D' },
-  { id: 'wenceslas', cat: 'xmas', name: ['Good King Wenceslas', 'Good King Wenceslas', 'Good King Wenceslas'], from: 'en', bpm: 150, bar: 4,
+  { id: 'wenceslas', lang: 'en', cat: 'xmas', name: ['Good King Wenceslas', 'Good King Wenceslas', 'Good King Wenceslas'], from: 'en', bpm: 150, bar: 4,
     notes: 'G4 G4 G4 A4 G4 G4 D4:2 E4 D4 E4 F#4 G4:2 G4:2 G4 G4 G4 A4 G4 G4 D4:2 E4 D4 E4 F#4 G4:2 G4:2 D5 C5 B4 A4 B4 A4 G4:2 E4 D4 E4 F#4 G4:2 G4:2 D4 D4 E4 F#4 G4 G4 A4:2 D5 C5 B4 A4 G4:2 C5:2 G4:4', chords: 'G G C G G G C G G G C G D G G C G' },
-  { id: 'hark', cat: 'xmas', name: ['Hark! The Herald Angels Sing', 'Hark! The Herald Angels Sing', 'Hark! The Herald Angels Sing'], by: 'Mendelssohn', bpm: 132, bar: 4,
+  { id: 'hark', lang: 'en', cat: 'xmas', name: ['Hark! The Herald Angels Sing', 'Hark! The Herald Angels Sing', 'Hark! The Herald Angels Sing'], by: 'Mendelssohn', bpm: 132, bar: 4,
     notes: 'D4 G4 G4 F#4 G4 B4 B4 A4 D5 D5 D5:1.5 C5:.5 B4 A4 B4:2 D4 G4 G4 F#4 G4 B4 B4 A4 D5 A4 A4:1.5 G4:.5 F#4 E4 D4:2 D5 D5 D5 G4 C5 B4 B4 A4 D5 D5 D5 G4 C5 B4 B4 A4 E5 E5 E5 D5 C5 B4 C5:2 A4 B4:.5 C5:.5 D5:1.5 G4:.5 G4 A4 B4:2 E5:1.5 E5:.5 E5 D5 C5 B4 C5:2 A4 B4:.5 C5:.5 D5:1.5 G4:.5 G4 A4 G4:2', chords: 'G G G G G G D D G G G G C Am D G C Am D G' },
-  { id: 'angels', cat: 'xmas', name: ['Angels We Have Heard on High', 'Les anges dans nos campagnes', 'Gdy się Chrystus rodzi'], from: 'fr', bpm: 138, bar: 4,
+  { id: 'angels', lang: 'en fr', cat: 'xmas', name: ['Angels We Have Heard on High', 'Les anges dans nos campagnes', 'Les anges dans nos campagnes'], from: 'fr', bpm: 138, bar: 4,
     notes: AN + AN + GL + 'A4:2 G4:2 ' + GL + 'A4:2 G4:2 F4:4', chords: 'F F F F F F F F F C F C F C F C F C F C F' },
   // ── classical ──
-  { id: 'cancan', cat: 'classic', name: ['Can-can', 'French Cancan', 'Kankan'], by: 'Offenbach', bpm: 138, bar: 2, times: 2, up: 12, notes: CN + CN + 'C4:2', chords: 'C G C C G G C G C G C C G G C G C' },
-  { id: 'swan', cat: 'classic', name: ['Swan Lake', 'Le Lac des cygnes', 'Jezioro łabędzie'], by: 'Tchaïkovski', bpm: 96, bar: 4,
+  { id: 'cancan', lang: 'x', cat: 'classic', name: ['Can-can', 'French Cancan', 'Kankan'], by: 'Offenbach', bpm: 138, bar: 2, times: 2, up: 12, notes: CN + CN + 'C4:2', chords: 'C G C C G G C G C G C C G G C G C' },
+  { id: 'swan', lang: 'x', cat: 'classic', name: ['Swan Lake', 'Le Lac des cygnes', 'Jezioro łabędzie'], by: 'Tchaïkovski', bpm: 96, bar: 4,
     notes: SW + 'A4:2.5 D5:.5 C5:.5 B4:.5 ' + SW + 'A4:2.5 D5:.5 C5:.5 B4:.5 ' + SW + 'A4:4', chords: 'Am Am Am Am Am Am Am Am Am Am Am Am' },
-  { id: 'nacht', cat: 'classic', name: ['Eine kleine Nachtmusik', 'Petite musique de nuit', 'Eine kleine Nachtmusik'], by: 'Mozart', bpm: 124, bar: 4,
+  { id: 'nacht', lang: 'x', cat: 'classic', name: ['Eine kleine Nachtmusik', 'Petite musique de nuit', 'Eine kleine Nachtmusik'], by: 'Mozart', bpm: 124, bar: 4,
     notes: NA + 'G4 G4:1.5 B4:.5 A4:.5 G4:.5 G4:.5 F#4:.5 F#4:1.5 A4:.5 C5:.5 F#4:.5 A4:.5 G4:.5 G4:1.5 B4:.5 A4:.5 G4:.5 G4:.5 F#4:.5 F#4:1.5 A4:.5 C5:.5 F#4:.5 G4:.5 G4:.5 G4:.25 F#4:.25 E4:.25 F#4:.25 G4:.5 G4:.5 B4:.25 A4:.25 G4:.25 A4:.25 B4:.5 B4:.5 D5:.25 C5:.25 B4:.25 C5:.25 D5:2 ' + NA + 'G4:4', chords: 'G G D D G D G D G G G G D D G' },
-  { id: 'turca', cat: 'classic', name: ['Turkish March', 'Marche turque', 'Marsz turecki'], by: 'Mozart', bpm: 100, bar: 2, pick: 1,
+  { id: 'turca', lang: 'x', cat: 'classic', name: ['Turkish March', 'Marche turque', 'Marsz turecki'], by: 'Mozart', bpm: 100, bar: 2, pick: 1,
     notes: TU + 'B5:.5 A5:.5 G5:.5 A5:.5 B5:.5 A5:.5 G5:.5 A5:.5 B5:.5 A5:.5 G5:.5 F#5:.5 E5 E5:.5 F5:.5 G5:.5 G5:.5 A5:.25 G5:.25 F5:.25 E5:.25 D5 E5:.5 F5:.5 G5:.5 G5:.5 A5:.25 G5:.25 F5:.25 E5:.25 D5 C5:.5 D5:.5 E5:.5 E5:.5 F5:.25 E5:.25 D5:.25 C5:.25 B4 C5:.5 D5:.5 E5:.5 E5:.5 F5:.25 E5:.25 D5:.25 C5:.25 B4 ' + TU.replace('C6 A5:.5 C6:.5 ', 'C6 A5:.5 B5:.5 ') + 'C6:.5 B5:.5 A5:.5 G#5:.5 A5:.5 E5:.5 F5:.5 D5:.5 C5 B4 A4', chords: 'Am Am Am Am Em Em Em Em C G C G Am E Am E Am Am Am Am Am Dm E Am' },
-  { id: 'mountain', cat: 'classic', name: ['In the Hall of the Mountain King', 'Dans l’antre du roi de la montagne', 'W grocie Króla Gór'], by: 'Grieg', bpm: 132, bar: 4, up: 12, notes: MA + MA + MB + MB + MA + MA + 'B3:4', chords: 'Bm Bm Bm D Bm Bm Bm D F# F# F# F# F# F# F# F# Bm Bm Bm D Bm Bm Bm D Bm' },
-  { id: 'canon', cat: 'classic', name: ['Canon in D', 'Canon en ré', 'Kanon D-dur'], by: 'Pachelbel', bpm: 84, bar: 2,
+  { id: 'mountain', lang: 'x', cat: 'classic', name: ['In the Hall of the Mountain King', 'Dans l’antre du roi de la montagne', 'W grocie Króla Gór'], by: 'Grieg', bpm: 132, bar: 4, up: 12, notes: MA + MA + MB + MB + MA + MA + 'B3:4', chords: 'Bm Bm Bm D Bm Bm Bm D F# F# F# F# F# F# F# F# Bm Bm Bm D Bm Bm Bm D Bm' },
+  { id: 'canon', lang: 'x', cat: 'classic', name: ['Canon in D', 'Canon en ré', 'Kanon D-dur'], by: 'Pachelbel', bpm: 84, bar: 2,
     notes: 'F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2 D5 F#5 A5 G5 F#5 D5 F#5 E5 D5 B4 D5 A5 G5 B5 A5 G5 A5:.5 F#5:.25 G5:.25 A5:.5 F#5:.25 G5:.25 A5:.25 A4:.25 B4:.25 C#5:.25 D5:.25 E5:.25 F#5:.25 G5:.25 F#5:.5 D5:.25 E5:.25 F#5:.5 F#4:.25 G4:.25 A4:.25 B4:.25 A4:.25 G4:.25 A4:.25 F#4:.25 G4:.25 A4:.25 G4:.5 B4:.25 A4:.25 G4:.5 F#4:.25 E4:.25 F#4:.25 E4:.25 D4:.25 E4:.25 F#4:.25 G4:.25 A4:.25 B4:.25 G4:.5 B4:.25 A4:.25 B4:.5 C#5:.25 D5:.25 A4:.25 B4:.25 C#5:.25 D5:.25 E5:.25 F#5:.25 G5:.25 A5:.25 F#5:4', chords: 'D A Bm F#m G D G A D A Bm F#m G D G A D A Bm F#m G D G A D D' },
-  { id: 'minuet', cat: 'classic', name: ['Minuet in G', 'Menuet en sol', 'Menuet G-dur'], by: 'Petzold', bpm: 134, bar: 3,
+  { id: 'minuet', lang: 'x', cat: 'classic', name: ['Minuet in G', 'Menuet en sol', 'Menuet G-dur'], by: 'Petzold', bpm: 134, bar: 3,
     notes: MN + 'F#4 G4:.5 A4:.5 B4:.5 G4:.5 A4:3 ' + ME + 'B5 G5:.5 A5:.5 B5:.5 G5:.5 A5 D5:.5 E5:.5 F#5:.5 D5:.5 G5 E5:.5 F#5:.5 G5:.5 D5:.5 C#5 B4:.5 C#5:.5 A4 A4:.5 B4:.5 C#5:.5 D5:.5 E5:.5 F#5:.5 G5 F#5 E5 F#5 A4 C#5 D5:3 ' + ME, chords: 'G G C G Am G D D G G C G Am G D G G D Em A A A D D G G C G Am G D G' },
-  { id: 'lullaby', cat: 'classic', name: ['Lullaby', 'Berceuse', 'Kołysanka'], by: 'Brahms', bpm: 92, bar: 3, pick: 1,
+  { id: 'lullaby', lang: 'x', cat: 'classic', name: ['Lullaby', 'Berceuse', 'Kołysanka'], by: 'Brahms', bpm: 92, bar: 3, pick: 1,
     notes: 'A4:.5 A4:.5 C5:2 A4:.5 A4:.5 C5:2 A4:.5 C5:.5 F5 E5 D5 D5 C5 G4:.5 A4:.5 Bb4 G4 G4:.5 A4:.5 Bb4:2 G4:.5 Bb4:.5 E5:.5 D5:.5 C5 E5 F5:2 F4:.5 F4:.5 F5:2 D5:.5 Bb4:.5 C5:2 A4:.5 F4:.5 Bb4 C5 D5 C5:2 F4:.5 F4:.5 F5:2 D5:.5 Bb4:.5 C5:2 A4:.5 F4:.5 Bb4 A4 G4 F4:2', chords: 'F F Bb C C C C F Bb F Bb F Bb F C F' },
-  { id: 'entertainer', cat: 'classic', name: ['The Entertainer', 'The Entertainer', 'The Entertainer'], by: 'Scott Joplin', bpm: 146, bar: 4, times: 2, pick: 1,
+  { id: 'entertainer', lang: 'x', cat: 'classic', name: ['The Entertainer', 'The Entertainer', 'The Entertainer'], by: 'Scott Joplin', bpm: 146, bar: 4, times: 2, pick: 1,
     notes: 'D4:.5 D#4:.5 ' + EN + 'C5:.5 D5:.5 D#5:.5 E5:.5 C5:.5 D5:.5 E5 B4:.5 D5 C5:3 D4:.5 D#4:.5 E4:.5 C5 E4:.5 C5 E4:.5 C5:3.5 A4:.5 G4:.5 F#4:.5 A4:.5 C5:.5 E5 D5:.5 C5:.5 A4:.5 D5:3 D4:.5 D#4:.5 ' + EN + 'C5:.5 D5:.5 D#5:.5 E5:.5 C5:.5 D5:.5 E5 B4:.5 D5 C5:3 C5:.5 D5:.5 E5:.5 C5:.5 D5:.5 E5 C5:.5 D5:.5 C5:.5 E5:.5 C5:.5 D5:.5 E5 C5:.5 D5:.5 C5:.5 E5:.5 C5:.5 D5:.5 E5 B4:.5 D5 C5:3', chords: 'C F G C C C D G C F G C C C G C' },
   // ── nursery rhymes ──
-  { id: 'twinkle', cat: 'nursery', name: ['Twinkle, Twinkle, Little Star', 'Ah ! vous dirai-je, maman', 'Gwiazdeczko'], from: 'fr', bpm: 140, bar: 4, times: 2, up: 12, notes: 'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2', chords: 'C F F G C C C C C F F G' },
-  { id: 'row', cat: 'nursery', name: ['Row, Row, Row Your Boat', 'Row, Row, Row Your Boat', 'Row, Row, Row Your Boat'], from: 'us', bpm: 152, bar: 3, times: 4, notes: 'C4:1.5 C4:1.5 C4 D4:.5 E4:1.5 E4 D4:.5 E4 F4:.5 G4:3 C5:.5 C5:.5 C5:.5 G4:.5 G4:.5 G4:.5 E4:.5 E4:.5 E4:.5 C4:.5 C4:.5 C4:.5 G4 F4:.5 E4 D4:.5 C4:3', chords: 'C C C C C C G C' },
-  { id: 'mary', cat: 'nursery', name: ['Mary Had a Little Lamb', 'Mary Had a Little Lamb', 'Mary Had a Little Lamb'], from: 'us', bpm: 156, bar: 4, times: 3, up: 12, notes: 'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4', chords: 'C C G C C C G C' },
-  { id: 'london', cat: 'nursery', name: ['London Bridge', 'London Bridge', 'London Bridge'], from: 'en', bpm: 144, bar: 4, times: 3, notes: 'G4:1.5 A4:.5 G4 F4 E4 F4 G4:2 D4 E4 F4:2 E4 F4 G4:2 G4:1.5 A4:.5 G4 F4 E4 F4 G4:2 D4:2 G4:2 E4 C4:3', chords: 'C C G C C C G C' },
-  { id: 'macdonald', cat: 'nursery', name: ['Old MacDonald', 'Dans la ferme de Mathurin', 'Stary Donald farmę miał'], from: 'us', bpm: 164, bar: 4, times: 2,
+  { id: 'twinkle', lang: 'en fr pl', cat: 'nursery', name: ['Twinkle, Twinkle, Little Star', 'Ah ! vous dirai-je, maman', 'Trzy kurki'], from: 'fr', bpm: 140, bar: 4, times: 2, up: 12, notes: 'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2', chords: 'C F F G C C C C C F F G' },
+  { id: 'row', lang: 'en', cat: 'nursery', name: ['Row, Row, Row Your Boat', 'Row, Row, Row Your Boat', 'Row, Row, Row Your Boat'], from: 'us', bpm: 152, bar: 3, times: 4, notes: 'C4:1.5 C4:1.5 C4 D4:.5 E4:1.5 E4 D4:.5 E4 F4:.5 G4:3 C5:.5 C5:.5 C5:.5 G4:.5 G4:.5 G4:.5 E4:.5 E4:.5 E4:.5 C4:.5 C4:.5 C4:.5 G4 F4:.5 E4 D4:.5 C4:3', chords: 'C C C C C C G C' },
+  { id: 'mary', lang: 'en', cat: 'nursery', name: ['Mary Had a Little Lamb', 'Mary Had a Little Lamb', 'Mary Had a Little Lamb'], from: 'us', bpm: 156, bar: 4, times: 3, up: 12, notes: 'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4', chords: 'C C G C C C G C' },
+  { id: 'london', lang: 'en', cat: 'nursery', name: ['London Bridge', 'London Bridge', 'London Bridge'], from: 'en', bpm: 144, bar: 4, times: 3, notes: 'G4:1.5 A4:.5 G4 F4 E4 F4 G4:2 D4 E4 F4:2 E4 F4 G4:2 G4:1.5 A4:.5 G4 F4 E4 F4 G4:2 D4:2 G4:2 E4 C4:3', chords: 'C C G C C C G C' },
+  { id: 'macdonald', lang: 'en fr pl', cat: 'nursery', name: ['Old MacDonald', 'Dans la ferme de Mathurin', 'Stary Donald farmę miał'], from: 'us', bpm: 164, bar: 4, times: 2,
     notes: OM + 'G4:3 D4 ' + OM + 'G4:3 D4:.5 D4:.5 G4 G4 G4 D4:.5 D4:.5 G4 G4 G4:2 G4:.5 G4:.5 G4 G4:.5 G4:.5 G4 G4:.5 G4:.5 G4:.5 G4:.5 G4 G4 ' + OM + 'G4:4', chords: 'G C G G G C G G G G G G G C G G' },
-  { id: 'avignon', cat: 'nursery', name: ['On the Bridge of Avignon', 'Sur le pont d’Avignon', 'Na moście w Awinionie'], from: 'fr', bpm: 150, bar: 4, times: 3, notes: 'F4 F4 F4:2 G4 G4 G4:2 A4 Bb4 C5 F4 E4 F4 G4 C4 F4 F4 F4:2 G4 G4 G4:2 A4 Bb4 C5 F4 G4 E4 F4:2', chords: 'F C F C F C F C' },
-  { id: 'tabac', cat: 'nursery', name: ['J’ai du bon tabac', 'J’ai du bon tabac', 'J’ai du bon tabac'], from: 'fr', bpm: 160, bar: 4,
+  { id: 'tabac', lang: 'fr', cat: 'nursery', name: ['J’ai du bon tabac', 'J’ai du bon tabac', 'J’ai du bon tabac'], from: 'fr', bpm: 160, bar: 4,
     notes: TB + 'D5:2 D5 C5 B4:2 A4 B4 C5:2 D5:2 A4:4 D5:2 D5 C5 B4:2 A4 B4 C5:2 D5:2 A4:4 ' + TB, chords: 'G D C G G D D G G G C D G G C D G D C G G D D G' },
-  { id: 'kotek', cat: 'nursery', name: ['Wlazł kotek', 'Wlazł kotek', 'Wlazł kotek na płotek'], from: 'pl', bpm: 100, bar: 2, times: 5, up: 12, notes: 'G4:.5 E4:.5 E4 F4:.5 D4:.5 D4 C4:.5 E4:.5 G4 G4:.5 E4:.5 E4 F4:.5 D4:.5 D4 C4:.5 E4:.5 C4', chords: 'C G C C G C' },
+  { id: 'kotek', lang: 'pl', cat: 'nursery', name: ['Wlazł kotek na płotek', 'Wlazł kotek na płotek', 'Wlazł kotek na płotek'], from: 'pl', bpm: 152, bar: 3, times: 4, up: 12, notes: 'G4 E4 E4 F4 D4 D4 C4:.5 E4:.5 G4:2 G4 E4 E4 F4 D4 D4 C4:.5 E4:.5 C4:2', chords: 'C G C C G C' },
   // ── from around the world ──
-  { id: 'grace', cat: 'world', name: ['Amazing Grace', 'Amazing Grace', 'Amazing Grace'], from: 'us', bpm: 100, bar: 3, pick: 1,
+  { id: 'grace', lang: 'en', cat: 'world', name: ['Amazing Grace', 'Amazing Grace', 'Amazing Grace'], from: 'us', bpm: 100, bar: 3, pick: 1,
     notes: 'D4 G4:2 B4:.5 G4:.5 B4:2 A4 G4:2 E4 D4:2 D4 G4:2 B4:.5 G4:.5 B4:2 A4 D5:3 r:2 B4 D5:2 B4:.5 G4:.5 B4:2 A4 G4:2 E4 D4:2 D4 G4:2 B4:.5 G4:.5 B4:2 A4 G4:2', chords: 'G G C G G G D G G G C G G D G' },
-  { id: 'auld', cat: 'world', name: ['Auld Lang Syne', 'Ce n’est qu’un au revoir', 'Auld Lang Syne'], from: 'sc', bpm: 116, bar: 4, pick: 1,
+  { id: 'auld', lang: 'en fr', cat: 'world', name: ['Auld Lang Syne', 'Ce n’est qu’un au revoir', 'Auld Lang Syne'], from: 'sc', bpm: 116, bar: 4, pick: 1,
     notes: 'C4 F4:1.5 F4:.5 F4 A4 G4:1.5 F4:.5 G4 A4 F4:1.5 F4:.5 A4 C5 D5:3 D5 C5:1.5 A4:.5 A4 F4 G4:1.5 F4:.5 G4 A4 F4:1.5 D4:.5 D4 C4 F4:3 D5 C5:1.5 A4:.5 A4 F4 G4:1.5 F4:.5 G4 D5 C5:1.5 A4:.5 A4 C5 D5:3 D5 C5:1.5 A4:.5 A4 F4 G4:1.5 F4:.5 G4 A4 F4:1.5 D4:.5 D4 C4 F4:3', chords: 'F C F Bb F C Bb F F C F Bb F C Bb F' },
-  { id: 'susanna', cat: 'world', name: ['Oh! Susanna', 'Oh! Susanna', 'Oh! Susanna'], from: 'us', bpm: 164, bar: 4, times: 2, pick: 1,
+  { id: 'susanna', lang: 'en', cat: 'world', name: ['Oh! Susanna', 'Oh! Susanna', 'Oh! Susanna'], from: 'us', bpm: 164, bar: 4, times: 2, pick: 1,
     notes: 'C4:.5 D4:.5 ' + SU + 'E4 E4 D4 C4 D4:3 C4:.5 D4:.5 ' + SU + 'E4 E4 D4 D4 C4:3 r F4:2 F4:2 A4 A4:2 A4 G4 G4 E4 C4 D4:3 C4:.5 D4:.5 ' + SU + 'E4 E4 D4 D4 C4:3', chords: 'C C C G C C G C F F C G C C G C' },
-  { id: 'yankee', cat: 'world', name: ['Yankee Doodle', 'Yankee Doodle', 'Yankee Doodle'], from: 'us', bpm: 104, bar: 2, times: 2, up: 12,
+  { id: 'yankee', lang: 'en', cat: 'world', name: ['Yankee Doodle', 'Yankee Doodle', 'Yankee Doodle'], from: 'us', bpm: 104, bar: 2, times: 2, up: 12,
     notes: 'C4:.5 C4:.5 D4:.5 E4:.5 C4:.5 E4:.5 D4:.5 G3:.5 C4:.5 C4:.5 D4:.5 E4:.5 C4 B3 C4:.5 C4:.5 D4:.5 E4:.5 F4:.5 E4:.5 D4:.5 C4:.5 B3:.5 G3:.5 A3:.5 B3:.5 C4 C4 A3:.75 B3:.25 A3:.5 G3:.5 A3:.5 B3:.5 C4 G3:.75 A3:.25 G3:.5 F3:.5 E3 G3 A3:.75 B3:.25 A3:.5 G3:.5 A3:.5 B3:.5 C4:.5 A3:.5 G3:.5 C4:.5 B3:.5 D4:.5 C4 C4', chords: 'C C C C C F G C F F C C F F G C' },
-  { id: 'korob', cat: 'world', name: ['Korobeiniki', 'Korobeïniki', 'Korobiejniki'], from: 'ru', bpm: 142, bar: 4, times: 3,
+  { id: 'korob', lang: 'x', cat: 'world', name: ['Korobeiniki', 'Korobeïniki', 'Korobiejniki'], from: 'ru', bpm: 142, bar: 4, times: 3,
     notes: 'E5 B4:.5 C5:.5 D5 C5:.5 B4:.5 A4 A4:.5 C5:.5 E5 D5:.5 C5:.5 B4:1.5 C5:.5 D5 E5 C5 A4 A4:2 r:.5 D5 F5:.5 A5 G5:.5 F5:.5 E5:1.5 C5:.5 E5 D5:.5 C5:.5 B4 B4:.5 C5:.5 D5 E5 C5 A4 A4:2', chords: 'E Am E Am Dm C E Am' },
+  // ── from printed scores (Wikipedia, folktunefinder.com): see mk.py ──
+  { id: "humpty", cat: "nursery", lang: "en", name: ["Humpty Dumpty", "Humpty Dumpty", "Humpty Dumpty"], bpm: 150, bar: 3, six: true, times: 3, from: "en", notes: "D4 F4:0.5 D#4 G4:0.5 F4:0.5 G4:0.5 A4:0.5 A#4:1.5 D4 F4:0.5 D#4 G4:0.5 F4:0.5 D4:0.5 A#3:0.5 C4:1.5 D4:0.5 D4:0.5 F4:0.5 D#4:0.5 D#4:0.5 G4:0.5 F4:0.5 G4:0.5 A4:0.5 A#4:1.5 D5:0.5 D5:0.5 A#4:0.5 D#5:0.5 D#5:0.5 D5:0.5 C5:0.5 A#4:0.5 A4:0.5 A#4:1.5", chords: "A# A# A# F A# A# A# A#" },
+  { id: "danny", cat: "world", lang: "en", name: ["Londonderry Air (Danny Boy)", "Londonderry Air (Danny Boy)", "Londonderry Air (Danny Boy)"], bpm: 84, bar: 4, pick: 1.5, from: "ie", notes: "D4:0.5 D#4:0.5 F4:0.5 G4:1.5 F4:0.5 G4:0.5 C5:0.5 A#4:0.5 G4:0.5 F4:0.5 D#4:0.5 C4 r:0.5 D#4:0.5 G4:0.5 G#4:0.5 A#4:1.5 C5:0.5 A#4:0.5 G4:0.5 D#4:0.5 G4:0.5 F4:2 r:0.5 D4:0.5 D#4:0.5 F4:0.5 G4:1.5 F4:0.5 G4:0.5 C5:0.5 A#4:0.5 G4:0.5 F4:0.5 D#4:0.5 C4:0.5 B3:0.5 C4:0.5 D4:0.5 D#4:0.5 F4:0.5 G4:1.5 G#4:0.5 G4:0.5 F4:0.5 D#4:0.5 F4:0.5 D#4:2 r:0.5 A#4:0.5 C5:0.5 D5:0.5 D#5:1.5 D5:0.5 D5:0.5 C5:0.5 A#4:0.5 G4:0.5 A#4:0.5 G4:0.5 D#4 r:0.5 A#4:0.5 C5:0.5 D5:0.5 D#5:1.5 D5:0.5 D5:0.5 C5:0.5 A#4:0.5 G4:0.5 F4:2 r:0.5 A#4:0.5 A#4:0.5 A#4:0.5 G5:1.5 F5:0.5 F5:0.5 D#5:0.5 C5:0.5 D#5:0.5 A#4:0.5 G4:0.5 D#4 r:0.5 D4:0.5 D#4:0.5 F4:0.5 G4:0.5 C5:0.5 A#4:0.5 G4:0.5 F4:0.5 D#4:0.5 C4:0.5 D4:0.5 D#4:3", chords: "D# G# D# A# D# Fm D# D# D# D# D# A# D# D# Cm D#" },
+  { id: "battle", cat: "world", lang: "en", name: ["Battle Hymn of the Republic", "Battle Hymn of the Republic", "Battle Hymn of the Republic"], bpm: 104, bar: 4, pick: 0.25, times: 2, from: "us", notes: "G4:0.25 G4:0.75 G4:0.25 G4:0.75 F4:0.25 E4:0.75 G4:0.25 C5:0.75 D5:0.25 E5:0.75 E5:0.25 E5:0.75 D5:0.25 C5 C5:0.75 C5:0.25 A4:0.75 A4:0.25 A4:0.75 B4:0.25 C5:0.75 C5:0.25 B4:0.75 A4:0.25 G4:0.75 A4:0.25 G4:0.75 E4:0.25 G4 r:0.75 G4:0.25 G4:0.75 G4:0.25 G4:0.75 F4:0.25 E4:0.75 G4:0.25 C5:0.75 D5:0.25 E5:0.75 E5:0.25 E5:0.75 D5:0.25 C5 C5 D5 D5 C5 B4 C5:3 r:0.75", chords: "C C F G C C G C" },
+  { id: "weasel", cat: "nursery", lang: "en", name: ["Pop Goes the Weasel", "Pop Goes the Weasel", "Pop Goes the Weasel"], bpm: 168, bar: 3, six: true, times: 4, from: "en", notes: "C5 C5:0.5 D5 D5:0.5 E5:0.5 G5:0.5 E5:0.5 C5:1.5 C5 C5:0.5 D5 D5:0.5 E5:1.5 C5:1.5 C5 C5:0.5 D5 D5:0.5 E5:0.5 G5:0.5 E5:0.5 C5:1.5 A5:1.5 D5 F5:0.5 E5:1.5 C5:1.5", chords: "C C C C C C Dm C" },
+  { id: "oranges", cat: "nursery", lang: "en", name: ["Oranges and Lemons", "Oranges and Lemons", "Oranges and Lemons"], bpm: 168, bar: 3, times: 2, from: "en", notes: "E5 C#5 E5 C#5 A4 B4:0.5 C#5:0.5 D5 B4 E5 C#5 A4:2 E5:0.5 E5:0.5 C#5 E5 C#5 A4 B4:0.5 C#5:0.5 D5 B4 E5 C#5 A4:2 B4 G#4 B4 G#4 E4 F#4:0.5 G#4:0.5 A4 F#4 B4 G#4 E4:2 B4 G#4 B4 E4:2 F#4:0.5 G#4:0.5 A4 F#4 B4 E4:3 C#5 A4 E5 C#5 A4 B4:0.5 C#5:0.5 B4 D5 G#4 A4:2 B4 C#5 A4 E5 C#5 A4 B4:0.5 C#5:0.5 D5 C#5 B4 A4:3", chords: "A A Bm A A A Bm A E E D E E E D E A A E A A A Bm A" },
+  { id: "hickory", cat: "nursery", lang: "en", name: ["Hickory Dickory Dock", "Hickory Dickory Dock", "Hickory Dickory Dock"], bpm: 156, bar: 3, six: true, times: 3, from: "en", notes: "F#4:0.5 G4:0.5 A4:0.5 A4:0.5 B4:0.5 C#5:0.5 D5:2.5 A4:0.5 F#4:0.5 G4:0.5 A4:0.5 A4:0.5 B4:0.5 C#5:0.5 D5:2.5 A4:0.5 D5 D5:0.5 C#5 C#5:0.5 B4 B4:0.5 A4:1.5 A4:0.5 B4:0.5 A4:0.5 G4:0.5 F#4:0.5 E4:0.5 D4:3", chords: "D D D D D G A D" },
+  { id: "spider", cat: "nursery", lang: "en", name: ["Itsy Bitsy Spider", "Itsy Bitsy Spider", "Itsy Bitsy Spider"], bpm: 156, bar: 3, pick: 0.5, six: true, times: 2, from: "us", notes: "D4:0.5 G4 G4:0.5 G4 A4:0.5 B4:1.5 B4 B4:0.5 A4 G4:0.5 A4 B4:0.5 G4:3 B4:1.5 B4 C5:0.5 D5:1.5 D5:1.5 C5 B4:0.5 C5 D5:0.5 B4:3 G4:1.5 G4 A4:0.5 B4:1.5 B4:1.5 A4 G4:0.5 A4 B4:0.5 G4:1.5 F#4 F#4:0.5 G4 G4:0.5 G4 A4:0.5 B4:1.5 B4 B4:0.5 A4 G4:0.5 A4 B4:0.5 G4:2.5", chords: "G G D G G D C G G G D G G G D G" },
+  { id: "bonnie", cat: "world", lang: "en", name: ["My Bonnie Lies over the Ocean", "My Bonnie Lies over the Ocean", "My Bonnie Lies over the Ocean"], bpm: 160, bar: 3, pick: 1, from: "sc", notes: "D5 B5 A5 G5 A5 G5 E5 D5 B4:4 D5 B5 A5 G5 G5 F#5 G5 A5:5 D5 B5 A5 G5 A5 G5 E5 D5 B4:4 D5 E5 A5 G5 F#5 E5 F#5 G5:5 r D5:3 G5:3 E5:3 A5:3 F#5 F#5 F#5 F#5 E5 F#5 G5:2 A5 B5:3 D5:3 G5:3 E5:3 A5:3 F#5 F#5 F#5 F#5 E5 F#5 G5:5", chords: "G Am G G G G D D G Am G G C D G G D G C D D D G G D G C D D D G G" },
+  { id: "manger", cat: "xmas", lang: "en", name: ["Away in a Manger", "Away in a Manger", "Away in a Manger"], bpm: 112, bar: 3, pick: 1, times: 2, from: "us", notes: "C5 C5:1.5 A#4:0.5 A4 A4:1.5 G4:0.5 F4 F4 E4 D4 C4:2 C4 C4:1.5 D4:0.5 C4 C4 G4 E4 D4 C4 F4 A4:2 C5 C5:1.5 A#4:0.5 A4 A4:1.5 G4:0.5 F4 F4 E4 D4 C4:2 C4 A#4:1.5 A4:0.5 G4 A4 G4 F4 G4 D4 E4 F4:2", chords: "F F A# C C C A# F F F A# C A# F C F" },
+  { id: "jolly", cat: "world", lang: "en", name: ["For He’s a Jolly Good Fellow", "For He’s a Jolly Good Fellow", "For He’s a Jolly Good Fellow"], bpm: 168, bar: 3, pick: 0.5, six: true, times: 4, from: "en", notes: "F4:0.5 A4 A4:0.5 A4:0.5 G4:0.5 A4:0.5 A#4:1.5 A4 A4:0.5 G4 G4:0.5 G4:0.5 F4:0.5 G4:0.5 A4:1.5 F4 F4:0.5 A4 A4:0.5 A4:0.5 G4:0.5 A4:0.5 A#4:1.5 D5 D5:0.5 C5 C5:0.5 A#4 G4:0.5 F4:2.5", chords: "F A# C F F A# C F" },
+  { id: "redriver", cat: "world", lang: "en", name: ["Red River Valley", "Red River Valley", "Red River Valley"], bpm: 116, bar: 4, pick: 1, times: 2, from: "us", notes: "D4:0.5 G4:0.5 B4 B4:0.5 B4:0.5 B4 A4:0.5 B4:0.5 A4 G4:2 B4:0.5 B4:0.5 B4 G4:0.5 B4:0.5 D5 C5:0.5 B4:0.5 A4:3 D5:0.5 C5:0.5 B4 B4:0.5 A4:0.5 G4 A4:0.5 B4:0.5 D5 C5:2 E4:0.5 E4:0.5 D4 F#4:0.5 G4:0.5 A4 B4:0.5 A4:0.5 G4:3", chords: "G G G D G C D G" },
+  { id: "mulberry", cat: "nursery", lang: "en", name: ["Here We Go Round the Mulberry Bush", "Here We Go Round the Mulberry Bush", "Here We Go Round the Mulberry Bush"], bpm: 168, bar: 3, six: true, times: 4, from: "en", notes: "G4:0.5 G4:0.5 G4:0.5 G4 B4:0.5 D5 B4:0.5 G4 G4:0.5 A4 A4:0.5 A4 G4:0.5 F#4 E4:0.5 D4:1.5 G4:0.5 G4:0.5 G4:0.5 G4 B4:0.5 D5 B4:0.5 G4 G4:0.5 A4 A4:0.5 D4 D4:0.5 G4:1.5 G4:1.5", chords: "G G D D G G D G" },
+  { id: "claire", cat: "world", lang: "fr", name: ["À la claire fontaine", "À la claire fontaine", "À la claire fontaine"], bpm: 100, bar: 2, times: 2, from: "fr", notes: "F4 F4:0.5 A4:0.5 A4:0.5 G4:0.5 A4:0.5 G4:0.5 F4 F4:0.5 A4:0.5 A4:0.5 G4:0.5 A4 A4 A4:0.5 G4:0.5 F4:0.5 A4:0.5 C5:0.5 A4:0.5 C5 C5:0.5 A4:0.5 F4:0.5 A4:0.5 G4 F4 F4:0.5 A4:0.5 A4:0.5 G4:0.25 F4:0.25 A4:0.5 F4:0.5 A4 A4:0.5 G4:0.25 F4:0.25 A4:0.5 G4:0.5 F4", chords: "F F F F F F C F F F F F" },
+  { id: "cerises", cat: "world", lang: "fr", name: ["Le Temps des cerises", "Le Temps des cerises", "Le Temps des cerises"], bpm: 120, bar: 3, six: true, times: 2, from: "fr", notes: "r C4:0.5 F4:0.5 F4:0.5 F4:0.5 F4 F4:0.5 G4:0.5 G4:0.5 G4:0.5 G4:0.5 G4:0.5 G4:0.5 A4:0.5 A4:0.5 A4:0.5 A4 A4:0.5 A#4:0.5 A#4:0.5 A#4:0.5 A#4:0.5 r:0.5 A4:0.5 A4:0.5 A4:0.5 A#4:0.5 A4:1.5 G4:1.5 F4:0.5 r:0.5 F4:0.5 A#4:0.5 A#4:0.5 A#4:0.5 A#4 A#4:0.5 A#4:0.5 D5:0.5 A#4:0.5 A#4:0.5 A4:0.5 A4:0.5 A4:0.5 A4:0.5 A4:0.5 C5 A4:0.5 A4:0.5 G4:0.5 F4:0.5 G4:3.5 r:0.5 C4:0.5 F4:0.5 F4:0.5 F4:0.5 F4 F4:0.5 G4:0.5 G4:0.5 G4:0.5 G4:0.5 G4:0.5 G4:0.5 A4:0.5 A4:0.5 A4:0.5 C5 A4:0.5 A4:0.5 G4:0.5 F4:0.5 F4:3", chords: "F F C F A# F A# A# F F C F F C F F" },
+  { id: "palais", cat: "world", lang: "fr", name: ["Aux marches du palais", "Aux marches du palais", "Aux marches du palais"], bpm: 138, bar: 3, pick: 0.5, six: true, times: 3, from: "fr", notes: "A5:0.5 A5 A5:0.5 A#5 A5:0.5 A5:2.5 G5:0.5 G5 G5:0.5 A5 G5:0.5 G5:2.5 C5:0.5 F5 F5:0.5 F5 G5:0.5 F5:0.5 E5:0.5 D5:0.5 E5 C5:0.5 G5 G5:0.5 G5 A5:0.5 G5:1.5 F5", chords: "F F C C F C C C" },
+  { id: "dagobert", cat: "nursery", lang: "fr", name: ["Le Bon Roi Dagobert", "Le Bon Roi Dagobert", "Le Bon Roi Dagobert"], bpm: 168, bar: 3, pick: 0.5, six: true, times: 3, from: "fr", notes: "B4:0.5 B4 A4:0.5 A4 G4:0.5 G4:1.5 A4:1.5 B4:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 A4:0.5 G4:1.5 r:0.5 G4:0.5 A4:0.5 B4 B4:0.5 B4:0.5 C5:0.5 D5:0.5 A4 A4:0.5 A4:0.5 G4:0.5 A4:0.5 B4 B4:0.5 B4:0.5 C5:0.5 D5:0.5 A4 A4:0.5 A4 B4:0.5 B4 A4:0.5 A4 G4:0.5 G4:1.5 A4:1.5 B4:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 A4:0.5 G4:2.5", chords: "G G G G G D G D G G G G" },
+  { id: "lorraine", cat: "world", lang: "fr", name: ["En passant par la Lorraine", "En passant par la Lorraine", "En passant par la Lorraine"], bpm: 156, bar: 3, pick: 1.5, six: true, times: 2, from: "fr", notes: "F4 F4:0.5 C5 C5:0.5 C5 C5:0.5 D5 A#4:0.5 C5 C5:0.5 D5 D5:0.5 C5:3 F4 F4:0.5 C5 C5:0.5 C5 C5:0.5 D5 A#4:0.5 C5 C5:0.5 D5 D5:0.5 C5:3 C5 C5:0.5 F5 C5:0.5 C5 A#4:0.5 A4 G4:0.5 A4 A4:0.5 A4 C5:0.5 C5 A#4:0.5 A4 G4:0.5 F4 A4:0.5 C5:3 D5 A#4:0.5 G4 E4:0.5 F4:3 r:1.5", chords: "F A# A# F C A# A# C F F F F C Gm F F" },
+  { id: "boeuf", cat: "xmas", lang: "fr", name: ["Entre le bœuf et l’âne gris", "Entre le bœuf et l’âne gris", "Entre le bœuf et l’âne gris"], bpm: 150, bar: 4, times: 2, from: "fr", notes: "E4:2 E4 F#4 G4:2 E4:2 B4:2 B4:2 B4:4 E5:4 B4:4 B4 A4 G4 A4 B4:4 E4 F#4 G4 A4 A4:4 B4 A4 G4 F#4 E4:4 E4 F#4 G4 A4 B4:1.5 G4:0.5 A4 B4 G4:2 F#4:2 E4:4", chords: "Em Em B B Em B Em B Em Am B Em Em Em G Em" },
+  { id: "navire", cat: "nursery", lang: "fr", name: ["Il était un petit navire", "Il était un petit navire", "Il était un petit navire"], bpm: 132, bar: 3, pick: 1.5, times: 3, from: "fr", notes: "B4:0.5 B4:0.5 B4:0.5 D4 B4 C5:0.5 B4:0.5 B4 A4:0.5 A4:0.5 A4:0.5 A4:0.5 D4 A4 B4:0.5 A4:0.5 A4 G4:0.5 B4:0.5 B4:0.5 B4:0.5 B4 B4 B4:0.5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 A4:0.5 A4:0.5 A4:0.5 A4 A4 A4:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 D4:0.5 G4:0.5 B4:0.5 D5:2 r:2.5", chords: "G D D D G Am Am G D G" },
+  { id: "bergere", cat: "nursery", lang: "fr", name: ["Il pleut, il pleut, bergère", "Il pleut, il pleut, bergère", "Il pleut, il pleut, bergère"], bpm: 132, bar: 3, pick: 0.5, six: true, times: 2, from: "fr", notes: "A4:0.5 C5 A4:0.5 C5 A4:0.5 F4:1.5 C4 r:0.5 F4:0.5 E4:0.5 F4:0.5 G4 G4:0.5 A4:3 A4:0.5 G4:0.5 A4:0.5 A#4 A#4:0.5 C5:1.5 A4 r:0.5 C5:0.5 D5:0.5 C5:0.5 A#4 A4:0.5 A4:1.5 G4 r:0.5 G4:0.5 A4:0.5 G4:0.5 A#4 A#4:0.5 A4:1.5 C5 r:0.5 A#4:0.5 A4:0.5 G4:0.5 A4 F4:0.5 A4:1.5 G4 A4:0.5 C5 A4:0.5 C5 A4:0.5 A#4:1.5 D5:1.5 C5:0.5 D5:0.5 C5:0.5 G4 A4:0.5 F4:1.5 r", chords: "F F C F A# F F F Gm F F F F A# C F" },
+  { id: "blonde", cat: "world", lang: "fr", name: ["Auprès de ma blonde", "Auprès de ma blonde", "Auprès de ma blonde"], bpm: 162, bar: 3, pick: 0.5, six: true, times: 2, from: "fr", notes: "A4:0.5 A4 A#4:0.5 A4 G4:0.5 F4:1.5 F4:0.5 r:0.5 F4:0.5 C5 C5:0.5 D5 D5:0.5 C5:2 r:0.5 A4:0.5 A4 A#4:0.5 A4 G4:0.5 F4:1.5 F4:0.5 r:0.5 F4:0.5 C5 C5:0.5 D5 D5:0.5 C5:2 r:0.5 C5:0.5 D5 D5:0.5 D5 A4:0.5 A#4:1.5 A#4:0.5 r:0.5 A#4:0.5 C5 C5:0.5 C5 G4:0.5 A4:2.5 r:0.5 F4:1.5 G4:0.5 A4:0.5 A#4:0.5 A4:1.5 C5:1.5 G4 A#4:0.5 A4 G4:0.5 F4 D4:0.5 C4:1.5 F4:1.5 G4:0.5 A4:0.5 A#4:0.5 A4:1.5 C5:1.5 G4 A#4:0.5 A4 G4:0.5 F4:2.5", chords: "F F C C F F C C Dm A# C F F F Gm F F F C F" },
+  { id: "furet", cat: "nursery", lang: "fr", name: ["Il court, il court, le furet", "Il court, il court, le furet", "Il court, il court, le furet"], bpm: 126, bar: 2, times: 2, from: "fr", notes: "r:0.5 F4:0.5 A#4:0.5 C5:0.5 D5 C5:0.5 C5:0.5 G4 A#4:0.5 A4:0.5 G4:0.5 F4:0.5 G4:0.5 A4:0.5 A#4:0.5 F4:0.5 A#4:0.5 C5:0.5 D5 C5:0.5 C5:0.5 G4 A#4:0.5 A4:0.5 G4:0.5 F4:0.5 G4:0.5 A4:0.5 A#4 A#4:0.5 A4:0.5 G4:0.5 F4:0.5 G4:0.5 A4:0.5 A#4 A#4:0.5 A4:0.5 G4:0.5 F4:0.5 G4:0.5 A4:0.5 A#4:0.5 A#4:0.5 A#4:0.5 A4:0.5 G4:0.5 F4:0.5 G4:0.5 A4:0.5 A#4 A#4:0.5 A4:0.5 G4:0.5 F4:0.5 G4:0.5 A4:0.5 A#4:0.5 F4:0.5 A#4:0.5 C5:0.5 D5 C5:0.5 C5:0.5 G4 A#4:0.5 A4:0.5 G4:0.5 F4:0.5 G4:0.5 A4:0.5 A#4:0.5 F4:0.5 A#4:0.5 C5:0.5 D5 C5:0.5 C5:0.5 G4 A#4:0.5 A4:0.5 G4:0.5 F4:0.5 G4:0.5 A4:0.5 A#4 r", chords: "A# A# D# D# A# A# D# D# A# D# A# D# A# D# A# D# A# A# D# D# A# A# D# F A#" },
+  { id: "volette", cat: "nursery", lang: "fr", name: ["À la volette", "À la volette", "À la volette"], bpm: 100, bar: 2, pick: 1, times: 2, from: "fr", notes: "F4:0.5 C4:0.5 F4 G4 A4:0.5 F4:0.5 A4:0.5 C5:0.5 A4 G4 F4 F4:0.5 C4:0.5 F4 G4 A4:0.5 F4:0.5 A4:0.5 C5:0.5 A4 G4 F4 A4:0.5 A#4:0.5 C5:0.5 r:0.5 C5:0.5 A#4:0.25 A4:0.25 A#4:0.5 A#4:0.5 G4:0.5 A4:0.5 A#4:0.5 r:0.5 A#4:0.5 A4:0.25 G4:0.25 A4:0.5 A4:0.5 F4:0.5 A4:0.5 G4 C4 F4", chords: "F F F F F F F F C A# A# F C F" },
+  { id: "michel", cat: "nursery", lang: "fr", name: ["C’est la mère Michel", "C’est la mère Michel", "C’est la mère Michel"], bpm: 126, bar: 2, times: 2, from: "fr", notes: "A4:0.75 A4:0.25 A4:0.5 A4:0.5 A4:0.5 E4:0.5 A4:0.5 B4:0.5 C#5 B4 A4:1.5 A4:0.5 G#4:0.75 F#4:0.25 G#4:0.5 A4:0.5 B4:0.5 C#5:0.5 B4:0.5 A4:0.5 G#4 F#4 E4:1.5 E4:0.5 B4:0.5 B4:0.5 B4:0.5 C#5:0.5 D5:1.5 D5:0.5 C#5:0.5 A4:0.5 E5:0.5 C#5:0.5 B4:1.5 B4:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 C#5:0.5 E5:0.5 C#5:0.5 A4:0.5 B4 E5 A4:0.5 A4:0.5 A4:0.5 G#4:0.5 F#4 F#4:0.75 F#4:0.25 F#4:0.5 G#4:0.5 A4:0.5 B4:0.5 E4 E4:0.75 E4:0.25 E4:1.5 E4:0.5 A4 C#5 E5:0.5 D5:0.5 C#5:0.5 B4:0.5 A4:0.5 E5:0.5 E5:0.5 E5:0.5 A4:2", chords: "A A A A E E E E E D A E D A E A D D E E A E A A" },
+  { id: "maman", cat: "nursery", lang: "fr", name: ["Maman, les p’tits bateaux", "Maman, les p’tits bateaux", "Maman, les p’tits bateaux"], bpm: 108, bar: 2, pick: 0.5, times: 2, from: "fr", notes: "D4:0.5 D4:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 D4:0.5 E4:0.5 G4:0.5 F#4:0.5 D4:0.5 E4:0.5 F#4:0.5 G4 G4:0.5 D4:0.5 D4:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 D4:0.25 D4:0.25 E4:0.5 G4:0.5 F#4:0.5 D4:0.5 E4:0.5 F#4:0.5 G4 r:0.5 D5:0.5 D5:0.5 B4:0.5 B4:0.5 G4:0.5 G4:1.5 B4:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 B4 G4:0.5 D5:0.5 D5:0.5 B4:0.5 B4:0.5 G4:0.5 G4 G4:0.5 B4:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 G4:1.5", chords: "G G D G D G D G G G D G G G D G" },
+  { id: "guilleri", cat: "nursery", lang: "fr", name: ["Compère Guilleri", "Compère Guilleri", "Compère Guilleri"], bpm: 116, bar: 2, pick: 0.5, times: 2, from: "fr", notes: "D4:0.5 G4:0.5 G4:0.5 G4:0.5 B4:0.5 G4 G4:0.5 D4:0.5 G4:0.5 G4:0.5 G4:0.5 B4:0.5 G4:0.5 G4:0.25 G4:0.25 G4:0.5 G4:0.5 D5:0.5 D5:0.5 D5:0.5 D5:0.5 E5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 C5:0.5 E5:0.5 E5:0.5 D5:0.25 C5:0.25 B4:0.5 D5:0.5 D5:0.5 C5:0.25 B4:0.25 A4:0.5 C5:0.5 C5:0.5 B4:0.25 A4:0.25 G4:0.5 B4:0.5 A4:0.25 G4:0.25 F#4:0.25 E4:0.25 D4 r:0.75 G4:0.25 G4:0.5 G4:0.5 A4:0.75 A4:0.25 A4:0.5 A4:0.5 B4:0.75 G4:0.25 B4:0.5 D5:0.5 C5 B4:0.5 A4:0.5 G4:1.5", chords: "G G G G D C C Em D C D G D G C G" },
+  { id: "malbrough", cat: "world", lang: "fr", name: ["Malbrough s’en va-t-en guerre", "Malbrough s’en va-t-en guerre", "Malbrough s’en va-t-en guerre"], bpm: 168, bar: 3, pick: 0.5, six: true, times: 2, from: "fr", notes: "D4:0.5 B4 B4:0.5 B4 A4:0.5 C5:1.5 B4:0.5 C5:0.5 B4:0.5 A4:0.5 A4:0.5 A4:0.5 A4:0.5 G4:0.5 A4:0.5 B4:1.5 G4 D4:0.5 B4 B4:0.5 B4 A4:0.5 C5:1.5 B4 D5:0.5 B4 G4:0.5 A4 A4:0.5 G4:2.5 D5:0.5 D5 B4:0.5 E5 E5:0.5 D5:1.5 D5:1.5 D5 B4:0.5 E5 E5:0.5 D5:2.5 D4:0.5 B4 B4:0.5 B4 A4:0.5 C5:1.5 B4:0.5 C5:0.5 B4:0.5 A4:0.5 A4:0.5 A4:0.5 A4:0.5 G4:0.5 A4:0.5 B4:1.5 G4 D4:0.5 B4 B4:0.5 B4 A4:0.5 C5:1.5 B4 D5:0.5 B4 G4:0.5 A4 A4:0.5 G4:2.5", chords: "G C D G G C G G G D G D G C D G G C G G" },
+  { id: "capucine", cat: "nursery", lang: "fr", name: ["Dansons la capucine", "Dansons la capucine", "Dansons la capucine"], bpm: 126, bar: 2, times: 4, from: "fr", notes: "F4 G4:0.5 G4:0.5 C5:0.5 C5:0.5 A4:0.5 A4:0.5 F4 G4:0.5 G4:0.5 C5:0.5 C5:0.5 A4 F4 G4:0.5 G4:0.5 C5:0.5 C5:0.5 A4:0.5 A4:0.5 F4 G4:0.5 G4:0.5 C5:0.5 C5:0.5 F4", chords: "F F F F F F F F" },
+  { id: "bois", cat: "nursery", lang: "fr", name: ["Nous n’irons plus au bois", "Nous n’irons plus au bois", "Nous n’irons plus au bois"], bpm: 116, bar: 2, pick: 1.5, times: 2, from: "fr", notes: "F4:0.5 A4:0.5 A#4:0.5 C5 F5 C5:0.75 D5:0.25 C5:0.5 A#4:0.5 A4 G4 F4:0.5 F4:0.5 A4:0.5 A#4:0.5 C5 F5 C5:0.75 D5:0.25 C5:0.5 A#4:0.5 A4 G4 F4 r F4:0.75 F4:0.25 F4:0.5 G4:0.5 F4 C4 F4:0.75 F4:0.25 F4:0.5 G4:0.5 F4 C4 C5 A4 C5 A4 G4:0.75 A4:0.25 A#4:0.5 A4:0.5 G4:0.5 C5:0.5 F4 r:0.5", chords: "F C F F F C F F F F F F F F Gm C F" },
+  { id: "alouette", cat: "nursery", lang: "fr", name: ["Alouette", "Alouette, gentille alouette", "Alouette"], bpm: 138, bar: 4, times: 2, from: "fr", notes: "G4:1.5 A4:0.5 B4 B4 A4:0.5 G4:0.5 A4:0.5 B4:0.5 G4 D4 G4:1.5 A4:0.5 B4 B4 A4:0.5 G4:0.5 A4:0.5 B4:0.5 G4:2 G4:0.5 G4:0.5 G4:0.5 G4:0.5 G4:0.5 B4:0.5 D5 D5:0.5 E5:0.5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 G4 D5:0.5 D5:0.5 D5 D4:0.5 D4:0.5 D4 D5:0.5 D5:0.5 D5 D4:0.5 D4:0.5 D4 D5 C5 B4 A4 G4:1.5 A4:0.5 B4 B4 A4:0.5 G4:0.5 A4:0.5 B4:0.5 G4 D4 G4:1.5 A4:0.5 B4 B4 A4:0.5 G4:0.5 A4:0.5 B4:0.5 G4:2", chords: "G G G G G G D D D G G G G" },
+  { id: "avignon", cat: "nursery", lang: "fr", name: ["On the Bridge of Avignon", "Sur le pont d’Avignon", "Na moście w Awinionie"], bpm: 132, bar: 2, pick: 1, times: 2, from: "fr", notes: "F4:0.5 F4:0.5 F4 G4:0.5 G4:0.5 G4 A4:0.5 A#4:0.5 C5:0.5 F4:0.5 E4:0.5 F4:0.5 G4:0.5 C4:0.5 F4:0.5 F4:0.5 F4 G4:0.5 G4:0.5 G4 A4:0.5 A#4:0.5 C5:0.5 F4:0.5 G4:0.5 E4:0.5 F4 F4:0.5 F4:0.5 F4:0.5 F4:0.5 G4 F4 F4:0.5 F4:0.5 F4:0.5 F4:0.5 G4 F4 F4:0.5 F4:0.5 F4 G4:0.5 G4:0.5 G4 A4:0.5 A#4:0.5 C5:0.5 F4:0.5 E4:0.5 F4:0.5 G4:0.5 C4:0.5 F4:0.5 F4:0.5 F4 G4:0.5 G4:0.5 G4 A4:0.5 A#4:0.5 C5:0.5 F4:0.5 G4:0.5 E4:0.5 F4", chords: "F Gm F C F Gm C F F F F F F Gm F C F Gm C F" },
+  { id: "bogrodzi", cat: "xmas", lang: "pl", name: ["Bóg się rodzi", "Bóg się rodzi", "Bóg się rodzi"], bpm: 108, bar: 3, times: 2, from: "pl", notes: "D#4:0.5 D#5:0.5 D#5 D5:0.5 C5:0.5 C5:0.5 C5:0.5 C5 A#4:0.5 G#4:0.5 G4:0.5 A#4:0.5 D#5:0.5 A#4:0.5 G#4:0.5 G4:0.5 G4 F4 r G#4:1.5 F4:0.5 G4:0.5 G#4:0.5 A#4:0.5 A#4:0.5 G4 A#4 G#4:1.5 F4:0.5 G4:0.5 G#4:0.5 A#4:0.5 A#4:0.5 G4 A#4 G#4:1.5 F4:0.5 G4:0.5 G#4:0.5 A#4:0.5 A#4:0.5 G4 A#4 G#4:1.5 F4:0.5 G4:0.5 G#4:0.5 A#4:0.5 D4:0.5 F4 D#4", chords: "D# G# D# D# G# D# G# D# G# D# G# D#" },
+  { id: "dzisiaj", cat: "xmas", lang: "pl", name: ["Dzisiaj w Betlejem", "Dzisiaj w Betlejem", "Dzisiaj w Betlejem"], bpm: 138, bar: 3, from: "pl", notes: "G4 G4:0.5 D4:0.5 G4:0.5 A4:0.5 B4 B4:0.5 A4:0.5 B4:0.5 C5:0.5 D5:0.5 E5:0.5 D5 C5 B4 A4 r G4 G4:0.5 D4:0.5 G4:0.5 A4:0.5 B4 B4:0.5 A4:0.5 B4:0.5 C5:0.5 D5:0.5 E5:0.5 D5 C5 B4 A4 r D5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 G4 G4:0.5 D4:0.5 G4:0.5 B4:0.5 D5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 G4 G4:0.5 D4:0.5 G4:0.5 B4:0.5 C5:0.5 E5:0.5 D5:0.5 C5:0.5 B4:0.5 C5:0.5 C5:0.5 E5:0.5 D5:0.5 C5:0.5 B4:0.5 C5:0.5 D5:0.5 D5:0.5 E5 D5 C5 B4 A4 G4:2 r D5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 G4 G4:0.5 D4:0.5 G4:0.5 B4:0.5 D5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 G4 G4:0.5 D4:0.5 G4:0.5 B4:0.5 C5:0.5 E5:0.5 D5:0.5 C5:0.5 B4:0.5 C5:0.5 C5:0.5 E5:0.5 D5:0.5 C5:0.5 B4:0.5 C5:0.5 D5:0.5 D5:0.5 E5 D5 C5 B4 A4 G4:2", chords: "G G D G G G D G D G D G C C D Am G D G D G C C D Am G" },
+  { id: "aniol", cat: "xmas", lang: "pl", name: ["Anioł pasterzom mówił", "Anioł pasterzom mówił", "Anioł pasterzom mówił"], bpm: 132, bar: 4, from: "pl", notes: "F4 F4 G4 G4 A4 G4 F4:2 C5 C5 D5 D5 C5 B4 C5:2 C5 C5 D5:2 C5 C5 A#4 A#4 A4 A4 G4:2 C5 C5 A#4 A#4 A4 A4 G4:2 C5:2 A4 A#4 A4 G4 F4:2 C5 C5 D5:2 C5 C5 A#4 A#4 A4 A4 G4:2 C5 C5 A#4 A#4 A4 A4 G4:2 C5:2 A4 A#4 A4 G4 F4:2", chords: "F F C C C C F C F F F C C F C F C F" },
+  { id: "przybiezeli", cat: "xmas", lang: "pl", name: ["Przybieżeli do Betlejem", "Przybieżeli do Betlejem", "Przybieżeli do Betlejem"], bpm: 122, bar: 2, times: 2, from: "pl", notes: "D#4:0.5 D4:0.5 D#4:0.5 F4:0.5 G4:0.5 F4:0.5 G4:0.5 G#4:0.5 A#4 C5 A#4:2 D#4:0.5 D4:0.5 D#4:0.5 F4:0.5 G4:0.5 F4:0.5 G4:0.5 G#4:0.5 A#4 C5 A#4:2 D#5 A#4:0.5 A#4:0.5 C5:0.5 A#4:0.5 G#4:0.5 G4:0.5 G#4 G#4:0.5 G#4:0.5 A#4:0.5 G#4:0.5 G4:0.5 F4:0.5 G4 G#4 A#4:2 G4 F4 D#4:2 D#5 A#4:0.5 A#4:0.5 C5:0.5 A#4:0.5 G#4:0.5 G4:0.5 G#4 G#4:0.5 G#4:0.5 A#4:0.5 G#4:0.5 G4:0.5 F4:0.5 G4 G#4 A#4:2 G4 F4 D#4:2", chords: "D# D# A# A# D# D# A# A# D# G# G# A# D# A# D# D# D# G# G# A# D# A# D# D#" },
+  { id: "cisza", cat: "xmas", lang: "pl", name: ["Wśród nocnej ciszy", "Wśród nocnej ciszy", "Wśród nocnej ciszy"], bpm: 100, bar: 2, times: 2, from: "pl", notes: "A#4 C5:0.5 A4:0.5 A#4 F4 D5:0.5 D5:0.5 D#5:0.5 C5:0.5 D5 r A#4 C5:0.5 A4:0.5 A#4 F4 D5:0.5 D5:0.5 D#5:0.5 C5:0.5 D5 r A#4:0.5 D5:0.5 A#4:0.5 D5:0.5 D#5:0.75 C5:0.25 A4:0.5 F4:0.5 A#4:0.5 D5:0.5 A#4:0.5 D5:0.5 D#5:0.75 C5:0.25 A4:0.5 F4:0.5 A#4:0.5 A#4:0.5 C5:0.5 C5:0.5 A#4 r A#4:0.5 D5:0.5 A#4:0.5 D5:0.5 D#5:0.75 C5:0.25 A4:0.5 F4:0.5 A#4:0.5 D5:0.5 A#4:0.5 D5:0.5 D#5:0.75 C5:0.25 A4:0.5 F4:0.5 A#4:0.5 A#4:0.5 C5:0.5 C5:0.5 A#4 r", chords: "A# A# A# A# A# A# A# A# A# D# A# D# A# A# A# D# A# D# A# A#" },
+  { id: "zlobie", cat: "xmas", lang: "pl", name: ["W żłobie leży", "W żłobie leży", "W żłobie leży"], bpm: 116, bar: 3, from: "pl", notes: "D4:0.5 D4:0.5 G4:0.5 A4:0.5 B4 A4:0.5 G4:0.5 A4:0.5 B4:0.5 C5 B4:0.5 C5:0.5 D5 C5 B4:0.5 A4:0.5 G4:2 D4:0.5 D4:0.5 G4:0.5 A4:0.5 B4 A4:0.5 G4:0.5 A4:0.5 B4:0.5 C5 B4:0.5 C5:0.5 D5 C5 B4:0.5 A4:0.5 G4:2 D5:1.5 B4:0.5 C5:0.5 D5:0.5 E5:0.5 D5:0.5 C5:0.5 B4:0.5 C5 C5:1.5 A4:0.5 B4:0.5 C5:0.5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 B4 B4:0.5 C5:0.5 D5 C5 B4:0.5 A4:0.5 G4:2 D5:1.5 B4:0.5 C5:0.5 D5:0.5 E5:0.5 D5:0.5 C5:0.5 B4:0.5 C5 C5:1.5 A4:0.5 B4:0.5 C5:0.5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 B4 B4:0.5 C5:0.5 D5 C5 B4:0.5 A4:0.5 G4:2", chords: "G Am G G G Am G G D C C G G G D C C G G G" },
+  { id: "lulajze", cat: "xmas", lang: "pl", name: ["Lulajże, Jezuniu", "Lulajże, Jezuniu", "Lulajże, Jezuniu"], bpm: 116, bar: 3, times: 2, from: "pl", notes: "A4 A4 A4 A#4 A#4:1.5 A4:0.5 G4 G4 G4 A#4 A4 r F4 F4 F4 G4 G4:1.5 F4:0.5 E4 D4 E4 G4 F4 r C5 C5 C5 D5 D5:1.5 C5:0.5 A#4 A#4 D5 D5 C5 r A4 A4 A4 A#4 A#4:1.5 A4:0.5 G4 C5:1.5 A#4:0.5 A#4 A4 r", chords: "F A# C A# F C C C C A# A# A# F A# C A#" },
+  { id: "malusienki", cat: "xmas", lang: "pl", name: ["Jezus malusieńki", "Jezus malusieńki", "Jezus malusieńki"], bpm: 108, bar: 3, times: 2, from: "pl", notes: "D#5:0.5 D5:0.5 C5 B4:0.5 C5:0.5 D5 G4:2 D#5:0.5 D5:0.5 C5 B4:0.5 C5:0.5 D5 G4:2 F4:0.5 G4:0.5 G#4 G#4 G4:0.5 G#4:0.5 A#4 A#4 C5:0.5 A#4:0.5 G#4 G4 F4 D#4:2 F4:0.5 G4:0.5 G#4 G#4 G4:0.5 G#4:0.5 A#4 A#4 C5:0.5 A#4:0.5 G#4 G4 F4 D#4:2", chords: "Cm G Cm G Fm D# Cm Fm Fm D# Cm Cm" },
+  { id: "chrystus", cat: "xmas", lang: "pl", name: ["Gdy się Chrystus rodzi", "Gdy się Chrystus rodzi", "Gdy się Chrystus rodzi"], bpm: 128, bar: 4, from: "pl", notes: "A4 F#4 D5:1.5 B4:0.5 B4:2 A4 r F#4 F#4 G4:1.5 E4:0.5 E4:2 D4 r A4 F#4 D5:1.5 B4:0.5 B4:2 A4 r F#4 F#4 G4:1.5 E4:0.5 E4:2 D4 r E4 E4 G4 E4 F#4 F#4 A4 F#4 E4 E4 G4 E4 F#4 F#4 A4 F#4 A4:1.5 A4:0.5 A4:2 B4:1.5 B4:0.5 B4:2 C#5:1.5 C#5:0.5 C#5:2 B4 A4 B4 G4 F#4:2 E4:2 D4:3", chords: "D G D A D G D A Em D Em D A G A G D D" },
+  { id: "dzieweczka", cat: "world", lang: "pl", name: ["Szła dzieweczka", "Szła dzieweczka", "Szła dzieweczka"], bpm: 176, bar: 3, from: "pl", notes: "G4:2 C5 E5:2 D5 C5:2 B4 C5 B4 A4 G4:2 G4 E4:2 F4 G4:6 F4:2 F4 D4:2 E4 F4:6 G4:2 G4 E4:2 F4 G4:6 G4:2 C5 E5:2 D5 C5:2 B4 C5 B4 A4 G4:2 G4 E4:2 F4 G4:6 F4:2 F4 D4:2 E4 F4:6 G4:2 G4 E5:2 D5 C5:6 E5 E5:0.5 D5:0.5 C5 E5 E5:0.5 D5:0.5 C5 E5 F5:1.5 E5:0.5 D5:3 D5 D5:0.5 C5:0.5 B4 D5 D5:0.5 C5:0.5 B4 D5 E5:1.5 D5:0.5 C5:3 E5 E5:0.5 D5:0.5 C5 E5 E5:0.5 D5:0.5 C5 E5 F5:1.5 E5:0.5 D5:2 E5 F5 E5 D5 C5 B4 A4 G4 A4 B4 C5:3", chords: "C C C F G C G G F G F F G C G G C C C F G C G G F G F F G C C C C C C G G G G C C C C G Dm F G C" },
+  { id: "krakowiak", cat: "world", lang: "pl", name: ["Krakowiak", "Krakowiak", "Krakowiak"], bpm: 112, bar: 2, pick: 0.5, times: 2, from: "pl", notes: "D5:0.25 C5:0.25 B4:0.5 D5:0.5 F5:0.5 A5:0.5 A5:0.25 G5:0.25 E5 G5:0.5 G5:0.5 A5:0.25 G5:0.25 F5:0.25 E5:0.25 F5:0.25 D5:0.25 C5:0.5 E5 C5:0.5 B4:0.5 D5:0.5 F5:0.5 A5:0.5 A5:0.25 G5:0.25 E5 G5:0.5 G5:0.5 A5:0.25 G5:0.25 F5:0.25 E5:0.25 F5:0.25 D5:0.25 C5:0.5 C5:0.5 C5:0.5 r:0.5 F5:0.5 A5:0.5 C6:0.5 A5:0.5 G5:0.25 F5:0.25 E5 G5:0.5 G5:0.5 A5:0.25 G5:0.25 F5:0.25 E5:0.25 F5:0.25 D5:0.25 C5:0.5 E5 C5:0.5 E5:0.5 A5:0.5 C6:0.5 A5:0.5 A5:0.25 G5:0.25 E5 G5:0.5 G5:0.5 A5:0.25 G5:0.25 F5:0.25 E5:0.25 F5:0.25 D5:0.25 C5:0.5 C5:0.5 C5:0.5", chords: "G C G C G C G C F C G C Am C G C" },
+  { id: "cieszyniok", cat: "world", lang: "pl", name: ["Cieszyniok", "Cieszyniok", "Cieszyniok"], bpm: 132, bar: 3, times: 2, from: "pl", notes: "F4:0.75 F4:0.25 F4:0.5 C4:0.5 F4:0.5 A4:0.5 C5:0.75 C5:0.25 C5:0.5 A4:0.5 D5:0.5 C5:0.5 A#4:0.5 A4:0.5 G4 C5 A4:0.5 A#4:0.5 C5:2 F4:0.75 F4:0.25 F4:0.5 C4:0.5 F4:0.5 A4:0.5 C5:0.75 C5:0.25 C5:0.5 A4:0.5 D5:0.5 C5:0.5 A#4:0.5 A4:0.5 G4 C5 A4:0.5 A#4:0.5 C5:2 D5:0.75 D5:0.25 D5:0.5 E5:0.5 F5:0.5 D5:0.5 C5:0.75 C5:0.25 C5:0.5 A4:0.5 D5:0.5 C5:0.5 A#4:0.75 A4:0.25 G4 C5 A4:0.5 A#4:0.5 C5:2 D5:0.75 D5:0.25 D5:0.5 E5:0.5 F5:0.5 D5:0.5 C5:0.75 C5:0.25 C5:0.5 A4:0.5 D5:0.5 C5:0.5 A#4:0.75 A4:0.25 G4 C5 A4:0.5 G4:0.5 F4:2", chords: "F C C F F C C F A# C Gm F A# C C F" },
+  { id: "plon", cat: "world", lang: "pl", name: ["Plon niesiemy, plon", "Plon niesiemy, plon", "Plon niesiemy, plon"], bpm: 150, bar: 3, times: 2, from: "pl", notes: "A4 C5 C5 D5 C5 A4 C5 A#4 G4 A4 F4:2 A4 C5 C5 D5 C5 A4 C5:0.5 C5:0.5 A#4 G4 A4 F4:2 G4:0.5 G4:0.5 E4 D4 C4 A#4:2 A4:0.5 A4:0.5 G4 G4 F4:3 G4:0.5 G4:0.5 E4 D4 C4 A#4:2 A4:0.5 A4:0.5 G4 G4 F4:3", chords: "F Dm C F F Dm C F C C C F C C C F" },
 ];
 const PC = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, Bb: 10, Eb: 3, Ab: 8, B: 11 };
 const midi = s => { const m = /^([A-G][#b]?)(\d)$/.exec(s); return PC[m[1]] + 12 * (+m[2] + 1); };
 const triad = c => { const m = c.endsWith('m'), r = PC[m ? c.slice(0, -1) : c]; return [r, (r + (m ? 3 : 4)) % 12, (r + 7) % 12]; };
 // Each level: speed of the music, shortest time between two touches (s), chords to play
-const TEMPO = { easy: 1, medium: 1.12, hard: 1.3, expert: 1.5 }, GAP = { easy: 0.3, medium: 0.24, hard: 0.185, expert: 0.148 };   // never slower than the tune
+const TEMPO = { easy: 1, medium: 1.08, hard: 1.18, expert: 1.28, luck: 1.32 }, GAP = { easy: 0.3, medium: 0.24, hard: 0.185, expert: 0.148, luck: 0.148 };   // never slower than the tune
 // …and how often the left hand comes in as tiles while the tune rests or holds a note (s between two, 0: never)
-const FILL = { easy: 0, medium: 0.48, hard: 0.26, expert: 0.19 };
+const FILL = { easy: 0, medium: 0.48, hard: 0.26, expert: 0.19, luck: 0.21 };
 
 // A song and a level → the tiles to touch and the notes that play by themselves, in seconds. Always the same for everybody
 function chart(song, level) {
@@ -184,23 +228,22 @@ function chart(song, level) {
   const rnd = () => ((seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 0x9e3779b9 >>> 0) >>> 8) / 16777216;
   const gap = GAP[level], tiles = [];
   let last = null, col = 1;
-  const beatOn = x => { const k = (((x - pick) % song.bar) + song.bar) % song.bar; return k === 0 || (song.bar === 4 && k === 2); };
+  const beatOn = x => { const k = (((x - pick) % song.bar) + song.bar) % song.bar; return k === 0 || (song.bar === 4 && k === 2) || (song.six && k === 1.5); };
   all.forEach((n, i) => {
     const t = n.b * beat, len = n.d * beat, bar = (n.b - pick) % song.bar === 0, end = i === all.length - 1;
-    if (last && t - last.t < gap - 1e-6) { auto.push({ t, m: n.m, len, v: 0.5 }); return; }
+    if (last && t - last.t < gap - 1e-6) { auto.push({ t, m: n.m, len, v: 0.85 }); return; }
     // the hand follows the tune: up goes right, down goes left; a quick note never falls in the same column twice
     let free = [0, 1, 2, 3].filter(c => c !== col);
     if (last && last.pair >= 0) free = free.filter(c => c !== last.pair);
     const dir = last ? Math.sign(n.m - last.m) : 0, good = dir ? free.filter(c => (c - col) * dir > 0) : free;
     const from = good.length ? good : free, step = last && Math.abs(n.m - last.m) > 4 ? 2 : 1;
     col = from.length > 1 ? from.reduce((a, c) => Math.abs(Math.abs(c - col) - step) + rnd() * 0.7 < Math.abs(Math.abs(a - col) - step) + 0.35 ? c : a) : from[0];
-    const long = len >= { easy: 0.85, medium: 0.68, hard: 0.6, expert: 0.55 }[level], tile = { t, b: n.b, m: n.m, col, len, hold: long ? len - Math.min(0.2, len * 0.22) : 0, pair: -1 };
+    const long = len >= { easy: 0.85, medium: 0.68, hard: 0.6, expert: 0.55, luck: 0.55 }[level], tile = { t, b: n.b, m: n.m, col, len, hold: long ? len - Math.min(0.2, len * 0.22) : 0, pair: -1 };
     tiles.push(tile);
-    const c = chordAt(n.b), two = c && c !== '-' && (end || (level === 'medium' && bar && len >= 0.35) || (level === 'hard' && beatOn(n.b) && len >= 0.24) || (level === 'expert' && Number.isInteger(n.b) && len >= 0.17));
+    const c = chordAt(n.b), two = c && c !== '-' && (end || (level === 'medium' && bar && len >= 0.35) || (level === 'hard' && beatOn(n.b) && len >= 0.24) || (level === 'expert' && Number.isInteger(n.b) && len >= 0.17) || (level === 'luck' && beatOn(n.b) && len >= 0.17));
     if (two) {
-      let m = n.m - 3; const pc = triad(c); while (!pc.includes((m % 12 + 12) % 12)) m--;
       tile.pair = (col + 2) % 4;
-      tiles.push({ ...tile, m, col: tile.pair, pair: col, second: true });
+      tiles.push({ ...tile, m: n.m - 12, col: tile.pair, pair: col, second: true, v: 0.3 });
     }
     last = tile;
   });
@@ -214,13 +257,13 @@ function chart(song, level) {
         const c = chordAt(x), t = x * beat;
         if (!c || c === '-') continue;
         if (t - a.t < gap - 1e-6 || (z && z.t - t < gap - 1e-6)) continue;                   // never two tiles half on top of each other
-        if (a.t + a.hold > t - gap && (a.pair >= 0 || level !== 'expert')) continue;          // a finger is held: only Expert adds tiles, and never to two held fingers
+        if (a.t + a.hold > t - gap && (a.pair >= 0 || !['expert', 'luck'].includes(level))) continue;          // a finger is held: only Expert adds tiles, and never to two held fingers
         const near = z && z.t - t < 0.34 ? [z.col, z.pair] : [], busy = a.t + a.hold > t - 0.16 || t - a.t < 0.3 ? [a.col, a.pair] : [];
         const free = [0, 1, 2, 3].filter(k => !busy.includes(k) && !near.includes(k) && k !== prev);
         if (!free.length) continue;
         const col = free[Math.floor(rnd() * free.length)], pc = triad(c)[[0, 2, 1, 2][turn++ % 4]];
-        let m = 55; while (m % 12 !== pc) m++;
-        tiles.push({ t, b: x, m, col, len: step * beat, hold: 0, pair: -1, second: true, fill: true });
+        let m = 48; while (m % 12 !== pc) m++;
+        tiles.push({ t, b: x, m, col, len: step * beat, hold: 0, pair: -1, second: true, fill: true, v: 0.26 });
         prev = col;
       }
     });
@@ -231,29 +274,71 @@ function chart(song, level) {
     const c = chords[i % chords.length], at = pick + i * song.bar;
     if (c === '-') continue;
     const [r, th, f] = triad(c), low = 36 + r + (r < 4 ? 12 : 0), up = x => { let m = low + 12; while (m % 12 !== x) m++; return m; };
-    const hit = (d, m, l, v) => { if (at + d < beats - 0.01) auto.push({ t: (at + d) * beat, m, len: l * beat, v }); };
+    const soft = { easy: 1, medium: 0.9, hard: 0.75, expert: 0.6, luck: 0.6 }[level], hit = (d, m, l, v) => { if (at + d < beats - 0.01) auto.push({ t: (at + d) * beat, m, len: l * beat, v: v * soft }); };
     if (song.arp) { hit(0, low, 1.4, 0.42); hit(0.5, low + 7, 1.2, 0.34); hit(1, low + 12, 1.4, 0.34); }
+    else if (song.six) { hit(0, low, 1.3, 0.42); hit(1.5, low + 7 > 52 ? low - 5 : low + 7, 1.3, 0.32); [1, 2.5].forEach(d => { hit(d, up(th), 0.5, 0.2); hit(d, up(f), 0.5, 0.2); }); }
     else if (song.bar === 2) { hit(0, low, 0.9, 0.42); [th, f].forEach(x => hit(1, up(x), 0.8, 0.24)); }
     else if (song.bar === 3) { hit(0, low, 2.6, 0.42); [1, 2].forEach(d => { hit(d, up(th), 0.8, 0.24); hit(d, up(f), 0.8, 0.24); }); }
     else { hit(0, low, 1.8, 0.42); hit(2, low + 7 > 52 ? low - 5 : low + 7, 1.8, 0.36); [1, 3].forEach(d => { hit(d, up(th), 0.8, 0.22); hit(d, up(f), 0.8, 0.22); }); }
   }
+  if (level === 'luck') surprise(tiles, rnd, beat);
   auto.sort((a, z) => a.t - z.t);
   return { tiles, auto, end: beats * beat, beats };
 }
 
-// Seven tunes a day, the same for everybody, others the next day. The carols come from December 1st to January 6th
+// "Good luck": now and then a tile with an arrow (swipe that way), and long notes that wander from column to column while the tune goes on
+function surprise(tiles, rnd, beat) {
+  const groups = [...new Set(tiles.map(t => t.t))].map(t => tiles.filter(x => x.t === t)), drop = new Set();
+  let wait = 5;
+  for (let i = 3; i < groups.length - 2; i++) {
+    if (--wait > 0) continue;
+    const lead = groups[i].find(t => !t.second);
+    if (!lead) continue;
+    if (rnd() < 0.42) {                                   // a wandering note: it takes the place of the next notes of the tune
+      let j = i; const way = [];
+      while (j < groups.length - 1 && way.length < 7 && groups[j][0].t - lead.t < 2.3) { const n = groups[j].find(t => !t.second); if (n) way.push(n); j++; }
+      const last = way[way.length - 1];
+      if (way.length < 3 || last.t - lead.t < 0.8) { wait = 1; continue; }
+      let c = lead.col;
+      const path = way.map((n, k) => { if (k) { const to = [c - 1, c + 1].filter(x => x >= 0 && x <= 3); c = to.length > 1 ? to[rnd() < 0.5 ? 0 : 1] : to[0]; } return { t: n.t, m: n.m, col: c, len: n.len }; });
+      groups.slice(i, j).flat().forEach(t => { if (t !== lead) drop.add(t); });
+      Object.assign(lead, { path, pair: -1, hold: Math.max(last.t - lead.t, Math.min(last.t - lead.t + Math.min(0.25, last.len * 0.5), groups[j][0].t - lead.t - 0.13)) });
+      i = j - 1; wait = 5 + Math.floor(rnd() * 5);
+    } else {                                              // an arrow
+      if (lead.hold || groups[i + 1][0].t - lead.t < 0.2) { wait = 1; continue; }
+      groups[i].forEach(t => { if (t !== lead) drop.add(t); });
+      lead.pair = -1;
+      const ways = ['up', 'down', ...(lead.col > 0 ? ['left'] : []), ...(lead.col < 3 ? ['right'] : [])];
+      lead.dir = ways[Math.floor(rnd() * ways.length)];
+      wait = 5 + Math.floor(rnd() * 5);
+    }
+  }
+  const kept = tiles.filter(t => !drop.has(t));
+  tiles.splice(0, tiles.length, ...kept);
+}
+
+// Seven tunes a day, those of the player's language; others the next day. The carols come from December 1st to January 6th.
+// The tune of the day (Daily Challenge) has no words, so it is the same for everybody and the scores can be compared
 const PER_DAY = 7;
-function tunesOf(day) {
-  const n = Math.floor(Date.parse(day + 'T00:00:00Z') / 864e5), pool = d => { const m = new Date(d * 864e5).toISOString().slice(5, 10); return SONGS.filter(s => s.cat !== 'xmas' || m >= '12-01' || m <= '01-06'); };
-  const raw = d => {
-    const list = pool(d), days = Math.floor(list.length / PER_DAY), round = Math.floor(d / days);
-    let a = round * 2654435761 >>> 0;
-    const rnd = () => { a = a + 0x6d2b79f5 >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
-    return { today: list.slice(d % days * PER_DAY, (d % days + 1) * PER_DAY), spare: list.slice(days * PER_DAY) };
+function shuffled(list, seed) {
+  let a = seed * 2654435761 >>> 0;
+  const rnd = () => { a = a + 0x6d2b79f5 >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  list = [...list];
+  for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+  return list;
+}
+const dayNumber = day => Math.floor(Date.parse(day + 'T00:00:00Z') / 864e5);
+const CLASSICS = SONGS.filter(s => s.lang === 'x');
+function dailyTune(day) { const n = dayNumber(day), k = CLASSICS.length; return shuffled(CLASSICS, Math.floor(n / k))[n % k]; }
+function tunesOf(day, lang) {
+  const n = dayNumber(day);
+  const pool = d => {
+    const m = new Date(d * 864e5).toISOString().slice(5, 10), own = SONGS.filter(s => s.lang.split(' ').includes(lang) && (s.cat !== 'xmas' || m >= '12-01' || m <= '01-06'));
+    return own.length < 2 * PER_DAY ? [...own, ...CLASSICS.slice(0, 2 * PER_DAY - own.length)] : own;
   };
-  const { today, spare } = raw(n), before = raw(n - 1).today.map(s => s.id);       // nothing from the day before, as far as possible
-  return today.map(s => before.includes(s.id) ? spare.find(x => !before.includes(x.id) && !today.includes(x)) && spare.splice(spare.findIndex(x => !before.includes(x.id)), 1)[0] || s : s);
+  const raw = d => { const list = pool(d), days = Math.floor(list.length / PER_DAY), all = shuffled(list, Math.floor(d / days)); return { today: all.slice(d % days * PER_DAY, (d % days + 1) * PER_DAY), spare: all.slice(days * PER_DAY) }; };
+  const { today, spare } = raw(n), before = raw(n - 1).today;       // nothing from the day before, as far as possible
+  return today.map(s => { if (!before.includes(s)) return s; const i = spare.findIndex(x => !before.includes(x)); return i < 0 ? s : spare.splice(i, 1)[0]; });
 }
 
 document.body.insertAdjacentHTML('beforeend', `<section id="pn" hidden><div id="pn-stage"><canvas id="pn-canvas"></canvas><button type="button" id="pn-pause"><svg width="18" height="20" viewBox="0 0 18 20" fill="currentColor" aria-hidden="true"><rect width="6" height="20" rx="2"/><rect x="12" width="6" height="20" rx="2"/></svg></button></div>
@@ -286,14 +371,15 @@ function strike1(m,at,len,v){
 
 // ── a run ──
 const cv=byId('pn-canvas'),cx=cv.getContext('2d');let W,H,D,LINE,CW,SH;
-const FALL={easy:1.5,medium:1.18,hard:.9,expert:.72},LATE=.3,EARLY=.45,EXACT={easy:.07,medium:.06,hard:.05,expert:.042},WIDE={easy:.35,medium:.31,hard:.27,expert:.23};       // seconds from the top to the red felt; when a touch still counts
+const FALL={easy:1.5,medium:1.18,hard:.9,expert:.74,luck:.8},LATE=.3,EARLY=.45,ABOVE={easy:.2,medium:.17,hard:.14,expert:.115,luck:.125},EXACT={easy:.09,medium:.08,hard:.07,expert:.06,luck:.065},WIDE={easy:.35,medium:.31,hard:.27,expert:.23,luck:.24};      // perfect from ABOVE seconds before the line to EXACT seconds after it
+       // seconds from the top to the red felt; when a touch still counts
 let U=400,song,ch,G=null,raf,lv='medium',entry=false;
 function size(){const w=innerWidth,h=innerHeight,sw=w;byId('pn-stage').style.width=sw+'px';W=sw;H=h;D=Math.min(devicePixelRatio||1,2);cv.width=W*D;cv.height=H*D;LINE=H*.75;CW=W/4;U=Math.min(W,540);SH=Math.min(H*.19,CW*1.7,ch?ch.near*LINE/FALL[lv]-5:1e9)}
 function start(s){
   song=s;lv=lateDay||dailyMode?'medium':level;ch=chart(s,lv);const T=[...new Set(ch.tiles.map(t=>t.t))];ch.near=T.reduce((a,t,i)=>i?Math.min(a,t-T[i-1]):a,9);wake();size();      // near: every tile of a tune has the same height, and none reaches the next one
 moved();
-  G={t0:0,now:-2.4,last:0,run:false,auto:0,sum:0,total:ch.tiles.reduce((a,t)=>a+(t.hold?1.5:1),0),combo:0,max:0,ok:0,great:0,miss:0,say:null,down:{},keys:[0,0,0,0],shown:0};
-  ch.tiles.forEach((t,i)=>{t.st=0;t.at=0;const x=ch.tiles.slice(i+1).find(z=>z.col===t.col&&z.t>t.t);t.room=x?x.t-t.t-t.hold:9;const z=ch.tiles.slice(i+1).find(z=>z.t>=t.t+t.hold-1e-6&&z.t>t.t);t.next=z?z.t-t.t:9});
+  G={t0:0,now:-2.4,last:0,run:false,auto:0,sum:0,total:ch.tiles.reduce((a,t)=>a+(t.hold?1.5:1),0),combo:0,max:0,ok:0,great:0,miss:0,say:null,down:{},swipe:{},at:{},keys:[0,0,0,0],shown:0};
+  ch.tiles.forEach((t,i)=>{t.st=0;t.at=0;const x=ch.tiles.slice(i+1).find(z=>z.col===t.col&&z.t>t.t);t.room=x?x.t-t.t-t.hold:9;const z=ch.tiles.slice(i+1).find(z=>z.t>=t.t+t.hold-1e-6&&z.t>t.t);t.next=z?z.t-t.t:9;t.k=0;t.off=0});
   play.hidden=false;hold.hidden=true;byId('pn-name').textContent=nameOf(s);
   if(!entry){history.pushState({piano:true},'');entry=true}
   go()}
@@ -302,10 +388,12 @@ function stop(){if(!G||!G.run)return;G.run=false;cancelAnimationFrame(raf);for(c
 const points=()=>Math.round(10000*G.sum/G.total);
 function tick(ms){
   if(!G.run)return;
-  G.now+=Math.min(.1,(ms-G.last)/1000);G.last=ms;const n=G.now;
+  const dt=Math.min(.1,(ms-G.last)/1000);G.now+=dt;G.last=ms;const n=G.now;
   while(G.auto<ch.auto.length&&ch.auto[G.auto].t<n+.06){const a=ch.auto[G.auto++];strike(a.m,(ac?ac.currentTime:0)+Math.max(0,a.t-n),a.len,a.v)}
   for(const t of ch.tiles){
     if(t.st===0&&n>t.t+LATE){t.st=3;t.at=n;G.miss++;G.combo=0;G.say={w:W4().miss,at:n,c:'#a8242f'}}
+    if(t.st===4&&n-t.at>.45){for(const k in G.swipe)if(G.swipe[k]===t)delete G.swipe[k];lose(t)}
+    if(t.st===1&&t.path)follow(t,n,dt);
     if(t.st===1&&n>=t.t+t.hold)letGo(t,true)}
   draw();
   if(n>ch.end+1.3)return finish();
@@ -314,20 +402,38 @@ function press(id,col,y){
   if(!G||!G.run)return;if(ac&&ac.state!=='running')ac.resume().catch(()=>{});const n=G.now;G.keys[col]=n;
   let t=null;for(const x of ch.tiles)if(x.st===0&&x.col===col&&n>x.t-EARLY&&n<=x.t+LATE&&(!t||x.t<t.t))t=x;
   if(!t&&y!==undefined){const v=LINE/FALL[lv];t=ch.tiles.find(x=>x.st===0&&x.col===col&&x.box&&y>=x.box[0]-14&&y<=x.box[1]+14)||null;if(t&&ch.tiles.some(x=>x.st===0&&x.col===col&&x.t<t.t))t=null}
-  if(!t){if(n>0){G.combo=0;G.sum=Math.max(0,G.sum-(lv==='expert'?.5:lv==='hard'?.35:.25))}return}          // a key with no tile: a few points less
-  const e=Math.abs(n-t.t),acc=Math.max(.35,1-Math.max(0,e-EXACT[lv])/WIDE[lv]*.65),h=strike(t.m,ac?ac.currentTime:0,t.hold?0:Math.max(.25,t.len),t.second?.62:.95);
+  if(!t){if(n>0){G.combo=0;G.sum=Math.max(0,G.sum-(lv==='expert'||lv==='luck'?.5:lv==='hard'?.35:.25))}return}          // a key with no tile: a few points less
+  if(t.dir){t.st=4;t.at=n;t.from=null;G.swipe[id]=t;return}             // an arrow: the finger still has to slide
+  touch(t,n,id)}
+function touch(t,n,id){
+  const d=n-t.t,e=Math.max(0,d<0?-d-ABOVE[lv]:d-EXACT[lv]),acc=Math.max(.35,1-e/WIDE[lv]*.65),h=strike(t.m,ac?ac.currentTime:0,t.path?t.path[0].len:t.hold?0:Math.max(.25,t.len),t.v||.95);
   G.sum+=acc;G.combo++;G.max=Math.max(G.max,G.combo);acc>.86?G.great++:G.ok++;t.st=t.hold?1:2;t.at=n;t.voice=h;
   G.say={w:acc>.86?W4().perfect:acc>.62?W4().good:n<t.t?W4().early:W4().late,at:n,c:acc>.86?'#b86a00':'#5d5648'};
-  if(t.hold)G.down[id]=t;buzz(8)}
+  if(t.path){t.k=1;t.off=0}if(t.hold)G.down[id]=t;buzz(8)}
+function lose(t){t.st=3;t.at=G.now;G.miss++;G.combo=0;G.say={w:W4().miss,at:G.now,c:'#a8242f'}}
+// a finger moves: an arrow tile wants a slide that way, a wandering note wants the finger to stay on it
+function slide(id,x,y){
+  if(!G||!G.run)return;G.at[id]=x;const t=G.swipe[id];if(!t)return;
+  if(!t.from){t.from=[x,y];return}
+  const dx=x-t.from[0],dy=y-t.from[1],far=Math.max(18,Math.min(34,CW*.2));if(Math.max(Math.abs(dx),Math.abs(dy))<far)return;
+  delete G.swipe[id];const way=Math.abs(dx)>Math.abs(dy)?dx<0?'left':'right':dy<0?'up':'down';way===t.dir?touch(t,t.at,id):lose(t)}
+const whereIs=(t,n)=>{const p=t.path;let k=1;while(k<p.length-1&&n>p[k].t)k++;const a=p[k-1],b=p[k],q=Math.max(0,Math.min(1,(n-a.t)/(b.t-a.t)));return(a.col+(b.col-a.col)*q*q*(3-2*q)+.5)*CW};
+function follow(t,n,dt){
+  const id=Object.keys(G.down).find(k=>G.down[k]===t),x=G.at[id],on=x===undefined||Math.abs(x-whereIs(t,n))<CW*.8;
+  t.off=on?Math.max(0,t.off-dt):t.off+dt;
+  while(t.k<t.path.length&&n>=t.path[t.k].t){const p=t.path[t.k++];if(on||t.off<.12){strike(p.m,ac?ac.currentTime:0,p.len,.95)}}
+  if(t.off>.3){delete G.down[id];letGo(t,false)}}
+
 function letGo(t,full){if(t.st!==1)return;const part=full?1:Math.max(0,Math.min(1,(G.now-t.t)/t.hold));G.sum+=.5*(part>.85?1:part);t.st=2;t.at=G.now;t.part=part;t.voice?.off()}
-function release(id){const t=G?.down[id];if(t){delete G.down[id];letGo(t,false)}}
+function release(id){if(!G)return;delete G.at[id];const s=G.swipe[id];if(s){delete G.swipe[id];lose(s)}const t=G.down[id];if(t){delete G.down[id];letGo(t,false)}}
 
 // ── drawing ──
 const rr=(x,y,w,h,r)=>{cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)};
 function key(t,n,v){
+  if(t.path)return ribbon(t,n,v);
   const x=t.col*CW+3,w=CW-6,h=t.hold?Math.max(SH,Math.min(t.hold*v+SH*.5,t.next*v-5)):SH,y=LINE+SH*.5+(n-t.t)*v-h;
   t.box=[y,y+h];if(y>H||y+h<-4)return;
-  let lit=0,a=1;if(t.st===1)lit=1;if(t.st===2){const q=(n-t.at)/.38;if(q>=1)return;lit=1;a=1-q}if(t.st===3){a=Math.max(.16,1-(n-t.at)/.3)}
+  let lit=0,a=1;if(t.st===1||t.st===4)lit=1;if(t.st===2){const q=(n-t.at)/.38;if(q>=1)return;lit=1;a=1-q}if(t.st===3){a=Math.max(.16,1-(n-t.at)/.3)}
   cx.globalAlpha=a;
   cx.fillStyle='rgba(60,45,20,.18)';rr(x+2,y+5,w,h,7);cx.fill();
   cx.fillStyle='#131318';rr(x,y,w,h,[4,4,8,8]);cx.fill();
@@ -335,6 +441,19 @@ function key(t,n,v){
   cx.fillStyle='rgba(255,255,255,.2)';rr(ix+iw*.1,y+10,iw*.07,Math.max(4,ih-22),3);cx.fill();
   if(t.hold){cx.fillStyle='#ffb52e';rr(x+w/2-2,y+18,4,Math.max(2,ih-44),2);cx.fill();cx.beginPath();cx.arc(x+w/2,y+ih-18,w*.11,0,7);cx.fill()}
   if(lit){cx.save();rr(x,y,w,h,[4,4,8,8]);cx.clip();const top=t.hold&&t.st===1?LINE-26-(calm?0:Math.sin(n*9)*4):y,lg=cx.createLinearGradient(0,top,0,t.hold?LINE+SH*.5:y+h);lg.addColorStop(0,'#ffe9b0');lg.addColorStop(1,'#ffb52e');cx.fillStyle=lg;cx.fillRect(x,top,w,y+h-top+4);cx.restore()}
+  if(t.dir)arrow(x+w/2,y+h*.47,Math.min(w,h)*.3,t.dir,lit?'#16161c':'#ffb52e');
+  cx.globalAlpha=1}
+function arrow(x,y,r,dir,c){cx.save();cx.translate(x,y);cx.rotate({up:0,right:Math.PI/2,down:Math.PI,left:-Math.PI/2}[dir]);cx.beginPath();cx.moveTo(0,r);cx.lineTo(0,-r*.8);cx.moveTo(-r*.72,-r*.15);cx.lineTo(0,-r);cx.lineTo(r*.72,-r*.15);cx.strokeStyle=c;cx.lineWidth=r*.36;cx.lineCap=cx.lineJoin='round';cx.stroke();cx.restore()}
+// a note that wanders: a ribbon to follow with the finger
+function ribbon(t,n,v){
+  const y=s=>LINE+(n-s)*v,end=t.t+t.hold;t.box=[y(t.t)-SH/2,y(t.t)+SH/2];if(y(end)>H||y(t.t)+SH<0)return;
+  let a=1;if(t.st===2){a=1-(n-t.at)/.38;if(a<=0)return}if(t.st===3)a=Math.max(.16,1-(n-t.at)/.3);cx.globalAlpha=a;
+  const line=(s0,s1)=>{cx.beginPath();const N=Math.max(2,Math.ceil((s1-s0)*40));for(let i=0;i<=N;i++){const s=s0+(s1-s0)*i/N;i?cx.lineTo(whereIs(t,s),y(s)):cx.moveTo(whereIs(t,s),y(s))}},wide=Math.min(CW*.56,110);
+  cx.lineCap=cx.lineJoin='round';line(t.t,end);cx.strokeStyle='#131318';cx.lineWidth=wide;cx.stroke();cx.strokeStyle='#33333e';cx.lineWidth=wide*.76;cx.stroke();
+  if(t.st===1||t.st===2){line(t.t,Math.max(t.t+.01,Math.min(end,t.st===1?n:end)));cx.strokeStyle='#ffc75a';cx.lineWidth=wide*.86;cx.stroke()}
+  line(t.t,end);cx.strokeStyle='#ffb52e';cx.lineWidth=4;cx.stroke();cx.fillStyle='#ffb52e';for(const p of t.path)if(p.t>n||t.st!==1){cx.beginPath();cx.arc(whereIs(t,p.t),y(p.t),wide*.13,0,7);cx.fill()}
+  if(t.st===0||t.st===3){const X=whereIs(t,t.t),w=CW-6;cx.fillStyle='#131318';rr(X-w/2,y(t.t)-SH/2,w,SH,8);cx.fill();cx.fillStyle='#33333e';rr(X-w*.39,y(t.t)-SH/2+4,w*.78,SH-Math.min(16,SH*.13)-4,5);cx.fill();cx.fillStyle='#ffb52e';cx.beginPath();cx.arc(X,y(t.t),wide*.24,0,7);cx.fill()}
+  if(t.st===1){const X=whereIs(t,n);cx.fillStyle='rgba(255,181,46,.35)';cx.beginPath();cx.arc(X,LINE,wide*.8,0,7);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(X,LINE,wide*.34,0,7);cx.fill()}
   cx.globalAlpha=1}
 function star(x,y,r,on){cx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath();cx.fillStyle=on?'#ffb52e':'#d2ccbd';cx.fill()}
 const STARS=[.5,.75,.92],starsOf=p=>STARS.filter(s=>p>=s*10000).length;
@@ -346,7 +465,8 @@ function draw(){
   cx.fillStyle='#ddd6c7';for(let c=1;c<4;c++)cx.fillRect(c*CW-.5,0,1,H);
   for(const t of ch.tiles)if(t.t<n+FALL[lv]+1&&t.t+t.hold>n-1.4)key(t,n,v);
   // the red line: touch when a tile crosses it
-  cx.fillStyle='rgba(168,36,47,.16)';cx.fillRect(0,LINE-7,W,14);cx.fillStyle='#d3202f';cx.fillRect(0,LINE-2.500,W,5);
+  const zone=ABOVE[lv]*v,zg=cx.createLinearGradient(0,LINE-zone,0,LINE);zg.addColorStop(0,'rgba(211,32,47,0)');zg.addColorStop(1,'rgba(211,32,47,.2)');cx.fillStyle=zg;cx.fillRect(0,LINE-zone,W,zone);
+  cx.fillStyle='#d3202f';cx.fillRect(0,LINE-2.500,W,5);
   // score
   const p=points();G.shown+=(p-G.shown)*.25;const top=Math.max(14,H*.02),bw=W-90;cx.fillStyle='rgba(251,249,244,.9)';cx.fillRect(0,0,W,top+30);
   cx.fillStyle='#ddd6c7';rr(18,top+8,bw,8,4);cx.fill();cx.fillStyle='#ffb52e';rr(18,top+8,Math.max(8,bw*Math.min(1,G.shown/10000)),8,4);cx.fill();STARS.forEach(s=>star(18+bw*s,top+12,11,p>=s*10000));
@@ -374,13 +494,14 @@ function finish() {
 }
 const starRow = k => '<span class="stars" aria-label="' + k + '/3">' + [0, 1, 2].map(i => i < k ? '<i>★</i>' : '★').join('') + '</span>';
 const ICO = '<svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor" aria-hidden="true"><path d="M1 1.800v14.400a1.200 1.200 0 0 0 1.800 1L15 10a1.200 1.200 0 0 0 0-2L2.800.8A1.200 1.200 0 0 0 1 1.800Z"/></svg>';
-let ofDay = null, today = tunesOf(getDailyDateStr());
+let ofDay = null, today = [];
 const scoreEl = byId('score-el');
 function list() {
   const l = ofDay ? 'medium' : level;
+  today = tunesOf(getDailyDateStr(), lang);
   boardEl.innerHTML = ofDay
     ? `<div class="today"><p>${W4().today}</p><h2>${nameOf(ofDay)}</h2><button type="button" class="song" data-s="${ofDay.id}">${ICO} ${W4().go}</button><p style="max-width:380px">${W4().how}</p></div>`
-    : today.map(s => { const p = best[s.id + '-' + l] || 0; return `<button type="button" class="song" data-s="${s.id}"><span class="go">${ICO}</span><span class="n"><b>${nameOf(s)}</b><small>${[s.by || (s.cat === 'xmas' ? W4().cat.xmas : s.from ? W4().from[s.from] : W4().cat[s.cat]), p ? fmtValue(p) : Math.round(chart(s, l).end) + ' s'].join(' · ')}</small></span>${starRow(starsOf(p))}</button>`; }).join('') + `<p class="more">${W4().more}</p>`;
+    : today.map(s => { const p = best[s.id + '-' + l] || 0; return `<button type="button" class="song" data-s="${s.id}"><span class="go">${ICO}</span><span class="n"><b>${nameOf(s)}</b><small>${[s.by || (s.cat === 'xmas' ? W4().cat.xmas : s.from ? W4().from[s.from] : W4().cat[s.cat]), p ? fmtValue(p) : Math.round(chart(s, l).end) + ' s'].join(' · ')}</small></span>${starRow(starsOf(p))}</button>`; }).join('') + `<p class="more">${l === "luck" ? W4().luck : W4().more}</p>`;
   thirdEl.textContent = today.reduce((a, s) => a + starsOf(best[s.id + '-' + l] || 0), 0) + '/' + today.length * 3;
   hold.querySelector('h3').textContent = t('pause'); byId('pn-quit').textContent = W4().list; byId('pn-resume').textContent = t('resume');
   byId('pn-pause').setAttribute('aria-label', t('pause')); cv.setAttribute('aria-label', mine('boardName')); again.textContent = t('replay');
@@ -395,19 +516,20 @@ byId('pn-pause').addEventListener('click', stop);
 byId('pn-resume').addEventListener('click', () => { hold.hidden = true; wake(); go(); });
 byId('pn-quit').addEventListener('click', quit);
 addEventListener('popstate', () => { if (entry && !play.hidden) { entry = false; quit(); } });       // the phone's Back button: back to the tunes
-cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) { /* fine */ } const r = cv.getBoundingClientRect(); press('p' + e.pointerId, Math.max(0, Math.min(3, Math.floor((e.clientX - r.left) / CW))), e.clientY - r.top); });
+cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) { /* fine */ } const r = cv.getBoundingClientRect(), id = 'p' + e.pointerId; if (G) G.at[id] = e.clientX - r.left; press(id, Math.max(0, Math.min(3, Math.floor((e.clientX - r.left) / CW))), e.clientY - r.top); slide(id, e.clientX - r.left, e.clientY - r.top); });
+cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); for (const x of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) slide('p' + e.pointerId, x.clientX - r.left, x.clientY - r.top); });
 for (const k of ['pointerup', 'pointercancel']) cv.addEventListener(k, e => release('p' + e.pointerId));
 cv.addEventListener('contextmenu', e => e.preventDefault());
 const KEYS = { d: 0, f: 1, j: 2, k: 3 };
-addEventListener('keydown', e => { if (e.repeat || !G) return; const c = KEYS[e.key.toLowerCase()]; if (c !== undefined) press(e.key.toLowerCase(), c); else if (e.key === 'Escape') stop(); });
+addEventListener('keydown', e => { if (e.repeat || !G) return; const c = KEYS[e.key.toLowerCase()]; if (c !== undefined) { const id = e.key.toLowerCase(); press(id, c); const t = G.swipe[id]; if (t) { delete G.swipe[id]; touch(t, t.at, id); } } else if (e.key === 'Escape') stop(); });
 addEventListener('keyup', e => release(e.key.toLowerCase()));
 document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
 addEventListener('resize', () => { if (G) { size(); if (!G.run) draw(); } });
 setTimeout(warm, 2600);
-window.PIANO = { chart, tunesOf, get G() { return G; }, get ch() { return ch; }, start, press, release, SONGS };
+window.PIANO = { chart, tunesOf, dailyTune, get G() { return G; }, get ch() { return ch; }, start, press, release, slide, whereIs, SONGS };
 
 startKit({
-  begin(seed, daily) { const pick = tunesOf(lateDay || getDailyDateStr()); today = tunesOf(getDailyDateStr()); ofDay = daily ? pick[seed % pick.length] : null; scoreEl.textContent = '0'; list(); },
+  begin(seed, daily) { ofDay = daily ? dailyTune(lateDay || getDailyDateStr()) : null; scoreEl.textContent = '0'; list(); },
   save: () => null,
   restore: () => false,
   relabel: list,
