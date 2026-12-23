@@ -24,10 +24,13 @@ body .tile{--edge:linear-gradient(140deg,var(--c),rgba(255,255,255,.25) 45%,var(
 main{flex:1;min-height:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:12px;padding:14px 14px max(14px,env(safe-area-inset-bottom));width:100%;max-width:1120px;margin:auto}
 .brand{display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1.6vh,28px);padding:2px 4px}
 h1 span{white-space:nowrap}h1{margin:0;font-size:clamp(20px,min(7.1vw,4.7vh),50px);line-height:.98;font-weight:700;letter-spacing:-.01em}
-.blob{width:clamp(44px,9.6vh,120px);aspect-ratio:1;padding:0;border-radius:58% 42% 55% 45%/52% 56% 44% 48%;background:radial-gradient(circle at 32% 26%,#fff 0 9%,transparent 11%),radial-gradient(circle at 40% 30%,#ff9fd0,#ff2f92 60%,#c4006a);animation:wob 3.4s ease-in-out infinite;position:relative}
-.blob::after{content:'';position:absolute;left:32%;top:46%;width:36%;height:20%;background:radial-gradient(circle at 14% 40%,#2a0020 0 17%,transparent 19%),radial-gradient(circle at 86% 40%,#2a0020 0 17%,transparent 19%)}
-@keyframes wob{0%,100%{border-radius:58% 42% 55% 45%/52% 56% 44% 48%;transform:scale(1.03,.97)}50%{border-radius:44% 56% 43% 57%/56% 46% 54% 44%;transform:scale(.97,1.04)}}
-.blob.sq{animation:sq .6s ease-out}@keyframes sq{20%{transform:scale(1.35,.62)}45%{transform:scale(.8,1.25)}70%{transform:scale(1.1,.9)}}
+.blob{width:clamp(56px,12vh,150px);padding:0;align-self:flex-start;margin-left:-3px}
+.blob svg{display:block;width:100%;overflow:visible}
+.blob .jelly{transform-box:fill-box;transform-origin:50% 100%;animation:wob 3.4s ease-in-out infinite}
+.blob .eyes{transform-box:fill-box;transform-origin:50% 55%;animation:blink 4.6s infinite}
+.blob .shade{transform-box:fill-box;transform-origin:center}
+@keyframes wob{0%,100%{transform:scale(1.03,.97) skewX(0)}30%{transform:scale(.98,1.03) skewX(-2deg)}65%{transform:scale(1.02,.98) skewX(2deg)}}
+@keyframes blink{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}
 /* discreet language switch: a drop of jelly slides under the chosen language */
 .lang{position:relative;display:grid;grid-template-columns:repeat(3,38px);align-self:flex-start;margin-left:-4px}
 .lang::before{content:'';position:absolute;inset:8px 0;border-radius:14px;background:rgba(255,255,255,.07)}
@@ -61,7 +64,15 @@ text{font-family:Fredoka,sans-serif;font-weight:700;text-anchor:middle;fill:var(
 </style></head><body>
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
 <main>
-<div class="brand"><button class="blob" id="blob" aria-label="Squish the blob"></button><h1>Wobble <span>Brain Games</span></h1>
+<div class="brand"><button class="blob" id="blob" aria-label="Squish the blob"><svg viewBox="30 40 570 560" aria-hidden="true">
+<defs><linearGradient id="bd" x1=".42" y1="0" x2=".56" y2="1"><stop offset="0" stop-color="#c4f0ff"/><stop offset=".5" stop-color="#77c5f8"/><stop offset="1" stop-color="#3b86dc"/></linearGradient><radialGradient id="bl"><stop offset="0" stop-color="#ff6292" stop-opacity=".5"/><stop offset="1" stop-color="#ff6292" stop-opacity="0"/></radialGradient></defs>
+<ellipse class="shade" cx="316" cy="552" rx="284" ry="42" fill="#05d9e8" opacity=".26"/>
+<g class="jelly"><path fill="url(#bd)" d="M285 62C345 62 400 95 450 148 500 200 545 240 565 285 582 325 585 350 572 385 555 430 525 462 490 472L250 522C180 535 120 520 85 475 55 440 50 400 55 360 65 290 85 220 130 155 175 90 230 62 285 62Z"/>
+<path d="M66 432C92 490 140 510 205 500L468 455C515 445 552 412 572 370" fill="none" stroke="#bef0ff" stroke-opacity=".38" stroke-width="13" stroke-linecap="round"/>
+<path d="M106 256C150 190 225 150 320 154" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="18" stroke-linecap="round"/><ellipse cx="370" cy="158" rx="15" ry="12" fill="#fff" opacity=".92"/>
+<ellipse cx="222" cy="310" rx="42" ry="26" fill="url(#bl)"/><ellipse cx="435" cy="263" rx="42" ry="26" fill="url(#bl)"/>
+<g class="eyes"><circle cx="235" cy="256" r="30" fill="#151a4d"/><circle cx="396" cy="220" r="31" fill="#151a4d"/><g fill="#fff"><circle cx="245" cy="243" r="9"/><circle cx="224" cy="268" r="4.5"/><circle cx="403" cy="206" r="9"/><circle cx="386" cy="233" r="4.5"/></g></g>
+<path id="smile" d="M291 260Q328 288 355 249" fill="none" stroke="#2b2f86" stroke-width="9" stroke-linecap="round"/></g></svg></button><h1>Wobble <span>Brain Games</span></h1>
 <div class="lang" id="lang" role="group" aria-label="Language"><i></i><button data-l="pl" lang="pl" aria-label="Polski">PL</button><button data-l="fr" lang="fr" aria-label="Français">FR</button><button data-l="en" lang="en" aria-label="English">EN</button></div></div>
 </main>
 <script>{
@@ -109,7 +120,12 @@ $$('.tile').forEach((t,i)=>{
  t.addEventListener('pointermove',lean);
  for(const n of['pointerleave','pointercancel'])t.addEventListener(n,rest);t.addEventListener('pointerup',()=>t.style.removeProperty('--sc'));
  t.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||calm)return;e.preventDefault();if(leaving)return;leaving=true;play(t);busy=Date.now();setTimeout(()=>{ting(G[i][4]*1.5,.07);buzz([8,40,14])},620);setTimeout(()=>location.href=t.href,900)})});
-$('#blob').onclick=()=>{const b=$('#blob');b.classList.remove('sq');void b.offsetWidth;b.classList.add('sq');ting(330);buzz(18)};$('#blob').addEventListener('animationend',e=>e.animationName==='sq'&&e.target.classList.remove('sq'));
+// a poke: he flattens, springs up, closes his eyes and grins, then settles
+$('#blob').onclick=()=>{const q=c=>$('#blob '+c);ting(330);buzz(18);if(calm||!q('svg').animate)return;
+ q('.jelly').animate([{transform:'none'},{transform:'scale(1.34,.56)',offset:.13},{transform:'translateY(-14px) scale(.87,1.16)',offset:.32},{transform:'scale(1.22,.74)',offset:.5},{transform:'scale(.9,1.13) skewX(-4deg)',offset:.66},{transform:'scale(1.07,.94) skewX(3deg)',offset:.82},{transform:'none'}],{duration:900,easing:'ease-out'});
+ q('.shade').animate([{transform:'none'},{transform:'scale(1.12)',offset:.13},{transform:'scale(.62)',offset:.32},{transform:'scale(1.08)',offset:.5},{transform:'none'}],{duration:900});
+ q('.eyes').animate([{transform:'none'},{transform:'scaleY(.1)',offset:.1},{transform:'scaleY(.1)',offset:.55},{transform:'none',offset:.68},{transform:'none'}],{duration:900});
+ q('#smile').animate([{strokeWidth:9},{strokeWidth:15,offset:.3},{strokeWidth:9}],{duration:900})};
 langs.forEach((b,i)=>b.onclick=()=>{if(b.dataset.l===lang)return;setLang(b.dataset.l,true);ting(440+i*110,.06);buzz(8);busy=Date.now();try{localStorage.setItem('sudoku-lang',lang)}catch{}});   // Sudoku opens in the same language
 // the tiles take turns to come alive while nobody touches them
 let n=0;setInterval(()=>{if(!document.hidden&&Date.now()-busy>4000)play($$('.tile')[n++%5])},2600);
