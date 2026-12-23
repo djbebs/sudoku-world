@@ -1,3 +1,29 @@
+// splash: when a page is opened (not from another page of the site), its icon stays for a moment with a loading bar. The bar is only
+// decoration: nothing waits for it, no clock runs under it, and a tap skips it.
+const splashTime = (() => {
+  const script = document.currentScript, kind = performance.getEntriesByType('navigation')[0]?.type;
+  if (document.referrer.startsWith(new URL('./', location).href) || kind === 'reload' || kind === 'back_forward' || new URLSearchParams(location.search).has('emulator')) return 0;
+  const time = 1900, icon = script.dataset.icon, box = document.createElement('div');
+  box.id = 'splash';
+  box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = `<style>
+#splash{position:fixed;inset:0;padding-top:38px;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0d0d1a;transition:opacity .3s,visibility .3s;touch-action:none}
+#splash.end{opacity:0;visibility:hidden}
+#splash img{width:min(44vw,190px);aspect-ratio:1;border-radius:${icon.includes('/icon-') ? '23%' : 0};transition:transform .3s ease-in;animation:splash-jelly 1.5s ease-in-out}
+#splash.end img{transform:scale(1.25)}
+#splash div{width:min(44vw,190px);height:8px;margin-top:30px;border-radius:8px;background:rgba(255,255,255,.13);overflow:hidden}
+#splash i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#05d9e8,#7700ff,#ff00aa);transform-origin:left;animation:splash-bar ${time - 150}ms linear both}
+@keyframes splash-bar{0%{transform:scaleX(.03)}18%{transform:scaleX(.3)}34%{transform:scaleX(.38)}52%{transform:scaleX(.7)}72%{transform:scaleX(.8)}90%{transform:scaleX(.97)}100%{transform:none}}
+@keyframes splash-jelly{0%,30%,100%{transform:none}45%{transform:scale(1.09,.91)}60%{transform:scale(.95,1.06)}75%{transform:scale(1.03,.97)}88%{transform:scale(.99,1.01)}}
+@media(prefers-reduced-motion:reduce){#splash img{animation:none}#splash.end img{transform:none}}
+</style><img alt="" src="${icon}"><div><i></i></div>`;
+  document.documentElement.append(box);
+  const end = () => { box.classList.add('end'); setTimeout(() => box.remove(), 320); };
+  const timer = setTimeout(end, time);
+  box.addEventListener('pointerdown', e => { e.stopPropagation(); clearTimeout(timer); end(); });
+  return time;
+})();
+
 // install.js — "Add the icon" card of the landing page and of each game (Sudoku has its own, in sudoku.html).
 // It comes back each time a page is opened, until the icon is added. Where the browser gives no direct button (small window inside
 // another app, iPhone…), "Add" explains the steps. The landing page (data-hub) is opened again after every game, so there the card
@@ -52,14 +78,14 @@
     ok.textContent = t.ok;
     ok.onclick = close;
   }
-  const begin = () => { button(); if (phone) setTimeout(show, 900); };
+  const begin = () => { button(); if (phone) setTimeout(show, Math.max(900, splashTime + 600 - performance.now())); };
   addEventListener('load', begin);
   addEventListener('pageshow', e => { if (e.persisted) begin(); });   // back to a page the browser kept
   addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
     prompt = e;
     if (read(key) === 'added') save('');   // the browser offers it again: the icon was removed from the phone
-    if (document.readyState === 'complete') { button(); show(); }
+    if (document.readyState === 'complete' && !document.getElementById('splash')) { button(); show(); }
   });
   addEventListener('appinstalled', () => { save('added'); hide(); button(); });
   document.addEventListener('click', e => { if (e.target.closest('#add-icon')) show(true); });
