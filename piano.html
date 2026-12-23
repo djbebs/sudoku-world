@@ -214,16 +214,35 @@ const TEMPO = { easy: 1, medium: 1.08, hard: 1.18, expert: 1.28, luck: 1.32 }, G
 // …and how often the left hand comes in as tiles while the tune rests or holds a note (s between two, 0: never)
 const FILL = { easy: 0, medium: 0.48, hard: 0.26, expert: 0.19, luck: 0.21 };
 
+// The left hand's chords, two to a bar in 4/4. A chord written for the whole bar gives way where the tune clearly asks for another one
+const harmonies = {};
+function harmony(song, tune, beats) {
+  if (harmonies[song.id]) return harmonies[song.id];
+  const given = song.chords.split(' '), pick = song.pick || 0, step = song.bar === 4 ? 2 : song.six ? 1.5 : song.bar, out = [];
+  const minor = given[given.length - 1].endsWith('m'), home = PC[given[given.length - 1].replace('m', '')] ?? 0, name = r => Object.keys(PC).find(k => PC[k] === (home + r) % 12);
+  const family = [...new Set([...given.filter(c => c !== '-'), ...(minor ? [[0, 'm'], [5, 'm'], [7, ''], [3, ''], [8, ''], [10, '']] : [[0, ''], [5, ''], [7, ''], [2, 'm'], [9, 'm']]).map(([r, m]) => name(r) + m)])];
+  for (let i = 0; pick + i * step < beats - 0.01; i++) {
+    const c = given[Math.floor(i * step / song.bar + 1e-6) % given.length], from = pick + i * step, to = from + step;
+    if (c === '-') { out.push(c); continue; }
+    const heard = tune.map(n => ({ pc: n.m % 12, w: Math.max(0, Math.min(to, n.b + n.d) - Math.max(from, n.b)) * (n.b <= from + 1e-6 && n.b + n.d > from + 1e-6 ? 1.8 : 1) })).filter(n => n.w > 0), all = heard.reduce((a, n) => a + n.w, 0);
+    const fits = x => { const T = triad(x); return all ? heard.reduce((a, n) => a + n.w * (T.includes(n.pc) ? 1 : (n.pc - T[0] + 12) % 12 === 10 ? 0 : T.some(k => [1, 11].includes((n.pc - k + 12) % 12)) ? -1 : -0.6), 0) / all : 1; };
+    const was = fits(c), best = family.reduce((a, x) => fits(x) > fits(a) + 0.05 ? x : a, c);
+    out.push(was < 0.2 && fits(best) > was + 0.5 ? best : c);
+  }
+  return harmonies[song.id] = { step, list: out };
+}
+
 // A song and a level → the tiles to touch and the notes that play by themselves, in seconds. Always the same for everybody
 function chart(song, level) {
-  const beat = 60 / (song.bpm * TEMPO[level]), all = [], auto = [], pick = song.pick || 0, chords = song.chords.split(' ');
+  const beat = 60 / (song.bpm * TEMPO[level]), all = [], auto = [], pick = song.pick || 0;
   let b = 0;
   for (let k = 0; k < (song.times || 1); k++) for (const x of song.notes.trim().split(/\s+/)) {
     const [n, d = 1] = x.split(':');
     if (n !== 'r') all.push({ b, d: +d, m: midi(n) + (song.up || 0) });
     b += +d;
   }
-  const beats = b, chordAt = x => { const i = Math.floor((x - pick + 1e-6) / song.bar); return i < 0 ? null : chords[i % chords.length]; };
+  const beats = b, H = harmony(song, all, beats), chordAt = x => { const i = Math.floor((x - pick + 1e-6) / H.step); return i < 0 ? null : H.list[Math.min(i, H.list.length - 1)]; };
+  const tuneAt = x => { const n = all.findLast?.(n => n.b <= x + 1e-6 && n.b + n.d > x + 1e-6); return n ? n.m : 0; };
   let seed = 7; for (const c of song.id) seed = seed * 31 + c.charCodeAt(0) >>> 0;
   const rnd = () => ((seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 0x9e3779b9 >>> 0) >>> 8) / 16777216;
   const gap = GAP[level], tiles = [];
@@ -263,23 +282,31 @@ function chart(song, level) {
         if (!free.length) continue;
         const col = free[Math.floor(rnd() * free.length)], pc = triad(c)[[0, 2, 1, 2][turn++ % 4]];
         let m = 48; while (m % 12 !== pc) m++;
+        if (tuneAt(x) && tuneAt(x) - m < 3) m -= 12;                                       // the left hand stays under the tune
         tiles.push({ t, b: x, m, col, len: step * beat, hold: 0, pair: -1, second: true, fill: true, v: 0.26 });
         prev = col;
       }
     });
     tiles.sort((a, z) => a.t - z.t);
   }
-  // left hand
+  // left hand: always below the tune, never a half tone away from it, never a note that is also a tile at that moment
+  const soft = { easy: 1, medium: 0.9, hard: 0.75, expert: 0.6, luck: 0.6 }[level];
   for (let i = 0; pick + i * song.bar < beats - 0.01; i++) {
-    const c = chords[i % chords.length], at = pick + i * song.bar;
-    if (c === '-') continue;
-    const [r, th, f] = triad(c), low = 36 + r + (r < 4 ? 12 : 0), up = x => { let m = low + 12; while (m % 12 !== x) m++; return m; };
-    const soft = { easy: 1, medium: 0.9, hard: 0.75, expert: 0.6, luck: 0.6 }[level], hit = (d, m, l, v) => { if (at + d < beats - 0.01) auto.push({ t: (at + d) * beat, m, len: l * beat, v: v * soft }); };
-    if (song.arp) { hit(0, low, 1.4, 0.42); hit(0.5, low + 7, 1.2, 0.34); hit(1, low + 12, 1.4, 0.34); }
-    else if (song.six) { hit(0, low, 1.3, 0.42); hit(1.5, low + 7 > 52 ? low - 5 : low + 7, 1.3, 0.32); [1, 2.5].forEach(d => { hit(d, up(th), 0.5, 0.2); hit(d, up(f), 0.5, 0.2); }); }
-    else if (song.bar === 2) { hit(0, low, 0.9, 0.42); [th, f].forEach(x => hit(1, up(x), 0.8, 0.24)); }
-    else if (song.bar === 3) { hit(0, low, 2.6, 0.42); [1, 2].forEach(d => { hit(d, up(th), 0.8, 0.24); hit(d, up(f), 0.8, 0.24); }); }
-    else { hit(0, low, 1.8, 0.42); hit(2, low + 7 > 52 ? low - 5 : low + 7, 1.8, 0.36); [1, 3].forEach(d => { hit(d, up(th), 0.8, 0.22); hit(d, up(f), 0.8, 0.22); }); }
+    const at = pick + i * song.bar;
+    const hit = (d, what, l, v) => {
+      const x = at + d, c = chordAt(x);
+      if (x > beats - 0.01 || !c || c === '-') return;
+      const [r, th, f] = triad(c), low = 36 + r + (r < 4 ? 12 : 0), up = k => { let m = low + 12; while (m % 12 !== k) m++; return m; }, now = tuneAt(x);
+      const m = what === 'low' ? low : what === 'fifth' ? (d && chordAt(at) !== c ? low : low + 7 > 52 ? low - 5 : low + 7) : what === 'over' ? low + 7 : what === 'high' ? low + 12 : up(what === 'third' ? th : f);
+      if (now && (now - m < 3 || (what !== 'low' && [1, 11].includes((now - m) % 12)))) return;
+      if (tiles.some(t => Math.abs(t.t - x * beat) < 0.03 && t.m === m)) return;
+      auto.push({ t: x * beat, m, len: l * beat, v: v * soft });
+    };
+    if (song.arp) { hit(0, 'low', 1.4, 0.42); hit(0.5, 'over', 1.2, 0.34); hit(1, 'high', 1.4, 0.34); }
+    else if (song.six) { hit(0, 'low', 1.3, 0.42); hit(1.5, 'fifth', 1.3, 0.32); for (const d of [1, 2.5]) { hit(d, 'third', 0.5, 0.2); hit(d, 'five', 0.5, 0.2); } }
+    else if (song.bar === 2) { hit(0, 'low', 0.9, 0.42); hit(1, 'third', 0.8, 0.24); hit(1, 'five', 0.8, 0.24); }
+    else if (song.bar === 3) { hit(0, 'low', 2.6, 0.42); for (const d of [1, 2]) { hit(d, 'third', 0.8, 0.24); hit(d, 'five', 0.8, 0.24); } }
+    else { hit(0, 'low', 1.8, 0.42); hit(2, 'fifth', 1.8, 0.36); for (const d of [1, 3]) { hit(d, 'third', 0.8, 0.22); hit(d, 'five', 0.8, 0.22); } }
   }
   if (level === 'luck') surprise(tiles, rnd, beat);
   auto.sort((a, z) => a.t - z.t);
@@ -394,10 +421,12 @@ function wake1(){
   out.gain.value=soundOn?.62:0;wet.gain.value=soundOn?.16:0;if(ac.state!=='running')ac.resume()}
 function strike(m,at,len,v){try{return strike1(m,at,len,v)}catch(e){oops(e);return{off(){}}}}
 const oops=e=>console.error('piano sound:',e);
+const ringing={};                                     // a piano has one string per key: struck again, the old sound stops
 function strike1(m,at,len,v){
+  const was=ringing[m];if(was&&was.end>at){if(Math.abs(was.at-at)<.03&&was.v>=v)return{off(){}};was.off(at)}
   const r=Math.max(36,Math.min(96,Math.round(m/4)*4)),s=ac.createBufferSource(),g=ac.createGain(),lp=ac.createBiquadFilter();s.buffer=strings[r];s.playbackRate.value=2**((m-r)/12);
   lp.type='lowpass';lp.frequency.value=900+v*7500;g.gain.setValueAtTime(v,at);s.connect(lp);lp.connect(g);g.connect(out);g.connect(wet);s.start(at);
-  const off=t=>{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(v,t);g.gain.setTargetAtTime(0,t,.09);try{s.stop(t+.7)}catch{}};if(len)off(at+Math.max(.16,len*1.05));return{off:()=>off(ac.currentTime)}}
+  const me={at,v,end:1e9},off=t=>{t=Math.max(t,at);if(t>=me.end)return;me.end=t;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(v,t);g.gain.setTargetAtTime(0,t,.09);try{s.stop(t+.7)}catch{}};me.off=off;ringing[m]=me;if(len)off(at+Math.max(.16,len*1.05));return{off:()=>off(ac.currentTime)}}
 
 // ── a run ──
 const cv=byId('pn-canvas'),cx=cv.getContext('2d');let W,H,D,LINE,CW,SH;
@@ -409,17 +438,17 @@ function start(s){
   song=s;lv=lateDay||dailyMode?'medium':level;ch=chart(s,lv);const T=[...new Set(ch.tiles.map(t=>t.t))];ch.near=T.reduce((a,t,i)=>i?Math.min(a,t-T[i-1]):a,9);wake();size();      // near: every tile of a tune has the same height, and none reaches the next one
 moved();
   G={t0:0,now:-2.4,last:0,run:false,auto:0,sum:0,total:ch.tiles.reduce((a,t)=>a+(t.hold?1.5:1),0),combo:0,max:0,ok:0,great:0,miss:0,say:null,down:{},swipe:{},at:{},keys:[0,0,0,0],shown:0};
-  ch.tiles.forEach((t,i)=>{t.st=0;t.at=0;const x=ch.tiles.slice(i+1).find(z=>z.col===t.col&&z.t>t.t);t.room=x?x.t-t.t-t.hold:9;const z=ch.tiles.slice(i+1).find(z=>z.t>=t.t+t.hold-1e-6&&z.t>t.t);t.next=z?z.t-t.t:9;t.k=0;t.off=0});
+  ch.tiles.forEach((t,i)=>{t.st=0;t.at=0;const x=ch.tiles.slice(i+1).find(z=>z.col===t.col&&z.t>t.t);t.room=x?x.t-t.t-t.hold:9;const z=ch.tiles.slice(i+1).find(z=>z.t>=t.t+t.hold-1e-6&&z.t>t.t);t.next=z?z.t-t.t:9;t.k=0;t.off=0});hands();
   play.hidden=false;hold.hidden=true;byId('pn-name').textContent=nameOf(s);
   if(!entry){history.pushState({piano:true},'');entry=true}
   go()}
-function go(){if(ac&&ac.state!=='running')ac.resume().catch(()=>{});G.run=true;G.last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+function go(){if(G)G.zero=undefined;if(ac&&ac.state!=='running')ac.resume().catch(()=>{});G.run=true;G.last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
 function stop(){if(!G||!G.run)return;G.run=false;cancelAnimationFrame(raf);for(const k in G.down)release(k);if(out)out.gain.value=0;hold.hidden=false}
 const points=()=>Math.round(10000*G.sum/G.total);
 function tick(ms){
   if(!G.run)return;
-  const dt=Math.min(.1,(ms-G.last)/1000);G.now+=dt;G.last=ms;const n=G.now;
-  while(G.auto<ch.auto.length&&ch.auto[G.auto].t<n+.06){const a=ch.auto[G.auto++];strike(a.m,(ac?ac.currentTime:0)+Math.max(0,a.t-n),a.len,a.v)}
+  const dt=Math.min(.1,(ms-G.last)/1000);if(dt===.1)G.zero=undefined;G.now+=dt;G.last=ms;const n=G.now;
+  left(n);
   for(const t of ch.tiles){
     if(t.st===0&&n>t.t+LATE){t.st=3;t.at=n;G.miss++;G.combo=0;G.say={w:W4().miss,at:n,c:'#a8242f'}}
     if(t.st===4&&n-t.at>.45){for(const k in G.swipe)if(G.swipe[k]===t)delete G.swipe[k];lose(t)}
@@ -428,6 +457,25 @@ function tick(ms){
   draw();
   if(n>ch.end+1.3)return finish();
   raf=requestAnimationFrame(tick)}
+// One pianist, not two: the left hand and the quick notes between two tiles belong to the tile before them.
+// They sound with it, or as long after it as the music says, whether the finger was a little early or late. No touch, no left hand.
+function hands(){
+  const T=[...new Set(ch.tiles.map(t=>t.t))].sort((a,b)=>a-b);
+  G.groups=T.map(t=>({t,tiles:ch.tiles.filter(x=>x.t===t),notes:[],hit:null}));G.lead=[];G.lag=0;G.due=[];
+  G.groups.forEach((g,i)=>{g.next=T[i+1]??1e9;for(const x of g.tiles)x.group=g});
+  for(const a of ch.auto){const g=G.groups.findLast(g=>g.t<=a.t+.02);g?g.notes.push(a):G.due.push({...a,at:a.t})}}
+const clock=n=>(ac?ac.currentTime:0)+n-G.now;            // a moment of the tune on the sound card's clock
+function left(n){
+  if(!G.due.length)return;
+  G.due=G.due.filter(a=>{if(a.at>n+.06)return true;if(a.at>n-.08)strike(a.m,G.zero!==undefined&&a.zero===G.zero?Math.max(ac.currentTime,a.zero+a.at):clock(Math.max(n,a.at)),a.len,a.v);return false})}
+function sound(t){                                     // the first finger on a tile plays everything written at that moment
+  const g=t.group,n=G.now;if(g.hit!==null)return;
+  const o=Math.max(-.3,Math.min(.3,n-t.t));G.lag=G.lag*.6+o*.4;g.hit=n;G.zero=ac?ac.currentTime-n:undefined;
+  G.due=G.due.filter(a=>a.at<n+.02&&a.of===undefined);
+  const now=ac?ac.currentTime:0,run=g.tiles.find(x=>x.path);
+  for(const x of g.tiles)x.voice=strike(x.m,now,x.path?x.path[0].len:x.hold&&x===t?0:x.hold?x.len:Math.max(.25,x.len),x.v||.95);
+  for(const a of g.notes){const d=a.t-g.t;if(d<.02){strike(a.m,now,a.len,a.v);continue}
+    const f=run?1:Math.min(1,d/(g.next-g.t)),at=run?a.t:a.t+o*(1-f)+G.lag*f;G.due.push({...a,at,of:g,zero:run?null:G.zero})}}
 function press(id,col,y){
   if(!G||!G.run)return;if(ac&&ac.state!=='running')ac.resume().catch(()=>{});const n=G.now;G.keys[col]=n;G.at[id]??=(col+.5)*CW;
   let t=null;for(const x of ch.tiles)if(x.st===0&&x.col===col&&n>x.t-EARLY&&n<=x.t+LATE&&(!t||x.t<t.t))t=x;
@@ -438,8 +486,8 @@ function press(id,col,y){
   if(t.dir){t.st=4;t.at=n;t.from=null;G.swipe[id]=t;return}             // an arrow: the finger still has to slide
   touch(t,n,id)}
 function touch(t,n,id){
-  const d=n-t.t,e=Math.max(0,d<0?-d-ABOVE[lv]:d-EXACT[lv]),acc=Math.max(.35,1-e/WIDE[lv]*.65),h=strike(t.m,ac?ac.currentTime:0,t.path?t.path[0].len:t.hold?0:Math.max(.25,t.len),t.v||.95);
-  G.sum+=acc;G.combo++;G.max=Math.max(G.max,G.combo);acc>.86?G.great++:G.ok++;t.st=t.hold?1:2;t.at=n;t.voice=h;
+  const d=n-t.t,e=Math.max(0,d<0?-d-ABOVE[lv]:d-EXACT[lv]),acc=Math.max(.35,1-e/WIDE[lv]*.65);sound(t);
+  G.sum+=acc;G.combo++;G.max=Math.max(G.max,G.combo);acc>.86?G.great++:G.ok++;t.st=t.hold?1:2;t.at=n;
   G.say={w:acc>.86?W4().perfect:acc>.62?W4().good:n<t.t?W4().early:W4().late,at:n,c:acc>.86?'#b86a00':'#5d5648'};
   if(t.path){t.k=1;t.off=0;t.on=0}else if(t.hold)G.down[id]=t;buzz(8)}
 function lose(t){t.st=3;t.at=G.now;G.miss++;G.combo=0;G.say={w:W4().miss,at:G.now,c:'#a8242f'}}
@@ -454,7 +502,7 @@ const whereIs=(t,s)=>{let x=0;for(let i=-3;i<4;i++)x+=straight(t.bends,s+i*.022)
 function follow(t,n,dt){       // a finger may leave the line and come back: only the notes played meanwhile are lost
   const X=whereIs(t,n),on=Object.keys(G.at).some(k=>k.length===1||Math.abs(G.at[k]-X)<CW*.95);
   t.off=on?0:t.off+dt;if(on)t.on+=dt;
-  while(t.k<t.path.length&&n>=t.path[t.k].t){const p=t.path[t.k++];if(t.off<.12){strike(p.m,ac?ac.currentTime:0,p.len,p.v);if(!t.second)G.combo++;G.max=Math.max(G.max,G.combo)}}}
+  while(t.k<t.path.length&&n+.06>=t.path[t.k].t){const p=t.path[t.k++];if(t.off<.12){strike(p.m,clock(Math.max(n,p.t)),p.len,p.v);if(!t.second)G.combo++;G.max=Math.max(G.max,G.combo)}}}
 function letGo(t,full){if(t.st!==1)return;const part=t.path?Math.min(1,t.on/t.hold):full?1:Math.max(0,Math.min(1,(G.now-t.t)/t.hold));G.sum+=.5*(part>.85?1:part);t.st=2;t.at=G.now;t.part=part;t.voice?.off()}
 function release(id){if(!G)return;delete G.at[id];const s=G.swipe[id];if(s){delete G.swipe[id];lose(s)}const t=G.down[id];if(t){delete G.down[id];letGo(t,false)}}
 
