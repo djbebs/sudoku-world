@@ -1,0 +1,38 @@
+// install.js — "Add the icon" card of the landing page and of each game (Sudoku has its own, in sudoku.html).
+// It only shows when the browser says that this very page can be installed, so its button always works.
+(() => {
+  const name = document.currentScript.dataset.name, key = 'install-no-' + name;
+  const read = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  const lang = () => [read('sudoku-lang'), (navigator.language || '').slice(0, 2)].find(l => TEXT[l]) || 'en';
+  const TEXT = {
+    en: { ask: 'Put the icon on your phone?', yes: 'Add', no: 'No thanks' },
+    fr: { ask: 'Mettre l’icône sur votre téléphone' + '\u00a0?', yes: 'Ajouter', no: 'Non merci' },
+    pl: { ask: 'Dodać ikonę na telefon?', yes: 'Dodaj', no: 'Nie, dziękuję' },
+  };
+  let prompt = null, card = null;
+  const hide = () => { card?.remove(); card = null; };
+
+  function show() {
+    if (card || read(key)) return;
+    const t = TEXT[lang()];
+    card = document.createElement('div');
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-label', t.ask);
+    card.style.cssText = 'position:fixed;z-index:70;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:430px;margin:auto;display:flex;align-items:center;gap:12px;padding:12px;border-radius:20px;background:#1d1a44;border:1px solid rgba(255,255,255,.22);box-shadow:0 14px 50px rgba(0,0,0,.65);color:#fff;font:650 15px/1.3 system-ui,sans-serif;touch-action:manipulation';
+    card.innerHTML = '<img alt="" width="54" height="54" style="border-radius:14px;flex:none"><div style="flex:1;min-width:0"><b style="display:block;font-size:16px"></b><span style="opacity:.85;font-size:14px"></span></div>'
+      + '<div style="display:grid;gap:4px;flex:none"><button type="button" style="min-height:42px;padding:0 18px;border:0;border-radius:12px;background:linear-gradient(135deg,#7700ff,#ff00aa);color:#fff;font:800 15px system-ui;cursor:pointer"></button><button type="button" style="min-height:30px;border:0;background:none;color:#fff;opacity:.75;font:600 13px system-ui;cursor:pointer"></button></div>';
+    card.querySelector('img').src = document.querySelector('link[rel="icon"][sizes="192x192"]').href;
+    card.querySelector('b').textContent = name;
+    card.querySelector('span').textContent = t.ask;
+    const [yes, no] = card.querySelectorAll('button');
+    yes.textContent = t.yes;
+    no.textContent = t.no;
+    yes.onclick = () => { const p = prompt; prompt = null; hide(); p?.prompt(); };
+    no.onclick = () => { try { localStorage.setItem(key, '1'); } catch (_) { /* asked again next time */ } hide(); };
+    document.body.append(card);
+  }
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; if (document.body) show(); else addEventListener('DOMContentLoaded', show); });
+  addEventListener('appinstalled', hide);
+  // playing makes it go away until the next visit
+  addEventListener('pointerdown', e => { if (card && !card.contains(e.target)) hide(); }, true);
+})();
