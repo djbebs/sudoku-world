@@ -36,3 +36,16 @@
   // playing makes it go away until the next visit
   addEventListener('pointerdown', e => { if (card && !card.contains(e.target)) hide(); }, true);
 })();
+
+// A browser may show a page it kept in memory for up to 10 minutes. If the site has a newer one, load it at once, before the player starts.
+(async () => {
+  let touched = false;
+  addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
+  try {
+    const answer = await fetch(location.pathname, { cache: 'no-cache' }), stamp = answer.headers.get('last-modified');
+    if (!answer.ok || !stamp || touched || Date.parse(stamp) <= Date.parse(document.lastModified) + 1000) return;
+    if (sessionStorage.getItem('fresh') === location.pathname + stamp) return;   // never twice for the same version
+    sessionStorage.setItem('fresh', location.pathname + stamp);
+    location.reload();
+  } catch (_) { /* offline: the page in memory is fine */ }
+})();
