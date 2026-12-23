@@ -284,7 +284,7 @@ const OWN = {
 };
 const LANGS = Object.keys(I18N);
 let lang = [new URLSearchParams(location.search).get('lang'), read('sudoku-lang'), (navigator.language || '').slice(0, 2), 'en'].find(l => LANGS.includes(l));
-function t(key) { const own = OWN[lang][key]; return own === undefined ? I18N[lang][key] : own; }
+function t(key) { const own = GAME.words?.[lang][key] ?? OWN[lang][key]; return own === undefined ? I18N[lang][key] : own; }
 const mine = key => t(key)[GAME.id];        // the texts that differ from one game to the other
 
 // ══════════════════════════════════════════════════════════════
@@ -683,6 +683,7 @@ function endGame(res, delay = 350) {
     if (!lateDay) pendingScore = { key: scoreKey(modeNow(), dailyDate), value: res.value, extra: res.extra };
     ovInfo = { kind: 'end', ...res, newBest, late: !!lateDay, level: modeNow(), day: dailyMode ? dailyDate : lateDay };
   }
+  if (pendingScore && knownName()) saveResult(knownName());
   const star = res && dailyMode && markDone();
   showEnd(delay, star);
 }
@@ -729,19 +730,23 @@ function renderOverlay() {
   byId('ov-newgame').textContent = t(kind === 'reached' ? 'keepGoing' : kind === 'lose' && (dailyMode || lateDay) ? 'retry' : 'newGame');
   byId('ov-invite').hidden = !end;
 }
+// Once the nickname is known on this device, every result is saved under it straight away. It can be changed from the ranking (✎)
+function knownName() { const n = (read('sudoku-player-name') || '').trim(); return LANGS.some(l => I18N[l].anonymous === n) ? '' : n; }
+function saveResult(name) {
+  const hit = addScore(pendingScore.key, name, pendingScore.value, pendingScore.extra);
+  ovInfo.failed = !hit;
+  if (!hit) return;
+  pendingScore = null;
+  ovInfo.rank = hit.rank;
+  sbHighlight = hit.id;
+  if (online) sendBest().then(showWorldRank);
+}
 byId('ov-form').addEventListener('submit', e => {
   e.preventDefault();
   if (!pendingScore) return;
-  const name = ovName.value.trim().slice(0, 14) || t('anonymous');
-  const hit = addScore(pendingScore.key, name, pendingScore.value, pendingScore.extra);
-  ovInfo.failed = !hit;
-  if (hit) {
-    if (ovName.value.trim()) write('sudoku-player-name', name);
-    pendingScore = null;
-    ovInfo.rank = hit.rank;
-    sbHighlight = hit.id;
-    if (online) sendBest().then(showWorldRank);
-  }
+  const typed = ovName.value.trim().slice(0, 14);
+  if (typed) write('sudoku-player-name', typed);
+  saveResult(typed || t('anonymous'));
   ovName.blur();
   renderOverlay();
 });
@@ -782,7 +787,7 @@ function renderScores() {
   const l = lbLevelNow(), world = worldShown(), seen = world ? worldLists[boardOf(l, lbDay())] : null;
   const all = world ? seen?.list || [] : loadScores(scoreKey(l, lbDay())), list = bestPerPlayer(all).slice(0, world ? 20 : SCORE_SHOW);
   const last = world ? { name: nickname() } : all.find(s => s.id === sbHighlight);
-  byId('sb-tabs').hidden = !online;
+  byId('sb-tabs').hidden = !online || closed.has(boardShown());
   byId('ol-refresh').hidden = !world;
   document.querySelectorAll('#sb-tabs button').forEach(b => { const on = b.dataset.tab === (world ? 'world' : 'local'); b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
   document.querySelectorAll('#sb-levels button').forEach(b => { const on = b.dataset.level === l; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
@@ -819,14 +824,16 @@ function closeLb() { if (lbModal.hidden) return; hidePopup(lbModal); lbPastDay =
 let online = null;                 // the module, once it is known that the rankings are open
 const worldLists = {};             // board → { list, at, failed }
 const boardOf = (l, day) => GAME.id + '-' + (l === 'daily' ? 'daily-' + day : l);
-const worldShown = () => !!online && read('games-sb-tab') !== 'local';
+const denied = new Set(), closed = new Set();          // boards the Firestore rules do not know yet: this device's ranking is shown for them
+const boardShown = () => boardOf(lbLevelNow(), lbDay());
+const worldShown = () => !!online && !closed.has(boardShown()) && read('games-sb-tab') !== 'local';
 const nickname = () => online ? online.cleanNickname(read('sudoku-player-name')) : '';
 async function loadWorld(force) {
   if (!worldShown() || lbModal.hidden || !navigator.onLine) return;
   const board = boardOf(lbLevelNow(), lbDay()), was = worldLists[board] ||= { list: [], at: 0 };
   if (!force && Date.now() - was.at < 15000) return;
-  try { await sendBest(); worldLists[board] = { list: await online.top(board), at: Date.now() }; }
-  catch (_) { was.failed = true; }
+  try { await sendBest(); const list = await online.top(board); worldLists[board] = { list, at: Date.now() }; if (denied.has(board) && !list.length) closed.add(board); }
+  catch (e) { if (e && e.code === 'permission-denied') closed.add(board); else was.failed = true; }
   if (!lbModal.hidden) renderScores();
 }
 // Posts this player's best results: each level, today's and yesterday's Daily Challenge. What was sent is remembered, so results
@@ -843,7 +850,8 @@ async function sendAll() {
     const best = loadScores(scoreKey(l, day)).filter(s => s.value > 0 && who({ name: online.cleanNickname(s.name) }) === who({ name })).sort(cmpScore)[0];
     const board = boardOf(l, day), mark = board + '|' + name.toLowerCase();
     if (!best || (sent[mark] && !better(best.value, sent[mark]))) continue;
-    await online.post(board, { name, value: best.value, extra: best.extra, timed: GAME.timed, at: best.id });
+    try { await online.post(board, { name, value: best.value, extra: best.extra, timed: GAME.timed, at: best.id }); }
+    catch (e) { if (e && e.code === 'permission-denied') denied.add(board); continue; }          // refused or offline: tried again next time, and the other boards still go
     sent[mark] = best.value;
     for (const k in sent) if (k.includes('-daily-') && !k.includes(today) && !k.includes(before)) delete sent[k];
     write(PRE + 'sent2', JSON.stringify(sent));

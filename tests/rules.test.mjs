@@ -246,6 +246,12 @@ test('rankings of the other games: own results, plausible, only better ones', as
   await assertSucceeds(play('a', 'flux-daily-' + utc(), 90));
   await assertSucceeds(play('a', 'ttt-easy', 9));
   await assertSucceeds(play('a', 'piano-hard', 8917));
+  await assertSucceeds(play('a', 'piano-expert', 8917));
+  await assertFails(play('a', 'mines-expert', 90));
+  await assertSucceeds(play('a', 'x1-expert', 250000));
+  await assertSucceeds(play('a', 'x12-daily-' + utc(), 60, { sort: -60 }));
+  await assertFails(play('a', 'x1-free', 60, { sort: 5 }));
+  await assertFails(play('a', 'x123-free', 60));
   await assertSucceeds(play('a', 'piano-daily-' + utc(), 10000));
   await assertFails(play('b', 'piano-easy', 10001));
   await assertSucceeds(play('a', 'ttt-easy', 9, { nickname: 'Lili (*＞∇＜)ﾉ' }, 'a_lili%20(*'));

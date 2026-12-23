@@ -2894,6 +2894,7 @@ function doWin() {
     }
   }
   ovInfo = { kind: 'win', time: timerSecs, mistakes, newBest, rank: null, share: { day: dailyMode ? dailyDate : null, level: difficulty } };
+  if (knownName()) saveWin(knownName());
   showWin();
 }
 
@@ -3292,11 +3293,17 @@ function renderScores(highlightId) {
   syncOnline();   // the worldwide tab follows the ranking on screen (difficulty / daily date)
 }
 
+// Once the nickname is known on this device, every win is saved under it straight away (see doWin). It can be changed from the ranking (✎)
+function knownName() {
+  const n = (localStorage.getItem('sudoku-player-name') || '').trim();
+  return LANGS.some(l => I18N[l].anonymous === n) ? '' : n;
+}
 ovForm.addEventListener('submit', e => {
   e.preventDefault();
-  if (!pendingScore) return;
-  const ps = pendingScore;
-  const name = ovName.value.trim().slice(0, 14) || t('anonymous');
+  if (pendingScore) saveWin(ovName.value.trim().slice(0, 14));
+});
+function saveWin(typed) {
+  const ps = pendingScore, name = typed || t('anonymous');
   const entry = { id: Date.now(), name, time: ps.time, hearts: ps.hearts, date: getDailyDateStr() };
   let rank;
   try {
@@ -3306,7 +3313,7 @@ ovForm.addEventListener('submit', e => {
     if (!Array.isArray(history)) throw new Error('Invalid score history');
     history.push(entry);
     rank = history.filter(isScore).sort(cmpScore).indexOf(entry) + 1;
-    localStorage.setItem('sudoku-player-name', name);
+    if (typed) localStorage.setItem('sudoku-player-name', typed);
     localStorage.setItem(ps.key, JSON.stringify(history));
   } catch (_) {
     ovOnlineEl.textContent = t('scoreSaveError');
@@ -3318,7 +3325,7 @@ ovForm.addEventListener('submit', e => {
   renderOverlay();
   renderScores(entry.id);
   if (onlineApi()) submitOnline(ps, name);   // also post it to the worldwide leaderboard
-});
+}
 
 // ══════════════════════════════════════════════════════════════
 // TIMER
