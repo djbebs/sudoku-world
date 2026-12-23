@@ -83,6 +83,10 @@ body::before {
   transform-origin: center center;
 }
 
+#logo-link { flex: none; display: flex; align-items: center; text-decoration: none; border-radius: 8px; }   /* the logo opens "All games" */
+#logo-link:focus-visible { outline: 3px solid #00ccff; outline-offset: 3px; }
+body.stack #logo-link { min-height: calc(44 * var(--u)); }
+
 /* ── HEADER: row 1 = logo + general controls, row 2 = what to play (difficulty · daily challenge · new game) ──
    The two rows need more than the board's 480px on a computer (longest labels: French / English), so the header is a little
    wider there; on a phone (body.stack) it is the 480px column like everything else, and the controls are sized in SCREEN
@@ -1577,7 +1581,7 @@ body.tablet:not(.side-pad) .note:nth-child(n+6) .season-art, body.tablet:not(.si
        On a phone (body.stack) the two popup buttons keep only their icon; their text stays for screen readers. -->
   <div id="header">
     <div class="hd-row hd-id">
-      <h1>SUDOKU</h1>
+      <a id="logo-link" href="landing.html" data-i18n-title="allGames" data-i18n-aria="allGames" title="All games" aria-label="All games"><h1>SUDOKU</h1></a>
       <div class="hd-tools">
         <div class="hd-group">
           <button type="button" id="lb-open" class="icon-btn lb-btn" aria-haspopup="dialog" data-i18n-aria="sbTitle" aria-label="Leaderboard"><span class="lb-ico" aria-hidden="true">🏆</span> <span class="lb-text" data-i18n="sbTitle">Leaderboard</span></button>
