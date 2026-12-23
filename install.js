@@ -1,8 +1,9 @@
 // install.js — "Add the icon" card of the landing page and of each game (Sudoku has its own, in sudoku.html).
-// On a game it shows when the browser says that this very page can be installed. On the landing page (data-always) it shows on
-// every phone: where the browser gives no direct button (small window inside another app, iPhone…), "Add" explains the steps.
+// It comes back each time a page is opened, until the icon is added. Where the browser gives no direct button (small window inside
+// another app, iPhone…), "Add" explains the steps. The landing page (data-hub) is opened again after every game, so there the card
+// rests for 10 minutes once it was closed; its small button (#add-icon) brings it back at any time.
 (() => {
-  const { name, always } = document.currentScript.dataset, key = 'install-later-' + name;
+  const { name, hub } = document.currentScript.dataset, key = 'icon-' + name;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), phone = ios || /Android/i.test(navigator.userAgent);
   const app = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
   const read = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
@@ -14,10 +15,14 @@
   };
   let prompt = null, card = null;
   const hide = () => { card?.remove(); card = null; };
-  const later = days => { try { localStorage.setItem(key, Date.now() + days * 86400000); } catch (_) { /* asked again next time */ } };
+  const save = v => { try { if (v) localStorage.setItem(key, v); else localStorage.removeItem(key); } catch (_) { /* storage blocked */ } };
+  const added = () => app || read(key) === 'added';
+  const button = () => { const b = document.getElementById('add-icon'); if (b) b.hidden = !phone || added(); };
+  // closed by the player, whatever the way: later, OK, or a touch elsewhere
+  const close = () => { hide(); if (hub !== undefined && !added()) save(String(Date.now())); };
 
-  function show() {
-    if (card || app || +read(key) > Date.now()) return;
+  function show(asked) {
+    if (card || added() || (asked !== true && hub !== undefined && Date.now() - (+read(key) || 0) < 600000)) return;
     const t = TEXT[lang()];
     card = document.createElement('div');
     card.setAttribute('role', 'dialog');
@@ -32,7 +37,7 @@
     yes.textContent = t.yes;
     no.textContent = t.no;
     yes.onclick = () => { if (!prompt) return steps(t); const p = prompt; prompt = null; hide(); p.prompt(); };
-    no.onclick = () => { later(7); hide(); };
+    no.onclick = close;
     document.body.append(card);
   }
   function steps(t) {
@@ -42,13 +47,21 @@
     card.querySelector('ol').append(...t[ios ? 'ios' : 'android'].map(s => { const li = document.createElement('li'); li.textContent = s; return li; }));
     const ok = card.querySelector('button');
     ok.textContent = t.ok;
-    ok.onclick = hide;
+    ok.onclick = close;
   }
-  if (always !== undefined && phone) addEventListener('load', () => setTimeout(show, 900));
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; if (document.body) show(); else addEventListener('DOMContentLoaded', show); });
-  addEventListener('appinstalled', () => { later(3650); hide(); });
-  // playing makes it go away until the next visit
-  addEventListener('pointerdown', e => { if (card && !card.contains(e.target)) hide(); }, true);
+  const begin = () => { button(); if (phone) setTimeout(show, 900); };
+  addEventListener('load', begin);
+  addEventListener('pageshow', e => { if (e.persisted) begin(); });   // back to a page the browser kept
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    prompt = e;
+    if (read(key) === 'added') save('');   // the browser offers it again: the icon was removed from the phone
+    if (document.readyState === 'complete') { button(); show(); }
+  });
+  addEventListener('appinstalled', () => { save('added'); hide(); button(); });
+  document.addEventListener('click', e => { if (e.target.closest('#add-icon')) show(true); });
+  // playing makes it go away until the next opening
+  addEventListener('pointerdown', e => { if (card && !card.contains(e.target) && !e.target.closest('#add-icon')) close(); }, true);
 })();
 
 // A browser may show a page it kept in memory for up to 10 minutes. If the site has a newer one, load it at once, before the player starts.

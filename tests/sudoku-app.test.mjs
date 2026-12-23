@@ -132,7 +132,13 @@ test('install offer, snooze, manual guide, native prompt and installed modes', a
     assert.equal(find('#install-offer').hidden,false);
     click('#install-now');
     assert.match(find('#install-steps').textContent,ua==='iPhone'?/Safari/:/Chrome/);
-    assert.ok(game({ua,storage}).find('#install-offer').hidden);
+    assert.ok(find('#install-offer').hidden);                                   // answered: hidden for this visit
+    assert.equal(game({ua,storage}).find('#install-offer').hidden,false);       // and offered again at the next one
+    const asked=game({ua,storage}); asked.click('#install-later');
+    assert.ok(asked.find('#install-offer').hidden);
+    assert.equal(game({ua,storage}).find('#install-offer').hidden,false);
+    const no=game({ua,storage}); no.click('#install-never');
+    assert.ok(game({ua,storage}).find('#install-offer').hidden);                // only the cross is for good
     assert.ok(game({ua,standalone:true}).find('#install-menu').hidden);
   }
   const {events,js,find,Event}=game();

@@ -7,7 +7,7 @@
 <link rel="icon" href="assets/icon-wobble-32.png" sizes="32x32">
 <link rel="icon" href="assets/icon-wobble-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/icon-wobble-192.png">
-<script src="install.js?v=3" data-name="Wobble Brain Games" data-always></script>
+<script src="install.js?v=4" data-name="Wobble Brain Games" data-hub></script>
 <link rel="canonical" href="https://djbebs.github.io/sudoku-world/landing.html">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -26,8 +26,9 @@ body .tile{--edge:linear-gradient(140deg,var(--c),rgba(255,255,255,.25) 45%,var(
 .sky i:nth-child(3){left:0;top:8vmax;width:64vmax;height:64vmax;background:radial-gradient(closest-side,var(--k3),transparent);animation-duration:27s;animation-delay:-14s}
 @keyframes drift{to{transform:translate(9vmax,7vmax) scale(1.12)}}
 main{flex:1;min-height:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:12px;padding:14px 14px max(14px,env(safe-area-inset-bottom));width:100%;max-width:1120px;margin:auto}
-.brand{display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1.6vh,28px);padding:2px 4px}
+.brand{position:relative;display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1.6vh,28px);padding:2px 4px}
 h1 span{white-space:nowrap}h1{margin:0;font-size:clamp(20px,min(7.1vw,4.7vh),50px);line-height:.98;font-weight:700;letter-spacing:-.01em}
+#add-icon{position:absolute;right:2px;top:6px;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.09);color:var(--dim)}#add-icon[hidden]{display:none}#add-icon svg{width:23px}#add-icon:active{transform:scale(.9)}
 .blob{width:clamp(56px,12vh,150px);padding:0;align-self:flex-start;margin-left:-3px}
 .blob svg{display:block;width:100%;overflow:visible}
 .blob .jelly{transform-box:fill-box;transform-origin:50% 100%;animation:wob 3.4s ease-in-out infinite}
@@ -52,12 +53,12 @@ h1 span{white-space:nowrap}h1{margin:0;font-size:clamp(20px,min(7.1vw,4.7vh),50p
 .tile svg *{transform-box:fill-box;transform-origin:center}
 text{font-family:Fredoka,sans-serif;font-weight:700;text-anchor:middle;fill:var(--on)}
 @media(min-width:680px){main{grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:18px;padding:24px}.tile{padding:18px 22px}}
-@media(max-height:560px){.blob{display:none}}
+@media(max-height:560px){.blob,#add-icon{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
 <main>
-<div class="brand"><button class="blob" id="blob" aria-label="Squish the blob"><svg viewBox="30 40 570 560" aria-hidden="true">
+<div class="brand"><button type="button" id="add-icon" aria-label="Add the icon to your phone" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2.500H8a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V13M10.500 18.500h3M19 3v7M15.500 6.500h7"/></svg></button><button class="blob" id="blob" aria-label="Squish the blob"><svg viewBox="30 40 570 560" aria-hidden="true">
 <defs><linearGradient id="bd" x1=".42" y1="0" x2=".56" y2="1"><stop offset="0" stop-color="#c4f0ff"/><stop offset=".5" stop-color="#77c5f8"/><stop offset="1" stop-color="#3b86dc"/></linearGradient><radialGradient id="bl"><stop offset="0" stop-color="#ff6292" stop-opacity=".5"/><stop offset="1" stop-color="#ff6292" stop-opacity="0"/></radialGradient></defs>
 <ellipse class="shade" cx="316" cy="552" rx="284" ry="42" fill="#05d9e8" opacity=".26"/>
 <g class="jelly"><path fill="url(#bd)" d="M285 62C345 62 400 95 450 148 500 200 545 240 565 285 582 325 585 350 572 385 555 430 525 462 490 472L250 522C180 535 120 520 85 475 55 440 50 400 55 360 65 290 85 220 130 155 175 90 230 62 285 62Z"/>
@@ -197,6 +198,7 @@ $$('.tile').forEach((t,i)=>t.style.setProperty('--c',G[i][3]));
 function setLang(l,move){
  const from=langs.findIndex(b=>b.dataset.l===lang),to=langs.findIndex(b=>b.dataset.l===l),W=38,at=(n,x,y)=>`translateX(${n*W}px) scale(${x},${y})`;
  lang=l;document.documentElement.lang=l;drop.style.setProperty('--n',to);langs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+ $('#add-icon').setAttribute('aria-label',{en:'Add the icon to your phone',fr:'Mettre l’icône sur votre téléphone',pl:'Dodaj ikonę na telefon'}[l]);
  const names=$$('.tile b'),write=(b,i)=>b.textContent=G[i][2][L.indexOf(l)];
  if(!move||calm||!drop.animate){names.forEach(write);return}
  // squash, stretch across, overshoot, settle

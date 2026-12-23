@@ -4519,13 +4519,13 @@ let installChoice = localStorage.getItem(offerKey);
 
 function syncInstall() {
   const launched = appDisplay.matches || navigator.standalone === true;
-  if (launched && installChoice !== 'installed' && installChoice !== 'never') {
-    try { localStorage.setItem(offerKey, 'never'); } catch (_) {}
-    installChoice = 'never';
+  if (launched && installChoice !== 'installed') {
+    try { localStorage.setItem(offerKey, 'installed'); } catch (_) {}
+    installChoice = 'installed';
   }
   const installed = launched || installChoice === 'installed';
   byId('install-menu').hidden = !webApp || installed;
-  const snoozed = installChoice === 'never' || Number(installChoice) > Date.now();
+  const snoozed = notNow || installChoice === 'refused' || installChoice === 'never';
   offer.hidden = !webApp || installed || snoozed || installPlatform === 'desktop';
   fitScreen();
 }
@@ -4535,14 +4535,17 @@ function rememberInstall(choice) {
   try { localStorage.setItem(offerKey, choice); } catch (_) {}
   syncInstall();
 }
-function later() { rememberInstall(String(Date.now() + 7 * 86400000)); }
+let notNow = false;   // "Later": hidden for this visit, offered again the next time the page is opened
+function later() { notNow = true; syncInstall(); }
 byId('install-later').onclick = later;
-byId('install-never').onclick = () => rememberInstall('never');
+byId('install-never').onclick = () => rememberInstall('refused');
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
   installPrompt = event;
   // A fresh native offer also signals a previous installation has been removed.
-  if (installChoice === 'installed') rememberInstall('never');
+  // ('never' is what former versions wrote, also after a mere launch of the installed app.)
+  if (installChoice === 'installed' || installChoice === 'never') rememberInstall('');
+  else syncInstall();
 });
 window.addEventListener('appinstalled', () => {
   installPrompt = null;
