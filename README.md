@@ -1,4 +1,4 @@
-# MINDPLAY Sudoku — worldwide leaderboard
+# Sudoku World — worldwide leaderboard
 
 **Play it: <https://djbebs.github.io/sudoku-world/>** (all games: <https://djbebs.github.io/sudoku-world/landing.html>)
 
