@@ -1,8 +1,14 @@
-// splash: when a page is opened (not from another page of the site), its icon stays for a moment with a loading bar. The bar is only
+// splash: when a page is opened (not just after another page of the site), its icon stays for a moment with a loading bar. The bar is only
 // decoration: nothing waits for it, no clock runs under it, and a tap skips it.
+let splashAgain = false;   // true when the page loads a newer version of itself
 const splashTime = (() => {
-  const script = document.currentScript, kind = performance.getEntriesByType('navigation')[0]?.type;
-  if (document.referrer.startsWith(new URL('./', location).href) || kind === 'reload' || kind === 'back_forward' || new URLSearchParams(location.search).has('emulator')) return 0;
+  const script = document.currentScript;
+  // Android restores the page when an app is opened again: it then looks like a reload, or like a page reached from another one.
+  // So the only sign that counts is a page of the site left less than a second ago.
+  let left = 0;
+  try { left = +localStorage.getItem('page-left') || 0; localStorage.removeItem('page-left'); } catch (_) { /* storage blocked */ }
+  addEventListener('pagehide', () => { try { if (!splashAgain) localStorage.setItem('page-left', Date.now()); } catch (_) { /* storage blocked */ } });
+  if (Math.abs(Date.now() - left) < 700 || new URLSearchParams(location.search).has('emulator')) return 0;
   const time = 1900, icon = script.dataset.icon, box = document.createElement('div');
   box.id = 'splash';
   box.setAttribute('aria-hidden', 'true');
@@ -102,6 +108,7 @@ const splashTime = (() => {
     if (!answer.ok || !stamp || touched || Date.parse(stamp) <= Date.parse(document.lastModified) + 1000) return;
     if (sessionStorage.getItem('fresh') === location.pathname + stamp) return;   // never twice for the same version
     sessionStorage.setItem('fresh', location.pathname + stamp);
+    splashAgain = true;
     location.reload();
   } catch (_) { /* offline: the page in memory is fine */ }
 })();
