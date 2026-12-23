@@ -1,6 +1,10 @@
 // splash: each time a game is opened, its icon stays for a moment with a loading bar. The bar is only
 // decoration: nothing waits for it, no clock runs under it, and a tap skips it.
 // The landing page has it too, except when the player comes back to it from a game.
+// In the frame of the landing page: no loading screen of its own (the landing page shows it), no card, and the logo closes the game
+const inHub = (() => { try { return !!window.frameElement && typeof parent.closeGame === 'function'; } catch (_) { return false; } })();
+if (inHub) document.addEventListener('click', e => { if (e.target.closest?.('a[href="landing.html"]')) { e.preventDefault(); parent.closeGame(); } });
+
 let splashAgain = false;   // true when the page loads a newer version of itself
 const splashTime = (() => {
   const script = document.currentScript;
@@ -9,20 +13,22 @@ const splashTime = (() => {
   let left = 0;
   try { left = +localStorage.getItem('page-left') || 0; localStorage.removeItem('page-left'); } catch (_) { /* storage blocked */ }
   addEventListener('pagehide', () => { try { if (!splashAgain) localStorage.setItem('page-left', Date.now()); } catch (_) { /* storage blocked */ } });
-  if ((script.dataset.hub !== undefined && Math.abs(Date.now() - left) < 700) || new URLSearchParams(location.search).has('emulator')) return 0;
+  if (inHub || (script.dataset.hub !== undefined && location.hash.length > 1) || (script.dataset.hub !== undefined && Math.abs(Date.now() - left) < 700) || new URLSearchParams(location.search).has('emulator')) return 0;
   const time = 1900, icon = script.dataset.icon, box = document.createElement('div');
   box.id = 'splash';
   box.setAttribute('aria-hidden', 'true');
   box.innerHTML = `<style>
 #splash{position:fixed;inset:0;padding-top:38px;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0d0d1a;transition:opacity .3s,visibility .3s;touch-action:none}
 #splash.end{opacity:0;visibility:hidden}
-#splash img{width:min(44vw,190px);aspect-ratio:1;border-radius:${icon.includes('/icon-') ? '23%' : 0};transition:transform .3s ease-in;animation:splash-jelly 1.5s ease-in-out}
+#splash img{width:min(44vw,190px);aspect-ratio:1;border-radius:${icon.includes('/icon-') ? '23%' : 0};transition:transform .3s ease-in;animation:splash-jelly 1.6s ease-in-out}
+@media(display-mode:standalone){#splash img{animation:splash-settle .7s cubic-bezier(.3,.9,.25,1),splash-jelly 1s .7s ease-in-out}#splash div{animation:splash-late .7s ease-out}}
+@keyframes splash-settle{from{transform:scale(1.28)}}@keyframes splash-late{0%,35%{opacity:0}}
 #splash.end img{transform:scale(1.25)}
 #splash div{width:min(44vw,190px);height:8px;margin-top:30px;border-radius:8px;background:rgba(255,255,255,.13);overflow:hidden}
 #splash i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#05d9e8,#7700ff,#ff00aa);transform-origin:left;animation:splash-bar ${time - 150}ms linear both}
 @keyframes splash-bar{0%{transform:scaleX(.03)}18%{transform:scaleX(.3)}34%{transform:scaleX(.38)}52%{transform:scaleX(.7)}72%{transform:scaleX(.8)}90%{transform:scaleX(.97)}100%{transform:none}}
 @keyframes splash-jelly{0%,30%,100%{transform:none}45%{transform:scale(1.09,.91)}60%{transform:scale(.95,1.06)}75%{transform:scale(1.03,.97)}88%{transform:scale(.99,1.01)}}
-@media(prefers-reduced-motion:reduce){#splash img{animation:none}#splash.end img{transform:none}}
+@media(prefers-reduced-motion:reduce){#splash img,#splash div{animation:none}#splash.end img{transform:none}}
 </style><img alt="" src="${icon}"><div><i></i></div>`;
   document.documentElement.append(box);
   const end = () => { box.classList.add('end'); setTimeout(() => box.remove(), 320); };
@@ -36,15 +42,16 @@ const splashTime = (() => {
 // another app, iPhone…), "Add" explains the steps. The landing page (data-hub) is opened again after every game, so there the card
 // rests for 10 minutes once it was closed; its small button (#add-icon) brings it back at any time.
 (() => {
+  if (inHub) return;
   const { name, hub } = document.currentScript.dataset, key = 'icon-' + name;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), phone = ios || /Android/i.test(navigator.userAgent);
   const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
   const read = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   const lang = () => [read('sudoku-lang'), (navigator.language || '').slice(0, 2)].find(l => TEXT[l]) || 'en';
   const TEXT = {
-    en: { ask: 'Put the icon on your phone?', yes: 'Add', no: 'Later', ok: 'OK', already: '✓ This icon is already on your phone', done: ['To add the icon of a game, open the game from here', 'Tap “Add” on its card'], android: ['Tap ⋮ at the top right', 'If you see “Open in Chrome”, tap it, then tap ⋮ again', 'Tap “Add to Home screen”'], ios: ['Open this page in Safari', 'Tap the Share button', 'Choose “Add to Home Screen”'] },
-    fr: { ask: 'Mettre l’icône sur votre téléphone' + '\u00a0?', yes: 'Ajouter', no: 'Plus tard', ok: 'OK', already: '✓ Cette icône est déjà sur votre téléphone', done: ['Pour ajouter l’icône d’un jeu, ouvrez ce jeu ici', 'Touchez « Ajouter » sur sa carte'], android: ['Touchez ⋮ en haut à droite', 'Si vous voyez « Ouvrir dans Chrome », touchez-le, puis touchez encore ⋮', 'Touchez « Ajouter à l’écran d’accueil »'], ios: ['Ouvrez cette page dans Safari', 'Touchez le bouton Partager', 'Choisissez « Sur l’écran d’accueil »'] },
-    pl: { ask: 'Dodać ikonę na telefon?', yes: 'Dodaj', no: 'Później', ok: 'OK', already: '✓ Ta ikona jest już na telefonie', done: ['Aby dodać ikonę gry, otwórz ją stąd', 'Dotknij „Dodaj” na jej karcie'], android: ['Dotknij ⋮ w prawym górnym rogu', 'Jeśli widzisz „Otwórz w Chrome”, dotknij, a potem znów ⋮', 'Dotknij „Dodaj do ekranu głównego”'], ios: ['Otwórz tę stronę w Safari', 'Dotknij przycisku Udostępnij', 'Wybierz „Do ekranu początkowego”'] },
+    en: { ask: 'Put the icon on your phone?', yes: 'Add', no: 'Later', ok: 'OK', already: '✓ This icon is already on your phone', done: ['To add the icon of a game, tap it below', 'Then tap “Add”'], android: ['Tap ⋮ at the top right', 'If you see “Open in Chrome”, tap it, then tap ⋮ again', 'Tap “Add to Home screen”'], ios: ['Open this page in Safari', 'Tap the Share button', 'Choose “Add to Home Screen”'] },
+    fr: { ask: 'Mettre l’icône sur votre téléphone' + '\u00a0?', yes: 'Ajouter', no: 'Plus tard', ok: 'OK', already: '✓ Cette icône est déjà sur votre téléphone', done: ['Pour ajouter l’icône d’un jeu, touchez-la ci-dessous', 'Puis touchez « Ajouter »'], android: ['Touchez ⋮ en haut à droite', 'Si vous voyez « Ouvrir dans Chrome », touchez-le, puis touchez encore ⋮', 'Touchez « Ajouter à l’écran d’accueil »'], ios: ['Ouvrez cette page dans Safari', 'Touchez le bouton Partager', 'Choisissez « Sur l’écran d’accueil »'] },
+    pl: { ask: 'Dodać ikonę na telefon?', yes: 'Dodaj', no: 'Później', ok: 'OK', already: '✓ Ta ikona jest już na telefonie', done: ['Aby dodać ikonę gry, dotknij jej poniżej', 'Potem dotknij „Dodaj”'], android: ['Dotknij ⋮ w prawym górnym rogu', 'Jeśli widzisz „Otwórz w Chrome”, dotknij, a potem znów ⋮', 'Dotknij „Dodaj do ekranu głównego”'], ios: ['Otwórz tę stronę w Safari', 'Dotknij przycisku Udostępnij', 'Wybierz „Do ekranu początkowego”'] },
   };
   let prompt = null, card = null;
   const hide = () => { card?.remove(); card = null; };
@@ -57,7 +64,7 @@ const splashTime = (() => {
   const close = () => { hide(); if (hub !== undefined && !added()) save(String(Date.now())); };
 
   function show(asked) {
-    if (card || (added() && asked !== true) || (asked !== true && hub !== undefined && Date.now() - (+read(key) || 0) < 600000)) return;
+    if (card || (hub !== undefined && location.hash.length > 1) || (added() && asked !== true) || (asked !== true && hub !== undefined && Date.now() - (+read(key) || 0) < 600000)) return;
     const t = TEXT[lang()];
     card = document.createElement('div');
     card.setAttribute('role', 'dialog');
@@ -75,6 +82,14 @@ const splashTime = (() => {
     no.onclick = close;
     document.body.append(card);
     if (added()) steps(t, t.done);
+    if (hub !== undefined && asked === true) {      // the small button of the landing page: the icons of the games too, each on its own page
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;width:100%;padding:' + (added() ? '0 4px 14px' : '4px 4px 0');
+      row.innerHTML = [['sudoku', 'favicon-192', 'Sudoku'], ['2048', 'icon-2048-192', '2048'], ['minesweeper', 'icon-mines-192', 'Minesweeper'], ['spectrum-flux', 'icon-flux-192', 'Spectrum Flux'], ['tictactoe', 'icon-ttt-192', 'Tic-Tac-Toe']]
+        .map(([page, icon, label]) => `<a href="${page}.html" aria-label="${label}"><img src="assets/${icon}.png" alt="" width="50" height="50" style="display:block;border-radius:13px"></a>`).join('');
+      card.style.flexWrap = 'wrap';
+      if (added()) card.insertBefore(row, card.querySelector('button')); else card.append(row);
+    }
   }
   function steps(t, list = t[ios ? 'ios' : 'android']) {
     card.style.display = 'block';
