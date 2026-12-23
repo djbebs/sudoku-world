@@ -279,3 +279,6 @@ After changing one of these two files, raise the `?v=` number in the four pages.
 
 Each page is its own installable app, with its own icon: `<name>.webmanifest` and `assets/icon-<name>-*.png`. The scope of each one is its
 own page only: if one app covered the whole folder, Android would show its icon for all the others and refuse to install them.
+
+Sharing: `fr/`, `en/` and `pl/` hold one small page per game. Chat apps read its title and picture (`assets/og-<game>-<language>.jpg`), so the
+preview is in the language of the message; a player is sent straight to the game in that language.

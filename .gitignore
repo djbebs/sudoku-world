@@ -31,12 +31,24 @@
 !/fr/
 /fr/*
 !/fr/index.html
+!/fr/2048.html
+!/fr/minesweeper.html
+!/fr/spectrum-flux.html
+!/fr/tictactoe.html
 !/en/
 /en/*
 !/en/index.html
+!/en/2048.html
+!/en/minesweeper.html
+!/en/spectrum-flux.html
+!/en/tictactoe.html
 !/pl/
 /pl/*
 !/pl/index.html
+!/pl/2048.html
+!/pl/minesweeper.html
+!/pl/spectrum-flux.html
+!/pl/tictactoe.html
 
 # Link-preview image + favicons (the editable source in assets-src/ stays local)
 !/assets/
@@ -59,6 +71,10 @@
 !/assets/logo-flux.png
 !/assets/og-flux.jpg
 !/assets/og-2048.jpg
+!/assets/og-2048-*.jpg
+!/assets/og-mines-*.jpg
+!/assets/og-flux-*.jpg
+!/assets/og-ttt-*.jpg
 !/assets/og-mines.jpg
 !/assets/seasons/
 /assets/seasons/*

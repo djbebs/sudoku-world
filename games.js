@@ -1084,7 +1084,8 @@ setInterval(() => {                 // a new day (UTC): the running game is neve
 // ══════════════════════════════════════════════════════════════
 // SHARING (same code as Sudoku)
 // ══════════════════════════════════════════════════════════════
-const SHARE_URL = 'https://djbebs.github.io/sudoku-world/' + GAME.page;
+// One share page per language: its preview (picture, title) is read as it is by WhatsApp, Facebook…, then it opens the game
+const shareUrl = () => 'https://djbebs.github.io/sudoku-world/' + lang + '/' + GAME.page;
 const shareCard = byId('share-card'), shareFbEl = byId('share-fb'), shareMsEl = byId('share-ms'), shareWaEl = byId('share-wa'), shareCopyBtn = byId('share-copy'), shareStatusEl = byId('share-status'), shareManualEl = byId('share-manual');
 let shareStatusTimer = null, shareInfo = null, messengerTimer = null;
 function shareMessage() {
@@ -1094,7 +1095,7 @@ function shareMessage() {
   return GAME.timed ? t('shareTime')(fmtTime(shareInfo.value), day ? t('daily') + ', ' + day : t(shareInfo.level)) : t('shareScore')(fmtValue(shareInfo.value), day);
 }
 function renderShare() {
-  const url = SHARE_URL;
+  const url = shareUrl();
   const result = shareMessage();
   const desc = document.getElementById('share-desc');
   desc.textContent = result ? '“' + result + '”' : t('shareDesc');
@@ -1134,7 +1135,7 @@ function legacyCopy(text) {
   return ok;
 }
 async function copyShareLink(done = t('shareCopied'), from = shareCopyBtn, keep = false) {
-  const url = SHARE_URL;
+  const url = shareUrl();
   shareManualEl.classList.remove('on');
   let ok = false;
   try {
