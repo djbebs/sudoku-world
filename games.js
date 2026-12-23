@@ -65,7 +65,7 @@ const I18N = {
     streak: n => n + '-day streak',
     streakNone: "Play today to start a streak",
     monthCount: (n, total) => n + ' of ' + total + ' this month',
-    subLocal: "My game history",
+    subWorld: "Best score per player",
     close: "Close",
     lbLevels: "Difficulty",
     share: "Share",
@@ -132,7 +132,7 @@ const I18N = {
     streak: n => n + (n > 1 ? ' jours' : ' jour') + ' de suite',
     streakNone: "Jouez aujourd’hui pour démarrer une série",
     monthCount: (n, total) => n + ' sur ' + total + ' ce mois-ci',
-    subLocal: "Historique de mes parties",
+    subWorld: "Meilleur score par joueur",
     close: "Fermer",
     lbLevels: "Difficulté",
     share: "Partager",
@@ -199,7 +199,7 @@ const I18N = {
     streak: n => n + (n === 1 ? ' dzień' : ' dni') + ' z rzędu',
     streakNone: "Zagraj dziś, aby rozpocząć serię",
     monthCount: (n, total) => n + ' z ' + total + ' w tym miesiącu',
-    subLocal: "Historia moich gier",
+    subWorld: "Najlepszy wynik każdego gracza",
     close: "Zamknij",
     lbLevels: "Poziom trudności",
     share: "Udostępnij",
@@ -375,7 +375,7 @@ document.body.insertAdjacentHTML('afterbegin', `
     <button type="button" id="lb-close" data-i18n-aria="close" data-i18n-title="close">&#10005;</button>
     <div id="sb-title" data-i18n="sbTitle"></div>
     <div id="sb-levels" role="tablist" data-i18n-aria="lbLevels">${[...LEVELS, 'daily'].map(l => `<button type="button" role="tab" class="lb-lvl${l === 'daily' ? ' daily-lvl' : ''}" data-level="${l}" data-i18n="${l}"></button>`).join('')}</div>
-    <div id="sb-mode"><div id="sb-sub" data-i18n="subLocal"></div><div id="sb-date"></div></div>
+    <div id="sb-mode"><div id="sb-sub" data-i18n="subWorld"></div><div id="sb-date"></div></div>
     <dl id="sb-stats" hidden></dl>
     <div id="sb-past" hidden><button type="button" class="ov-btn" id="sb-play-past" data-i18n="playPast"></button><p data-i18n="latePuzzle"></p></div>
     <div id="lb-scroll">
@@ -594,6 +594,12 @@ function loadScores(key) {
   try { const list = JSON.parse(read(key)); return Array.isArray(list) ? list.filter(isScore) : []; } catch (_) { return []; }
 }
 const cmpScore = (a, b) => (GAME.timed ? a.value - b.value : b.value - a.value) || a.id - b.id;
+// The ranking has one line per player, with their best score. Every game stays in the saved history
+const who = s => String(s.name).trim().toLowerCase();
+function bestPerPlayer(list) {
+  const seen = new Set();
+  return [...list].sort(cmpScore).filter(s => !seen.has(who(s)) && seen.add(who(s)));
+}
 
 // Adds one line, never shortens the history and never replaces an unreadable one. Returns { id, rank }, or null if it could not be kept
 function addScore(key, name, value, extra) {
@@ -603,7 +609,7 @@ function addScore(key, name, value, extra) {
     const entry = { id: Date.now(), name, value, extra, date: getDailyDateStr() };
     history.push(entry);
     if (!write(key, JSON.stringify(history))) return null;
-    return { id: entry.id, rank: history.filter(isScore).sort(cmpScore).indexOf(entry) + 1 };
+    return { id: entry.id, rank: bestPerPlayer(history.filter(isScore)).findIndex(s => who(s) === who(entry)) + 1 };
   } catch (_) { return null; }
 }
 
@@ -717,19 +723,19 @@ let lbLevel = null, lbPastDay = null;
 const lbLevelNow = () => lbPastDay ? 'daily' : lbLevel || modeNow();
 const lbDay = () => lbPastDay || (dailyMode && dailyDate) || getDailyDateStr();
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
-function scoreRow(rank, s) {
-  const li = el('li', 'sb-row' + (s.id === sbHighlight ? ' me' : ''));
-  const who = el('span', 'sb-who'), top = el('div', 'sb-who-top'), name = el('span', 'sb-name', s.name);   // textContent: names are user input
+function scoreRow(rank, s, me) {
+  const li = el('li', 'sb-row' + (me ? ' me' : ''));
+  const box = el('span', 'sb-who'), top = el('div', 'sb-who-top'), name = el('span', 'sb-name', s.name);   // textContent: names are user input
   name.title = s.name;
   top.append(name);
   if (lbLevelNow() !== 'daily' && Date.now() - s.id < NEW_ENTRY_MS) top.append(el('span', 'sb-new', t('newLabel')));
-  who.append(top, el('div', 'sb-when', fmtWhen(s.id)));
-  li.append(el('span', 'sb-rank', rank), who, el('span', 'sb-time', fmtValue(s.value)));
+  box.append(top, el('div', 'sb-when', fmtWhen(s.id)));
+  li.append(el('span', 'sb-rank', rank), box, el('span', 'sb-time', fmtValue(s.value)));
   if (!GAME.timed) li.append(el('span', 'sb-tile', s.extra));
   return li;
 }
 function renderScores() {
-  const l = lbLevelNow(), list = loadScores(scoreKey(l, lbDay())).sort(cmpScore).slice(0, SCORE_SHOW);
+  const l = lbLevelNow(), all = loadScores(scoreKey(l, lbDay())), list = bestPerPlayer(all).slice(0, SCORE_SHOW), last = all.find(s => s.id === sbHighlight);
   document.querySelectorAll('#sb-levels button').forEach(b => { const on = b.dataset.level === l; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
   byId('sb-date').textContent = l !== 'daily' ? '' : lbPastDay
     ? new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(lbPastDay + 'T00:00:00Z'))
@@ -746,7 +752,7 @@ function renderScores() {
   const empty = byId('sb-empty');
   empty.innerHTML = t(lbPastDay ? 'dayEmpty' : 'sbEmpty');   // fixed translated string
   empty.hidden = list.length > 0;
-  byId('sb-list').replaceChildren(...list.map((s, i) => scoreRow(i + 1, s)));
+  byId('sb-list').replaceChildren(...list.map((s, i) => scoreRow(i + 1, s, !!last && who(s) === who(last))));
   renderNick();
 }
 function openLb(l) {

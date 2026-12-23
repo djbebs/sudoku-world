@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://djbebs.github.io/sudoku-world/minesweeper.html">
 <meta property="og:image" content="https://djbebs.github.io/sudoku-world/assets/og-mines.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="games.css?v=2">
+<link rel="stylesheet" href="games.css?v=3">
 <style>
 /* The minefield; everything else is in games.css */
 .mines #board { display: grid; grid-template: repeat(var(--n), 1fr) / repeat(var(--n), 1fr); gap: var(--gap, 2px); padding: 8px; background: #12122a; touch-action: none; cursor: pointer; }
@@ -43,7 +43,7 @@ body.day #lens { background: #f5efe4; }
 <script>
 const GAME = { id: 'mines', pre: 'mines-', page: 'minesweeper.html', logo: 'assets/logo-mines.png', emoji: '💣 ', levels: ['easy', 'medium', 'hard'], third: 'minesLeft', timed: true, flags: true, oldBest: { easy: 'ms-best-easy', medium: 'ms-best-medium' } };
 </script>
-<script src="games.js?v=2"></script>
+<script src="games.js?v=3"></script>
 <script>
 'use strict';
 // Square grids, so that each fits a phone without scrolling. Easy and Medium are unchanged; Hard has Medium's size with many more mines.
