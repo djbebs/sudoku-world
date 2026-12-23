@@ -21,30 +21,51 @@
 <link rel="stylesheet" href="games.css?v=8">
 <style>
 /* The list of tunes takes the place of the board; a tune is played over the whole screen */
-.piano #board { display: block; padding: 10px; overflow: hidden auto; background: #15142a; touch-action: pan-y; }
+.piano #board { display: block; padding: 0 8px 10px; overflow: hidden auto; background: linear-gradient(#1d0f52, #120a36); touch-action: pan-y; }
 .piano #board::after { display: none; }
-body.day .piano #board { background: #f5efe4; }
-.song { display: flex; align-items: center; gap: 14px; width: 100%; height: 55px; margin-bottom: 6px; padding: 0 14px 0 9px; border: 0; border-radius: 12px; background: #232140; color: #fff; font: inherit; text-align: left; cursor: pointer; }
-.song:active { background: #322f58; }
-.song:focus-visible { outline: 3px solid #ffb52e; outline-offset: -3px; }
-.more { margin: 9px 0 0; text-align: center; font-size: 14px; color: #b3afcb; } body.day .more { color: #6f6250; }
-.song .go { flex: none; display: grid; place-items: center; width: 41px; height: 40px; border-radius: 3px 3px 9px 9px; background: #f4f1ea; color: #16161c; box-shadow: inset 0 -4px 0 #d8d2c4; }
+body.day .piano #board { background: linear-gradient(#e6dcff, #f6f0ff); }
+.pn-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 6px; margin: 0 -8px 8px; padding: 8px; background: #160b42; }
+body.day .pn-bar { background: #ddd0ff; }
+.pn-tabs { flex: 1; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; } .pn-tabs::-webkit-scrollbar { display: none; }
+.pn-tabs button { flex: none; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: #d3c4ff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+.pn-tabs button[aria-pressed=true] { background: linear-gradient(135deg, #ff4fd0, #8b3dff); color: #fff; }
+body.day .pn-tabs button { color: #4a2a94; } body.day .pn-tabs button[aria-pressed=true] { color: #fff; background: linear-gradient(135deg, #c21892, #6a24d6); }
+#pn-find { flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; background: #33246e; color: #fff; font-size: 18px; cursor: pointer; } body.day #pn-find { background: #fff; }
+.pn-bar.find .pn-tabs { display: none; } #pn-q { display: none; flex: 1; min-width: 0; height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #33246e; color: #fff; font: inherit; font-size: 16px; } .pn-bar.find #pn-q { display: block; } #pn-q::placeholder { color: #b9a9ec; } body.day #pn-q { background: #fff; color: #2b1660; } body.day #pn-q::placeholder { color: #6a559f; }
+.song { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; height: 70px; margin-bottom: 7px; padding: 0 12px 0 0; border: 0; border-radius: 14px; overflow: hidden; background: #281a63; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.song.top { background: linear-gradient(100deg, #7a1465, #a31b6f); }
+.song:active { filter: brightness(1.2); }
+.song:focus-visible, .pn-bar button:focus-visible, #pn-q:focus-visible { outline: 3px solid #ffd166; outline-offset: -3px; }
+.more { margin: 9px 0 0; text-align: center; font-size: 14px; color: #c6b8f5; } body.day .more { color: #553c94; }
+.cover { flex: none; display: grid; place-items: center; width: 74px; height: 70px; border-radius: 0 35px 35px 0; font-size: 35px; line-height: 1; background: linear-gradient(140deg, hsl(var(--h) 85% 62%), hsl(calc(var(--h) + 50) 80% 38%)); }
 .song .n { flex: 1; min-width: 0; }
-.song b { display: block; font-size: 18px; font-weight: 800; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.song small { font-size: 14px; color: #b3afcb; }
-.stars { flex: none; color: #55517a; font-size: 19px; letter-spacing: 2px; white-space: nowrap; }
-.stars i, .ov-stars i { font-style: normal; color: #ffb52e; }
-body.day .song { background: #fffdf8; color: #2c1f0e; } body.day .song small { color: #6f6250; } body.day .stars { color: #cfc5b1; } body.day .stars i { color: #c77700; }
+.song b { display: block; font-size: 17px; font-weight: 800; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.song small { display: flex; align-items: center; gap: 7px; margin-top: 5px; font-size: 13px; color: #cfc2fa; white-space: nowrap; overflow: hidden; }
+.song.top small { color: #ffdcf2; }
+.lv { flex: none; padding: 1px 8px; border-radius: 6px; font-weight: 800; font-size: 12px; color: #fff; background: #1470c9; } .lv.easy { background: #14803f; } .lv.hard { background: #b35300; } .lv.expert { background: #c71f3d; } .lv.luck { background: #8a2be2; }
+.go { flex: none; padding: 9px 13px; border-radius: 10px; background: linear-gradient(#e42fc0, #a51fd0); color: #fff; font-size: 14px; font-weight: 800; box-shadow: inset 0 -3px 0 rgba(0,0,0,.22); }
+.stars { flex: none; color: #5c4aa3; font-size: 22px; letter-spacing: 1px; white-space: nowrap; }
+.stars i, .ov-stars i { font-style: normal; color: #ffc93c; }
+body.day .song { background: #fff; color: #24124f; } body.day .song small { color: #5b4695; } body.day .song.top { background: #ffd9f1; } body.day .song.top small { color: #7a2560; } body.day .song .lv { color: #fff; } body.day .stars { color: #cdbff0; } body.day .stars i { color: #c77700; }
+#pn-all { min-height: 52px; padding: 0 24px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #d02aa8, #7a2be8); color: #fff; font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; }
+.hero { position: relative; display: flex; align-items: center; gap: 14px; margin-bottom: 9px; padding: 12px; border-radius: 18px; background: linear-gradient(115deg, #ff9d1f, #ffc233); color: #3a1b00; }
+.hero .cover { width: 84px; height: 84px; border-radius: 50%; border: 5px solid #4b2a91; font-size: 38px; }
+.hero .n { flex: 1; min-width: 0; } .hero b { display: block; font-size: 17px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hero strong { display: block; font-size: 30px; line-height: 1.15; font-weight: 900; }
+.hero .stars { color: rgba(75,42,0,.3); font-size: 20px; } .hero .stars i, body.day .hero .stars i { color: #fff; text-shadow: 0 1px 2px #7a3d00; }
+.hero .song { flex: none; width: auto; height: 46px; margin: 0; padding: 0 16px; background: linear-gradient(#d423b0, #9a1bc4); color: #fff; font-weight: 800; font-size: 15px; }
 .today { display: grid; place-content: center; justify-items: center; gap: 16px; height: 100%; text-align: center; color: #fff; }
-body.day .today { color: #2c1f0e; }
+body.day .today { color: #24124f; }
 .today h2 { margin: 0; font-size: 36px; line-height: 1.15; text-wrap: balance; } .today p { margin: 0; font-size: 18px; opacity: 0.75; }
-.today .song { width: auto; height: 66px; justify-content: center; padding: 0 30px; background: #ffb52e; color: #2e1c00; font-size: 22px; font-weight: 800; }
+.today .song, body.day .today .song { width: auto; height: 66px; justify-content: center; padding: 0 30px; background: #ffb52e; color: #2e1c00; font-size: 22px; font-weight: 800; }
 .ov-stars { display: block; font-size: 44px; line-height: 1.15; letter-spacing: 6px; color: #55517a; }
+body.day .hero .song { background: linear-gradient(#c21892, #8b17b3); color: #fff; }
+body.pn.tablet:not(.side-pad) .hd-play { flex-wrap: wrap; gap: 6px; } body.pn.tablet:not(.side-pad) #diff-btns { flex: 1 0 100%; } body.pn.tablet:not(.side-pad) #diff-btns .diff-btn, body.pn.tablet:not(.side-pad) .daily-group, body.pn.tablet:not(.side-pad) .daily-btn, body.pn.tablet:not(.side-pad) #newbtn { flex-grow: 1; }
+body.pn.side-pad #diff-btns .diff-btn { padding-inline: 2px; letter-spacing: 0; font-size: .6rem; white-space: nowrap; }
 #sb-levels { flex-wrap: wrap; justify-content: center; row-gap: 6px; }
 #pn { position: fixed; inset: 0; z-index: 45; background: #0d0d1a; user-select: none; -webkit-user-select: none; }
 #pn-stage { position: absolute; inset: 0; margin: auto; }
 #pn-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-#pn-pause { position: absolute; right: 8px; top: max(8px, env(safe-area-inset-top)); width: 46px; height: 46px; display: grid; place-items: center; border: 0; background: none; color: #3b372f; cursor: pointer; }
+#pn-pause { position: absolute; right: 8px; top: max(8px, env(safe-area-inset-top)); width: 46px; height: 46px; display: grid; place-items: center; border: 0; background: none; color: #fff; cursor: pointer; }
 #pn-hold { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(13,13,26,0.74); }
 #pn-hold > div { width: min(100%, 350px); padding: 26px 22px 22px; border-radius: 22px; background: #1c1b30; color: #fff; text-align: center; }
 #pn-hold h3 { margin: 0; font-size: 1.4rem; } #pn-hold p { margin: 6px 0 20px; color: #b3afcb; }
@@ -64,9 +85,9 @@ const GAME = { id: 'piano', pre: 'piano-', page: 'piano.html', logo: 'assets/log
 'use strict';
 (() => {
 const WORDS = {
-  en: { perfect: 'Perfect', good: 'Good', early: 'A bit early', late: 'A bit late', miss: 'Missed', list: 'Tunes', go: 'Play', today: 'Tune of the day', luck: 'Arrow: swipe that way. Red line: keep your finger on it. Two lines: two fingers.', how: 'Touch the black tiles. Keep your finger on those with a golden line.', cat: { xmas: 'Christmas', classic: 'Classical', nursery: 'Nursery rhyme', world: 'Traditional' }, from: { en: 'England', us: 'United States', fr: 'France', sc: 'Scotland', wa: 'Wales', ru: 'Russia', pl: 'Poland', ie: 'Ireland' }, more: 'New tunes every day' },
-  fr: { perfect: 'Parfait', good: 'Bien', early: 'Un peu tôt', late: 'Un peu tard', miss: 'Raté', list: 'Morceaux', go: 'Jouer', today: 'Morceau du jour', luck: 'Flèche : glissez dans ce sens. Ligne rouge : suivez-la du doigt. Deux lignes : deux doigts.', how: 'Touchez les tuiles noires. Gardez le doigt sur celles qui ont un trait doré.', cat: { xmas: 'Noël', classic: 'Classique', nursery: 'Comptine', world: 'Traditionnel' }, from: { en: 'Angleterre', us: 'États-Unis', fr: 'France', sc: 'Écosse', wa: 'Pays de Galles', ru: 'Russie', pl: 'Pologne', ie: 'Irlande' }, more: 'De nouveaux morceaux chaque jour' },
-  pl: { perfect: 'Idealnie', good: 'Dobrze', early: 'Za wcześnie', late: 'Za późno', miss: 'Pudło', list: 'Melodie', go: 'Graj', today: 'Melodia dnia', luck: 'Strzałka: przesuń palcem w tę stronę. Czerwona linia: prowadź ją palcem. Dwie linie: dwa palce.', how: 'Dotykaj czarnych kafelków. Przytrzymaj te ze złotą linią.', cat: { xmas: 'Święta', classic: 'Klasyka', nursery: 'Dla dzieci', world: 'Tradycyjna' }, from: { en: 'Anglia', us: 'USA', fr: 'Francja', sc: 'Szkocja', wa: 'Walia', ru: 'Rosja', pl: 'Polska', ie: 'Irlandia' }, more: 'Codziennie nowe melodie' },
+  en: { perfect: 'Perfect', good: 'Good', early: 'A bit early', late: 'A bit late', miss: 'Missed', list: 'Tunes', go: 'Play', today: 'Tune of the day', luck: 'Arrow: swipe that way. Red line: keep your finger on it. Two lines: two fingers.', how: 'Touch the blue tiles. Keep your finger on those with a yellow line.', cat: { xmas: 'Christmas', classic: 'Classical', nursery: 'Nursery rhyme', world: 'Traditional' }, from: { en: 'England', us: 'United States', fr: 'France', sc: 'Scotland', wa: 'Wales', ru: 'Russia', pl: 'Poland', ie: 'Ireland' }, more: 'New tunes every day', tabs: ['All', 'Today', 'Christmas', 'Classical', 'Children', 'World'], every: n => 'See all ' + n + ' tunes', find: 'Search for a tune', none: 'No tune with that name', retry: 'Play again' },
+  fr: { perfect: 'Parfait', good: 'Bien', early: 'Un peu tôt', late: 'Un peu tard', miss: 'Raté', list: 'Morceaux', go: 'Jouer', today: 'Morceau du jour', luck: 'Flèche : glissez dans ce sens. Ligne rouge : suivez-la du doigt. Deux lignes : deux doigts.', how: 'Touchez les tuiles bleues. Gardez le doigt sur celles qui ont un trait jaune.', cat: { xmas: 'Noël', classic: 'Classique', nursery: 'Comptine', world: 'Traditionnel' }, from: { en: 'Angleterre', us: 'États-Unis', fr: 'France', sc: 'Écosse', wa: 'Pays de Galles', ru: 'Russie', pl: 'Pologne', ie: 'Irlande' }, more: 'De nouveaux morceaux chaque jour', tabs: ['Tout', 'Du jour', 'Noël', 'Classique', 'Comptines', 'Monde'], every: n => 'Voir les ' + n + ' morceaux', find: 'Chercher un morceau', none: 'Aucun morceau à ce nom', retry: 'Rejouer' },
+  pl: { perfect: 'Idealnie', good: 'Dobrze', early: 'Za wcześnie', late: 'Za późno', miss: 'Pudło', list: 'Melodie', go: 'Graj', today: 'Melodia dnia', luck: 'Strzałka: przesuń palcem w tę stronę. Czerwona linia: prowadź ją palcem. Dwie linie: dwa palce.', how: 'Dotykaj niebieskich kafelków. Przytrzymaj te z żółtą linią.', cat: { xmas: 'Święta', classic: 'Klasyka', nursery: 'Dla dzieci', world: 'Tradycyjna' }, from: { en: 'Anglia', us: 'USA', fr: 'Francja', sc: 'Szkocja', wa: 'Walia', ru: 'Rosja', pl: 'Polska', ie: 'Irlandia' }, more: 'Codziennie nowe melodie', tabs: ['Wszystkie', 'Dzisiaj', 'Święta', 'Klasyka', 'Dla dzieci', 'Świat'], every: n => 'Zobacz wszystkie melodie (' + n + ')', find: 'Szukaj melodii', none: 'Nie ma takiej melodii', retry: 'Jeszcze raz' },
 };
 const W4 = () => WORDS[lang], nameOf = s => s.name[LANGS.indexOf(lang)], calm = matchMedia('(prefers-reduced-motion: reduce)').matches, FONT = getComputedStyle(document.body).fontFamily;
 
@@ -450,7 +471,7 @@ function tick(ms){
   const dt=Math.min(.1,(ms-G.last)/1000);if(dt===.1)G.zero=undefined;G.now+=dt;G.last=ms;const n=G.now;
   left(n);
   for(const t of ch.tiles){
-    if(t.st===0&&n>t.t+LATE){t.st=3;t.at=n;G.miss++;G.combo=0;G.say={w:W4().miss,at:n,c:'#a8242f'}}
+    if(t.st===0&&n>t.t+LATE){t.st=3;t.at=n;G.miss++;G.combo=0;G.say={w:W4().miss,at:n,c:'#ff8fa3'}}
     if(t.st===4&&n-t.at>.45){for(const k in G.swipe)if(G.swipe[k]===t)delete G.swipe[k];lose(t)}
     if(t.st===1&&t.path)follow(t,n,dt);
     if(t.st===1&&n>=t.t+t.hold)letGo(t,true)}
@@ -488,9 +509,9 @@ function press(id,col,y){
 function touch(t,n,id){
   const d=n-t.t,e=Math.max(0,d<0?-d-ABOVE[lv]:d-EXACT[lv]),acc=Math.max(.35,1-e/WIDE[lv]*.65);sound(t);
   G.sum+=acc;G.combo++;G.max=Math.max(G.max,G.combo);acc>.86?G.great++:G.ok++;t.st=t.hold?1:2;t.at=n;
-  G.say={w:acc>.86?W4().perfect:acc>.62?W4().good:n<t.t?W4().early:W4().late,at:n,c:acc>.86?'#b86a00':'#5d5648'};
+  G.say={w:acc>.86?W4().perfect:acc>.62?W4().good:n<t.t?W4().early:W4().late,at:n,c:acc>.86?'#ffd84a':'#c9f5ff'};
   if(t.path){t.k=1;t.off=0;t.on=0}else if(t.hold)G.down[id]=t;buzz(8)}
-function lose(t){t.st=3;t.at=G.now;G.miss++;G.combo=0;G.say={w:W4().miss,at:G.now,c:'#a8242f'}}
+function lose(t){t.st=3;t.at=G.now;G.miss++;G.combo=0;G.say={w:W4().miss,at:G.now,c:'#ff8fa3'}}
 // a finger moves: an arrow tile wants a slide that way, a wandering note wants the finger to stay on it
 function slide(id,x,y){
   if(!G||!G.run||G.at[id]===undefined)return;G.at[id]=x;const t=G.swipe[id];if(!t)return;
@@ -514,13 +535,13 @@ function key(t,n,v){
   t.box=[y,y+h];if(y>H||y+h<-4)return;
   let lit=0,a=1;if(t.st===1||t.st===4)lit=1;if(t.st===2){const q=(n-t.at)/.38;if(q>=1)return;lit=1;a=1-q}if(t.st===3){a=Math.max(.16,1-(n-t.at)/.3)}
   cx.globalAlpha=a;
-  cx.fillStyle='rgba(60,45,20,.18)';rr(x+2,y+5,w,h,7);cx.fill();
-  cx.fillStyle='#131318';rr(x,y,w,h,[4,4,8,8]);cx.fill();
-  const ix=x+w*.11,iw=w*.78,ih=h-Math.min(16,h*.13)-4,g=cx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#4a4a57');g.addColorStop(.18,'#33333e');g.addColorStop(1,'#212129');cx.fillStyle=g;rr(ix,y+4,iw,ih,4);cx.fill();
-  cx.fillStyle='rgba(255,255,255,.2)';rr(ix+iw*.1,y+10,iw*.07,Math.max(4,ih-22),3);cx.fill();
-  if(t.hold){cx.fillStyle='#ffb52e';rr(x+w/2-2,y+18,4,Math.max(2,ih-44),2);cx.fill();cx.beginPath();cx.arc(x+w/2,y+ih-18,w*.11,0,7);cx.fill()}
-  if(lit){cx.save();rr(x,y,w,h,[4,4,8,8]);cx.clip();const top=t.hold&&t.st===1?LINE-26-(calm?0:Math.sin(n*9)*4):y,lg=cx.createLinearGradient(0,top,0,t.hold?LINE+SH*.5:y+h);lg.addColorStop(0,'#ffe9b0');lg.addColorStop(1,'#ffb52e');cx.fillStyle=lg;cx.fillRect(x,top,w,y+h-top+4);cx.restore()}
-  if(t.dir){const X=x+w/2,Y=y+h*.47,R=Math.min(w,h);if(t.st===2){const q=(n-t.at)/.38,d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[t.dir],e=(1-(1-q)**2)*SH*1.1;cx.fillStyle='#fff';rr(x,y,w,h,8);cx.fill();chevron(X+d[0]*e,Y+d[1]*e,R*.5,t.dir)}else{const gl=cx.createRadialGradient(X,Y,R*.08,X,Y,R*.62);gl.addColorStop(0,'#ff1f55');gl.addColorStop(.55,'rgba(224,18,66,.75)');gl.addColorStop(1,'rgba(224,18,66,0)');cx.fillStyle='#131318';rr(x,y,w,h,8);cx.fill();cx.save();rr(x,y,w,h,8);cx.clip();cx.fillStyle=gl;cx.fillRect(x,y,w,h);cx.restore();arrow(X,Y,R*.3,t.dir,'#fff');if(t.st===4||(t.st===0&&n>t.t-.1)){cx.strokeStyle='#fff';cx.lineWidth=4;rr(x+2,y+2,w-4,h-4,7);cx.stroke()}}}
+  cx.fillStyle='rgba(10,2,40,.35)';rr(x+1,y+5,w,h,8);cx.fill();
+  cx.fillStyle='#c9f6ff';rr(x,y,w,h,9);cx.fill();
+  const ix=x+w*.11,iw=w*.78,ih=h-Math.min(16,h*.13)-4,g=cx.createLinearGradient(x,y,x+w*.4,y+h);g.addColorStop(0,'#2ad4ff');g.addColorStop(.55,'#3f7dff');g.addColorStop(1,'#6a3df0');cx.fillStyle=g;rr(x+3,y+3,w-6,h-6,7);cx.fill();
+  cx.fillStyle='rgba(255,255,255,.55)';rr(ix,y+11,iw*.07,Math.max(4,ih-22),3);cx.fill();
+  if(t.hold){cx.fillStyle='#ffe14d';rr(x+w/2-2,y+18,4,Math.max(2,ih-44),2);cx.fill();cx.beginPath();cx.arc(x+w/2,y+ih-18,w*.11,0,7);cx.fill()}
+  if(lit){cx.save();rr(x,y,w,h,9);cx.clip();const top=t.hold&&t.st===1?LINE-26-(calm?0:Math.sin(n*9)*4):y,lg=cx.createLinearGradient(0,top,0,t.hold?LINE+SH*.5:y+h);lg.addColorStop(0,'#ffe9b0');lg.addColorStop(1,'#ffb52e');cx.fillStyle=lg;cx.fillRect(x,top,w,y+h-top+4);cx.restore()}
+  if(t.dir){const X=x+w/2,Y=y+h*.47,R=Math.min(w,h);if(t.st===2){const q=(n-t.at)/.38,d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[t.dir],e=(1-(1-q)**2)*SH*1.1;cx.fillStyle='#fff';rr(x,y,w,h,8);cx.fill();chevron(X+d[0]*e,Y+d[1]*e,R*.5,t.dir)}else{const gl=cx.createRadialGradient(X,Y,R*.08,X,Y,R*.62);gl.addColorStop(0,'#ff1f55');gl.addColorStop(.55,'rgba(224,18,66,.75)');gl.addColorStop(1,'rgba(224,18,66,0)');cx.fillStyle='#ff6fa5';rr(x,y,w,h,9);cx.fill();cx.fillStyle='#1a0833';rr(x+3,y+3,w-6,h-6,7);cx.fill();cx.save();rr(x,y,w,h,8);cx.clip();cx.fillStyle=gl;cx.fillRect(x,y,w,h);cx.restore();arrow(X,Y,R*.3,t.dir,'#fff');if(t.st===4||(t.st===0&&n>t.t-.1)){cx.strokeStyle='#fff';cx.lineWidth=4;rr(x+2,y+2,w-4,h-4,7);cx.stroke()}}}
   cx.globalAlpha=1}
 const TURN={up:0,right:Math.PI/2,down:Math.PI,left:-Math.PI/2};
 function arrow(x,y,r,dir,c){cx.save();cx.translate(x,y);cx.rotate(TURN[dir]);cx.fillStyle=cx.strokeStyle=c;cx.lineJoin='round';cx.lineWidth=r*.14;cx.beginPath();for(const [a,b] of [[0,-1.1],[.95,-.1],[.95,.3],[.36,-.1],[.36,1],[-.36,1],[-.36,-.1],[-.95,.3],[-.95,-.1]])cx.lineTo(a*r,b*r);cx.closePath();cx.fill();cx.stroke();cx.restore()}
@@ -539,28 +560,30 @@ function ribbon(t,n,v){
     cx.globalAlpha=1;spark(X,LINE,wide*.36*(calm?1:1+.08*Math.sin(n*14)),'#fff3c4',n*1.5);spark(X,LINE,wide*.25,'#ffb52e',n*1.5)}
   cx.globalAlpha=1}
 function spark(x,y,r,c,turn){cx.beginPath();for(let i=0;i<10;i++){const a=turn+i*Math.PI/5,q=i%2?r*.5:r;cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath();cx.fillStyle=c;cx.fill()}
-function star(x,y,r,on){cx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath();cx.fillStyle=on?'#ffb52e':'#d2ccbd';cx.fill()}
+function star(x,y,r,on){cx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;cx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}cx.closePath();cx.fillStyle=on?'#ffc93c':'#8d7ac4';cx.fill()}
 const STARS=[.5,.75,.92],starsOf=p=>STARS.filter(s=>p>=s*10000).length;
-const put=(t,x,y,px,wt=700)=>{cx.font=`${wt} ${px}px ${FONT}`;cx.lineJoin='round';cx.lineWidth=px*.26;cx.strokeStyle='#fbf9f4';cx.strokeText(t,x,y);cx.fillText(t,x,y)};      // an ivory edge: readable over a black key
+const put=(t,x,y,px,wt=700)=>{cx.font=`${wt} ${px}px ${FONT}`;cx.lineJoin='round';cx.lineWidth=px*.26;cx.strokeStyle='#1b0b4a';cx.strokeText(t,x,y);cx.fillText(t,x,y)};      // a dark edge: readable over a tile
 function draw(){
   const n=G.now,v=LINE/FALL[lv];cx.setTransform(D,0,0,D,0,0);
-  const bg=cx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#fbf9f4');bg.addColorStop(1,'#efeadf');cx.fillStyle=bg;cx.fillRect(0,0,W,H);
+  const bg=cx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#160a45');bg.addColorStop(.55,'#3a1583');bg.addColorStop(1,'#7a1c8f');cx.fillStyle=bg;cx.fillRect(0,0,W,H);
   for(let c=0;c<4;c++)if(n-G.keys[c]<.25&&G.keys[c]){const q=1-(n-G.keys[c])/.25,l=cx.createLinearGradient(0,LINE*.35,0,H);l.addColorStop(0,'rgba(255,181,46,0)');l.addColorStop(1,`rgba(255,181,46,${.34*q})`);cx.fillStyle=l;cx.fillRect(c*CW,LINE*.35,CW,H-LINE*.35)}
-  cx.fillStyle='#ddd6c7';for(let c=1;c<4;c++)cx.fillRect(c*CW-.5,0,1,H);
+  cx.fillStyle='rgba(255,255,255,.16)';for(let c=1;c<4;c++)cx.fillRect(c*CW-.5,0,1,H);
   for(const t of ch.tiles)if(t.t<n+FALL[lv]+1&&t.t+t.hold>n-1.4)key(t,n,v);
   // the red line: touch when a tile crosses it
-  const zone=ABOVE[lv]*v,zg=cx.createLinearGradient(0,LINE-zone,0,LINE);zg.addColorStop(0,'rgba(211,32,47,0)');zg.addColorStop(1,'rgba(211,32,47,.2)');cx.fillStyle=zg;cx.fillRect(0,LINE-zone,W,zone);
-  cx.fillStyle='#d3202f';cx.fillRect(0,LINE-2.500,W,5);
+  const zone=ABOVE[lv]*v,zg=cx.createLinearGradient(0,LINE-zone,0,LINE);zg.addColorStop(0,'rgba(255,70,110,0)');zg.addColorStop(1,'rgba(255,70,110,.38)');cx.fillStyle=zg;cx.fillRect(0,LINE-zone,W,zone);
+  cx.fillStyle='#ff3b5c';cx.fillRect(0,LINE-2.5,W,5);cx.fillStyle='#ffd0da';cx.fillRect(0,LINE-.75,W,1.5);
   // score
-  const p=points();G.shown+=(p-G.shown)*.25;const top=Math.max(14,H*.02),bw=W-90;cx.fillStyle='rgba(251,249,244,.9)';cx.fillRect(0,0,W,top+30);
-  cx.fillStyle='#ddd6c7';rr(18,top+8,bw,8,4);cx.fill();cx.fillStyle='#ffb52e';rr(18,top+8,Math.max(8,bw*Math.min(1,G.shown/10000)),8,4);cx.fill();STARS.forEach(s=>star(18+bw*s,top+12,11,p>=s*10000));
-  cx.textAlign='center';cx.fillStyle='#16161c';put(Math.round(G.shown).toLocaleString(lang==='en'?'en-GB':lang),W/2,top+34+U*.09,U*.105);
+  const p=points();G.shown+=(p-G.shown)*.25;const top=Math.max(14,H*.02),bw=W-90;cx.fillStyle='rgba(18,8,58,.82)';cx.fillRect(0,0,W,top+30);
+  cx.fillStyle='rgba(255,255,255,.22)';rr(18,top+8,bw,8,4);cx.fill();cx.fillStyle='#ffb52e';rr(18,top+8,Math.max(8,bw*Math.min(1,G.shown/10000)),8,4);cx.fill();STARS.forEach(s=>star(18+bw*s,top+12,11,p>=s*10000));
+  cx.textAlign='center';cx.fillStyle='#fff';put(Math.round(G.shown).toLocaleString(lang==='en'?'en-GB':lang),W/2,top+34+U*.09,U*.105);
   if(G.say&&n-G.say.at<.6){const q=(n-G.say.at)/.6,z=calm?1:1+.16*Math.max(0,1-q*6);cx.globalAlpha=q<.6?1:1-(q-.6)/.4;cx.fillStyle=G.say.c;put(G.say.w,W/2,top+40+U*.18,U*.068*z);if(G.combo>2){put('× '+G.combo,W/2,top+42+U*.245,U*.05,600)}cx.globalAlpha=1}
-  if(n<0){const k=Math.ceil(-n/.8);if(k<=3){cx.globalAlpha=Math.min(1,(-n/.8-k+1)*1.6);cx.fillStyle='#16161c';cx.font=`700 ${U*.28}px ${FONT}`;cx.fillText(k,W/2,LINE*.62);cx.globalAlpha=1}}}
+  if(n<0){const k=Math.ceil(-n/.8);if(k<=3){cx.globalAlpha=Math.min(1,(-n/.8-k+1)*1.6);cx.fillStyle='#fff';cx.font=`700 ${U*.28}px ${FONT}`;cx.fillText(k,W/2,LINE*.62);cx.globalAlpha=1}}}
 
 // ── the end, the list, the way out ──
 let best = {};
 try { best = JSON.parse(read(PRE + 'songs')) || {}; } catch (_) { /* unreadable: start again */ }
+let last = {};                                             // the tune played last, shown at the top of the list
+try { last = JSON.parse(read(PRE + 'last')) || {}; } catch (_) { /* none */ }
 function close() {
   if (G) for (const k in G.down) release(k);
   G = null; cancelAnimationFrame(raf); if (out) out.gain.value = 0;
@@ -572,21 +595,40 @@ function finish() {
   const p = points(), stars = starsOf(p), id = song.id + '-' + lv, s = song;
   if (p > (best[id] || 0)) { best[id] = p; write(PRE + 'songs', JSON.stringify(best)); }
   if (!p) { quit(); return; }
+  if (!dailyMode && !lateDay) { last = { s: song.id, p }; write(PRE + 'last', JSON.stringify(last)); }
   close();
   scoreEl.textContent = fmtValue(p);
   endGame({ value: p, win: stars > 0, stars, song: s }, 100);
 }
 const starRow = k => '<span class="stars" aria-label="' + k + '/3">' + [0, 1, 2].map(i => i < k ? '<i>★</i>' : '★').join('') + '</span>';
 const ICO = '<svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor" aria-hidden="true"><path d="M1 1.800v14.400a1.200 1.200 0 0 0 1.800 1L15 10a1.200 1.200 0 0 0 0-2L2.800.8A1.200 1.200 0 0 0 1 1.800Z"/></svg>';
-let ofDay = null, today = [];
+let ofDay = null, today = [], tab = 0;
+// the little picture of each tune
+const PIC = { jingle: '🔔', silent: '🌙', elise: '💌', ode: '😊', jacques: '⏰', lune: '🌜', green: '🍃', tree: '🎄', deck: '🎀', wish: '🎁', adeste: '⭐', joy: '🌍', wenceslas: '👑', hark: '🎺', angels: '👼', cancan: '💃', swan: '🦢', nacht: '🎻', turca: '🥁', mountain: '⛰️', canon: '🎼', minuet: '🌹', lullaby: '🍼', entertainer: '🎩', twinkle: '🌟', row: '🚣', mary: '🐑', london: '🌉', macdonald: '🐮', tabac: '👃', kotek: '🐱', grace: '🕊️', auld: '🥂', susanna: '🪕', yankee: '🐴', korob: '🧱', humpty: '🥚', danny: '☘️', battle: '🦅', weasel: '🎪', oranges: '🍊', hickory: '🐭', spider: '🕷️', bonnie: '🌊', manger: '🐂', jolly: '🎉', redriver: '🏜️', mulberry: '🫐', claire: '⛲', cerises: '🍒', palais: '🏰', dagobert: '🤴', lorraine: '👞', boeuf: '🐂', navire: '⛵', bergere: '🌧️', blonde: '👱‍♀️', furet: '🦡', volette: '🐦', michel: '🐈', maman: '🚢', guilleri: '🏹', malbrough: '⚔️', capucine: '🌺', bois: '🌲', alouette: '🐤', avignon: '🌉', bogrodzi: '✨', dzisiaj: '🌠', aniol: '👼', przybiezeli: '🐑', cisza: '🌌', zlobie: '🌾', lulajze: '💤', malusienki: '❄️', chrystus: '🔔', dzieweczka: '🌲', krakowiak: '🎭', cieszyniok: '🪗', plon: '🌻' };
+const cover = s => { let h = 0; for (const c of s.id) h = h * 47 + c.charCodeAt(0) & 1023; return `<span class="cover" style="--h:${h % 360}" aria-hidden="true">${PIC[s.id] || '🎵'}</span>`; };
+const flat = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/œ/g, 'oe').replace(/’/g, "'");
+const about = s => s.by || (s.cat === 'xmas' ? W4().cat.xmas : s.from ? W4().from[s.from] : W4().cat[s.cat]);
+function rows() {                                          // the tunes under the tabs; a search looks through all of them, in every language
+  const l = level, q = flat(byId('pn-q').value.trim()), mine = s => s.lang === 'x' || s.lang.split(' ').includes(lang), cat = [0, 0, 'xmas', 'classic', 'nursery', 'world'][tab];
+  const list = q ? SONGS.filter(s => flat(s.name.join(' ') + ' ' + (s.by || '')).includes(q)) : tab === 1 ? today : [...SONGS.filter(mine), ...SONGS.filter(s => !mine(s))].filter(s => !cat || s.cat === cat);   // all of them, those of the player's language first
+  const lastOne = !q && !tab && SONGS.find(s => s.id === last.s), p0 = lastOne ? last.p : 0;
+  byId('pn-list').innerHTML = (lastOne ? `<div class="hero">${cover(lastOne)}<span class="n"><b>${nameOf(lastOne)}</b><strong>${fmtValue(p0)}</strong>${starRow(starsOf(p0))}</span><button type="button" class="song" data-s="${lastOne.id}">${W4().retry}</button></div>` : '')
+    + (l === 'luck' ? `<p class="more" style="margin:2px 0 10px">${W4().luck}</p>` : '')
+    + list.map(s => { const p = best[s.id + '-' + l] || 0, k = starsOf(p); return `<button type="button" class="song${k === 3 ? ' top' : ''}" data-s="${s.id}">${cover(s)}<span class="n"><b>${nameOf(s)}</b><small><span class="lv ${l}">${t(l)}</span>${[about(s), p ? fmtValue(p) : Math.round(chart(s, l).end) + ' s'].join(' · ')}</small></span>${p ? starRow(k) : `<span class="go">${W4().go}</span>`}</button>`; }).join('')
+    + `<p class="more">${q && !list.length ? W4().none : tab === 1 && !q ? W4().more : list.length + ' ♪'}</p>`;
+}
 const scoreEl = byId('score-el');
 function list() {
   const l = ofDay ? 'medium' : level;
   today = tunesOf(getDailyDateStr(), lang);
-  boardEl.innerHTML = ofDay
-    ? `<div class="today"><p>${W4().today}</p><h2>${nameOf(ofDay)}</h2><button type="button" class="song" data-s="${ofDay.id}">${ICO} ${W4().go}</button><p style="max-width:380px">${W4().how}</p></div>`
-    : today.map(s => { const p = best[s.id + '-' + l] || 0; return `<button type="button" class="song" data-s="${s.id}"><span class="go">${ICO}</span><span class="n"><b>${nameOf(s)}</b><small>${[s.by || (s.cat === 'xmas' ? W4().cat.xmas : s.from ? W4().from[s.from] : W4().cat[s.cat]), p ? fmtValue(p) : Math.round(chart(s, l).end) + ' s'].join(' · ')}</small></span>${starRow(starsOf(p))}</button>`; }).join('') + `<p class="more">${l === "luck" ? W4().luck : W4().more}</p>`;
-  thirdEl.textContent = today.reduce((a, s) => a + starsOf(best[s.id + '-' + l] || 0), 0) + '/' + today.length * 3;
+  if (ofDay) boardEl.innerHTML = `<div class="today"><p>${W4().today}</p><h2>${nameOf(ofDay)}</h2><button type="button" class="song" data-s="${ofDay.id}">${ICO} ${W4().go}</button><p style="max-width:380px">${W4().how}</p><button type="button" id="pn-all">${W4().every(SONGS.length)}</button></div>`;
+  else {
+    if (!byId('pn-list')) boardEl.innerHTML = '<div class="pn-bar"><div class="pn-tabs"></div><input id="pn-q" type="search" autocomplete="off" enterkeyhint="search"><button type="button" id="pn-find">🔍</button></div><div id="pn-list"></div>';
+    boardEl.querySelector('.pn-tabs').innerHTML = W4().tabs.map((w, i) => `<button type="button" data-tab="${i}" aria-pressed="${i === tab}">${w}${i ? '' : ' ' + SONGS.length}</button>`).join('');
+    byId('pn-q').placeholder = W4().find; byId('pn-q').setAttribute('aria-label', W4().find); byId('pn-find').setAttribute('aria-label', W4().find);
+    rows();
+  }
+  thirdEl.textContent = SONGS.reduce((a, s) => a + starsOf(best[s.id + '-' + l] || 0), 0) + '/' + SONGS.length * 3;
   hold.querySelector('h3').textContent = t('pause'); byId('pn-quit').textContent = W4().list; byId('pn-resume').textContent = t('resume');
   byId('pn-pause').setAttribute('aria-label', t('pause')); cv.setAttribute('aria-label', mine('boardName')); again.textContent = t('replay');
   if (song) byId('pn-name').textContent = nameOf(song);
@@ -595,6 +637,13 @@ const again = document.createElement('button');            // "Play again" in th
 again.type = 'button'; again.className = 'ov-btn'; again.id = 'pn-again';
 byId('ov-newgame').before(again); byId('ov-newgame').classList.add('ghost');
 again.addEventListener('click', () => { const s = song; quit(); start(s); });
+boardEl.addEventListener('input', e => { if (e.target.id === 'pn-q') rows(); });
+boardEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]'), f = e.target.closest('#pn-find');
+  if (b) { tab = +b.dataset.tab; boardEl.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-pressed', x === b)); b.scrollIntoView({ block: 'nearest', inline: 'center' }); rows(); boardEl.scrollTop = 0; }
+  if (e.target.closest('#pn-all')) { tab = 0; newGame(); return; }
+  if (f) { const on = f.parentNode.classList.toggle('find'), q = byId('pn-q'); f.textContent = on ? '✕' : '🔍'; q.value = ''; rows(); boardEl.scrollTop = 0; if (on) q.focus(); }
+});
 boardEl.addEventListener('click', e => { const b = e.target.closest('.song'); if (b) start(SONGS.find(s => s.id === b.dataset.s)); });
 byId('pn-pause').addEventListener('click', stop);
 byId('pn-resume').addEventListener('click', () => { hold.hidden = true; wake(); go(); });
@@ -612,11 +661,25 @@ addEventListener('resize', () => { if (G) { size(); if (!G.run) draw(); } });
 setTimeout(warm, 2600);
 window.PIANO = { chart, tunesOf, dailyTune, get G() { return G; }, get ch() { return ch; }, start, press, release, slide, whereIs, SONGS };
 
+// On a phone the list takes all the height that is left
+document.body.classList.add('pn');
+const wrap = boardEl.parentNode;
+function tall() {
+  if (typing()) return;
+  wrap.style.height = '';
+  fitScreen();
+  if (!document.body.classList.contains('stack')) return;
+  const r = wrap.getBoundingClientRect(), z = r.height / wrap.offsetHeight || 1, box = byId('container').getBoundingClientRect(), left = innerHeight - box.height - 26;
+  if (left > 8) wrap.style.height = Math.floor(wrap.offsetHeight + left / z) + 'px';
+}
+addEventListener('resize', tall);
+document.addEventListener('focusout', () => setTimeout(tall, 160));
+
 startKit({
   begin(seed, daily) { ofDay = daily ? dailyTune(lateDay || getDailyDateStr()) : null; scoreEl.textContent = '0'; list(); },
   save: () => null,
   restore: () => false,
-  relabel: list,
+  relabel() { list(); requestAnimationFrame(tall); },
 });
 })();
 </script>
