@@ -14,6 +14,7 @@
 <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="assets/favicon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script src="install.js?v=5" data-name="Sudoku"></script>
 <!-- Link preview (WhatsApp, Facebook, X/Twitter, Telegram…): read from this static HTML, no JavaScript involved -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sudoku World">
@@ -622,7 +623,7 @@ body.day #sound-btn { background: #ddd5c8; border-color: rgba(80,50,20,0.3); }
   content: attr(data-new-label); content: attr(data-new-label) / '';
   top: -6px; font-size: 9px;
 }
-body.stack #symbols-open.is-new::before, body.stack #install-now.is-new::before {
+body.stack #symbols-open.is-new::before {
   top: calc(-5 * var(--u)); font-size: calc(9 * var(--u));
   padding: calc(1 * var(--u)) calc(3 * var(--u));
 }
@@ -1427,7 +1428,7 @@ body.day .num-btn[data-left]::before { color: rgba(44,31,14,0.72); }
 body.day .num-btn.num-selected[data-left]::before { color: #00522a; }
 .num-btn.num-selected.completed { opacity: .85; }
 .sd-cell.highlight, body.day .sd-cell.highlight { box-shadow: inset 0 0 0 2px var(--accent); }
-#options, #install-offer {
+#options {
   color: var(--ink); background: var(--sheet); border: 1px solid var(--edge);
   box-shadow: 0 20px 55px #0003; border-radius: 18px;
 }
@@ -1436,11 +1437,11 @@ body.day .num-btn.num-selected[data-left]::before { color: #00522a; }
   max-height: 90vh; max-height: 90dvh; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
 }
 #options::backdrop { background: #050519ad; backdrop-filter: blur(4px); }
-#options button, #install-offer button { font: inherit; font-weight: 650; background: none; border: 0; color: inherit; cursor: pointer; min-height: 44px; border-radius: 10px; }
-.options-head, .install-buttons, #pack-list button, .preview { display: flex; align-items: center; }
+#options button { font: inherit; font-weight: 650; background: none; border: 0; color: inherit; cursor: pointer; min-height: 44px; border-radius: 10px; }
+.options-head, #pack-list button, .preview { display: flex; align-items: center; }
 .options-head { justify-content: space-between; margin-bottom: 10px; }
 .options-head h2 { font-size: 1.25rem; }
-#options-close, #install-never { width: 44px; }
+#options-close { width: 44px; }
 #pack-list { display: grid; gap: 7px; }
 #pack-list button { padding: 10px 12px; background: var(--face); border: 1px solid var(--edge); width: 100%; text-align: left; justify-content: space-between; gap: 5px; font-size: 15px; min-height: 55px; }
 #pack-list button[aria-pressed="true"] { background: var(--wash); color: var(--accent); border-color: currentColor; }
@@ -1453,30 +1454,20 @@ body.day .preview .symbol-icon { color: #006277; }
 #install-steps { padding-left: 24px; font-size: 16px; }
 #install-steps li { margin-bottom: 16px; padding-left: 5px; }
 #install-steps li::marker { font-weight: 800; color: var(--accent); }
-#options .install-action, #install-offer .install-action { color: var(--face); background: var(--accent); padding: 0 12px; }
+#options .install-action { color: var(--face); background: var(--accent); padding: 0 12px; }
 #options .install-action { width: 100%; }
 #options #install-menu { margin-top: 18px; }
-#options button:hover, #install-offer button:hover, #symbols-open:hover { filter: brightness(1.13); }
-#install-offer:not([hidden]) { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
-#install-offer { width: 480px; font-size: max(15px, calc(13px / var(--fit))); margin-bottom: 10px; padding: 10px; }
-#install-offer img { width: 3em; height: 3em; }
-#install-offer button { min-height: calc(44px / var(--fit)); }
-#install-offer strong { display: block; margin: 2px 0 6px; }
-#install-never { align-self: start; width: calc(44px / var(--fit)); }
-.install-buttons { gap: 10px; flex-wrap: wrap; }
+#options button:hover, #symbols-open:hover { filter: brightness(1.13); }
 @media(max-width: 379px) {
   #options { padding: 12px; }
   #pack-list button { padding: 8px; font-size: 14px; }
   .preview { gap: 4px; }
-  #install-offer:not([hidden]) { grid-template-columns: 1fr auto; padding-left: 16px; }
-  #install-offer img { display: none; }
 }
 
 /* Tablet: fit the square and its controls as a unit, including temporary prompts. */
 body.tablet #cand-tip {
   position: relative; top: auto; flex: 1 0 100%; grid-column: 1 / -1; margin-top: 4px;
 }
-body.tablet #install-offer { width: 100%; }
 body.tablet .num-btn { font-size: 1.45rem; }
 body.tablet .cell-num { font-size: 1.65rem; }
 body.tablet:not(.side-pad) .note { font-size: 1.1rem; }
@@ -1499,7 +1490,6 @@ body.side-pad #container {
   display: grid; grid-template-columns: 480px 304px; column-gap: 16px;
   grid-template-rows: auto auto auto 1fr; align-items: stretch;
 }
-body.side-pad #install-offer { grid-area: 1 / 1 / 2 / 3; }
 body.side-pad #board-wrap { grid-area: 2 / 1 / 5 / 2; align-self: center; }
 body.side-pad #header { grid-area: 2 / 2; width: auto; margin-bottom: 12px; }
 body.side-pad h1 { font-size: 1.42rem; }
@@ -1568,19 +1558,6 @@ body.tablet:not(.side-pad) .note:nth-child(n+6) .season-art, body.tablet:not(.si
 <!-- HOME: calendar of daily challenges, opened by 📅 in the game header (Play → today's Daily Challenge) -->
 <div id="layout">
 <div id="container">
-  <aside id="install-offer" hidden>
-    <img src="assets/favicon-192.png" width="44" height="44" alt="">
-    <div>
-      <strong data-i18n="shortcut"></strong>
-      <div class="install-buttons">
-        <button class="install-action" id="install-now" data-i18n="install"></button>
-        <button id="install-later" data-i18n="later"></button>
-      </div>
-    </div>
-    <button id="install-never" data-i18n-aria="never" data-i18n-title="never">✕</button>
-  </aside>
-
-
   <!-- Header, two rows (the stats row below makes the third):
        1 = logo | 🏆 Leaderboard · Share (open #lb-modal / #share-modal, below) || EN/FR · theme
        2 = difficulty group | daily-challenge group (calendar + today's grid) | New Game
@@ -1915,7 +1892,7 @@ const I18N = {
     iconNames: {heli:'Helicopter', rocket:'Rocket', mushroom:'Mushroom', gem:'Diamond', anchor:'Anchor', key:'Key', butterfly:'Butterfly', cactus:'Cactus', guitar:'Guitar'},
     newLabel: 'NEW',
     scoreSaveError: 'Unable to save locally. Previous scores are unchanged.',
-    shortcut: 'Sudoku on your home screen', install: 'Install Sudoku', later: 'Later', never: 'Don’t ask again',
+    install: 'Install Sudoku',
     ios: ['Open this page in Safari and tap Share. You may find it under More (…).', 'Choose Add to Home Screen.', 'Turn on Open as Web App if available and tap Add.'],
     android: ['In Chrome, open the ⋮ menu.', 'Choose Install and create shortcut or Add to Home screen.', 'Confirm with Install or Add.'],
     desktop: ['Open this page in Chrome or Edge.', 'Select Install Sudoku in the address bar or browser menu if available.'],
@@ -1984,7 +1961,7 @@ const I18N = {
     iconNames: {heli:'Hélicoptère', rocket:'Fusée', mushroom:'Champignon', gem:'Diamant', anchor:'Ancre', key:'Clé', butterfly:'Papillon', cactus:'Cactus', guitar:'Guitare'},
     newLabel: 'NOUVEAU',
     scoreSaveError: 'Enregistrement local impossible. Vos scores précédents sont conservés.',
-    shortcut: 'Sudoku sur l’écran d’accueil', install: 'Installer Sudoku', later: 'Plus tard', never: 'Ne plus proposer',
+    install: 'Installer Sudoku',
     ios: ['Dans Safari, touchez Partager. Selon la version, ouvrez d’abord le menu Plus (…).', 'Choisissez « Sur l’écran d’accueil ».', 'Activez « Ouvrir comme app web » si proposé, puis touchez Ajouter.'],
     android: ['Dans Chrome, ouvrez le menu ⋮.', 'Choisissez « Installer et créer un raccourci » ou « Ajouter à l’écran d’accueil ».', 'Confirmez avec Installer ou Ajouter.'],
     desktop: ['Ouvrez cette page dans Chrome ou Edge.', 'Sélectionnez « Installer Sudoku » dans la barre d’adresse ou le menu du navigateur si cette option est disponible.'],
@@ -2053,7 +2030,7 @@ const I18N = {
     iconNames: {heli:'Helikopter', rocket:'Rakieta', mushroom:'Grzyb', gem:'Diament', anchor:'Kotwica', key:'Klucz', butterfly:'Motyl', cactus:'Kaktus', guitar:'Gitara'},
     newLabel: 'NOWOŚĆ',
     scoreSaveError: 'Nie udało się zapisać wyniku na urządzeniu. Poprzednie wyniki pozostały bez zmian.',
-    shortcut: 'Sudoku na ekranie głównym', install: 'Zainstaluj Sudoku', later: 'Później', never: 'Nie pytaj ponownie',
+    install: 'Zainstaluj Sudoku',
     ios: ['W Safari stuknij Udostępnij. W razie potrzeby otwórz menu Więcej (…).', 'Wybierz „Do ekranu początkowego”.', 'Włącz opcję otwierania jako aplikacji internetowej, jeśli jest dostępna, i stuknij Dodaj.'],
     android: ['W Chrome otwórz menu ⋮.', 'Wybierz instalację aplikacji lub opcję „Dodaj do ekranu głównego”.', 'Stuknij Zainstaluj lub Dodaj.'],
     desktop: ['Otwórz tę stronę w Chrome lub Edge.', 'Wybierz opcję instalacji Sudoku na pasku adresu lub w menu przeglądarki, jeśli jest dostępna.'],
@@ -2306,7 +2283,7 @@ const featuresEnd = Date.UTC(2027, 0, 18);
 function updateFeatureBadges(now = Date.now()) {
   const launch = now >= featuresStart && now < featuresEnd;
   const seasonalLaunch = now >= Date.UTC(2026, 11, 22) && now < Date.UTC(2027, 0, 22);
-  const targets = '#symbols-open, #pack-list [data-mode]:not([data-mode="digits"]), #install-now, #install-menu';
+  const targets = '#symbols-open, #pack-list [data-mode]:not([data-mode="digits"]), #install-menu';
   document.querySelectorAll(targets).forEach(el => {
     const active = el.dataset.mode === 'seasonal' ? seasonalLaunch :
       launch || (seasonalLaunch && el.id === 'symbols-open');
@@ -4506,51 +4483,25 @@ if (!resumeProgress()) {
 }
 updateDailyBtn();
 applyLang();
-// Home-screen installation is always user initiated. Keep the game playable while the offer is visible.
+// Home-screen installation. The card that offers it is install.js, as in the other games; here is the entry of the 123 menu.
 const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const installPlatform = appleMobile ? 'ios' : /Android/i.test(navigator.userAgent) ? 'android' : 'desktop';
 const appDisplay = matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)');
 const webApp = /^https?:$/.test(location.protocol) && window.isSecureContext;
-const offer = byId('install-offer');
-const offerKey = 'sudoku-install';
 let installPrompt = null;
-let installChoice = localStorage.getItem(offerKey);
 
 function syncInstall() {
   // reached from another page of the site, Sudoku may be running inside that page's app: that is not its own icon
   const launched = (appDisplay.matches || navigator.standalone === true) && !String(document.referrer || '').startsWith(new URL('./', location.href).href);
-  if (launched && installChoice !== 'installed') {
-    try { localStorage.setItem(offerKey, 'installed'); } catch (_) {}
-    installChoice = 'installed';
-  }
-  const installed = launched || installChoice === 'installed';
-  byId('install-menu').hidden = !webApp || installed;
-  const snoozed = notNow || installChoice === 'refused' || installChoice === 'never';
-  offer.hidden = !webApp || installed || snoozed || installPlatform === 'desktop';
-  fitScreen();
+  byId('install-menu').hidden = !webApp || launched;
 }
-
-function rememberInstall(choice) {
-  installChoice = choice;
-  try { localStorage.setItem(offerKey, choice); } catch (_) {}
-  syncInstall();
-}
-let notNow = false;   // "Later": hidden for this visit, offered again the next time the page is opened
-function later() { notNow = true; syncInstall(); }
-byId('install-later').onclick = later;
-byId('install-never').onclick = () => rememberInstall('refused');
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
   installPrompt = event;
-  // A fresh native offer also signals a previous installation has been removed.
-  // ('never' is what former versions wrote, also after a mere launch of the installed app.)
-  if (installChoice === 'installed' || installChoice === 'never') rememberInstall('');
-  else syncInstall();
 });
 window.addEventListener('appinstalled', () => {
   installPrompt = null;
-  rememberInstall('installed');
   if (options.open) options.close();
 });
 appDisplay.addEventListener?.('change', syncInstall);
@@ -4562,12 +4513,10 @@ async function installSudoku() {
     try {
       await prompt.prompt();
       const choice = await prompt.userChoice;
-      if (installChoice !== 'installed') later();
       if (choice.outcome === 'accepted' && options.open) options.close();
       return;
     } catch (_) { /* The browser revoked the offer. Show manual steps instead. */ }
   }
-  later();
   byId('install-steps').replaceChildren(...t(installPlatform).map(step => {
     const item = document.createElement('li');
     item.textContent = step;
@@ -4575,7 +4524,7 @@ async function installSudoku() {
   }));
   showOptions(true);
 }
-byId('install-menu').onclick = byId('install-now').onclick = installSudoku;
+byId('install-menu').onclick = installSudoku;
 if (webApp && 'serviceWorker' in navigator && !new URLSearchParams(location.search).has('emulator')) {
   navigator.serviceWorker.register('./sudoku-sw.js').catch(error => console.warn('Sudoku offline setup', error));
 }

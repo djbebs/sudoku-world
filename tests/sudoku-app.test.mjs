@@ -126,28 +126,19 @@ test('reload an unfinished random or daily game, preserve preferences, discard c
   }
 });
 
-test('install offer, snooze, manual guide, native prompt and installed modes', async () => {
+test('install entry of the menu: manual guide, native prompt and installed mode', async () => {
   for (const ua of ['iPhone','Android']) {
-    const {find,click,storage}=game({ua});
-    assert.equal(find('#install-offer').hidden,false);
-    click('#install-now');
+    const {find,click}=game({ua});
+    assert.equal(find('#install-menu').hidden,false);
+    click('#install-menu');
     assert.match(find('#install-steps').textContent,ua==='iPhone'?/Safari/:/Chrome/);
-    assert.ok(find('#install-offer').hidden);                                   // answered: hidden for this visit
-    assert.equal(game({ua,storage}).find('#install-offer').hidden,false);       // and offered again at the next one
-    const asked=game({ua,storage}); asked.click('#install-later');
-    assert.ok(asked.find('#install-offer').hidden);
-    assert.equal(game({ua,storage}).find('#install-offer').hidden,false);
-    const no=game({ua,storage}); no.click('#install-never');
-    assert.ok(game({ua,storage}).find('#install-offer').hidden);                // only the cross is for good
     assert.ok(game({ua,standalone:true}).find('#install-menu').hidden);
   }
-  const {events,js,find,Event}=game();
+  const {events,js,Event}=game();
   let calls=0;
   events.dispatchEvent(Object.assign(new Event('beforeinstallprompt'),{prompt:async()=>calls++,userChoice:Promise.resolve({outcome:'accepted'})}));
   await js('installSudoku()');
   assert.equal(calls,1);
-  events.dispatchEvent(new Event('appinstalled'));
-  assert.ok(find('#install-menu').hidden && find('#install-offer').hidden);
 });
 
 test('offline cache under a subdirectory covers launch links and excludes unrelated requests', async () => {
@@ -225,7 +216,7 @@ test('four modes, two helicopters, and translated one-month badges independent o
   js('updateFeatureBadges('+ (start-1) +')');
   assert.equal(tagged().length,0);
   js('updateFeatureBadges('+start+')');
-  assert.equal(tagged().length,5);
+  assert.equal(tagged().length,4);
   assert.ok(!find('[data-mode=seasonal]').hasAttribute('data-new-label'));
   const seasonStart=Date.UTC(2026,11,22), seasonEnd=Date.UTC(2027,0,22);
   js('Date.now=()=>'+seasonStart+'; updateFeatureBadges()');
@@ -233,7 +224,7 @@ test('four modes, two helicopters, and translated one-month badges independent o
     click('#header [data-lang='+lang+']');
     mode('objects');
     assert.equal(tagged().length,6);
-    for(const sel of ['#symbols-open','#install-now','#install-menu','[data-mode=letters]','[data-mode=objects]','[data-mode=seasonal]']) {
+    for(const sel of ['#symbols-open','#install-menu','[data-mode=letters]','[data-mode=objects]','[data-mode=seasonal]']) {
       assert.equal(find(sel).getAttribute('data-new-label'),label);
       assert.ok(find(sel).classList.contains('is-new'));
     }
@@ -266,7 +257,7 @@ test('existing histories, best times, daily results and online queue survive upd
   const {click,mode,js,cell,key:press}=game({storage});
   for(const name of ['objects','letters','seasonal','digits']) mode(name);
   click('#header [data-lang=en]'); click('#header .theme-toggle');
-  click('#install-later'); click('[data-diff=medium]'); click('#newbtn');
+  click('[data-diff=medium]'); click('#newbtn');
   const move=js('puzzle.flat().indexOf(0)');
   cell(move); press(js('solution.flat()')[move]);
   assert.ok(storage.has('sudoku-progress-v1'));
