@@ -868,9 +868,9 @@ const WA_MSG = {
   pl: '🧩 Bez reklam. Tylko Sudoku.\n\nGraj za darmo i zmierz się ze mną w światowym rankingu!\n\n',
 };
 const TXT = {
-  en: { btn: 'Share', title: 'Sudoku World', slogan: 'No ads. Just Sudoku.', desc: 'Free Sudoku. Daily challenges. Global leaderboard.', fb: 'Share on Facebook', ms: 'Share on Messenger', wa: 'Share on WhatsApp', copy: 'Copy link', copied: 'Link copied!', msCopied: 'Link copied. Paste it in Messenger.', msMissing: "Couldn't open Messenger. Link copied.", bravo: '🏆 Well done!', invite: 'Challenge your friends!' },
-  fr: { btn: 'Partager', title: 'Sudoku World', slogan: 'Zéro pub. Juste du Sudoku.', desc: 'Sudoku gratuit. Défis quotidiens. Classement mondial.', fb: 'Partager sur Facebook', ms: 'Partager sur Messenger', wa: 'Partager sur WhatsApp', copy: 'Copier le lien', copied: 'Lien copié !', msCopied: 'Lien copié. Colle-le dans Messenger.', msMissing: "Impossible d'ouvrir Messenger. Lien copié.", bravo: '🏆 Bravo !', invite: 'Défie tes amis !' },
-  pl: { btn: 'Udostępnij', title: 'Sudoku World', slogan: 'Bez reklam. Tylko Sudoku.', desc: 'Darmowe Sudoku. Codzienne wyzwania. Światowy ranking.', fb: 'Udostępnij na Facebooku', ms: 'Udostępnij w Messengerze', wa: 'Udostępnij na WhatsAppie', copy: 'Kopiuj link', copied: 'Link skopiowany!', msCopied: 'Link skopiowany. Wklej go w Messengerze.', msMissing: 'Nie udało się otworzyć Messengera. Link skopiowany.', bravo: '🏆 Brawo!', invite: 'Rzuć wyzwanie znajomym!' },
+  en: { btn: 'Share', title: 'Sudoku', slogan: 'No ads. Just Sudoku.', desc: 'Free Sudoku. Daily challenges. Global leaderboard.', fb: 'Share on Facebook', ms: 'Share on Messenger', wa: 'Share on WhatsApp', copy: 'Copy link', copied: 'Link copied!', msCopied: 'Link copied. Paste it in Messenger.', msMissing: "Couldn't open Messenger. Link copied.", bravo: '🏆 Well done!', invite: 'Challenge your friends!' },
+  fr: { btn: 'Partager', title: 'Sudoku', slogan: 'Zéro pub. Juste du Sudoku.', desc: 'Sudoku gratuit. Défis quotidiens. Classement mondial.', fb: 'Partager sur Facebook', ms: 'Partager sur Messenger', wa: 'Partager sur WhatsApp', copy: 'Copier le lien', copied: 'Lien copié !', msCopied: 'Lien copié. Colle-le dans Messenger.', msMissing: "Impossible d'ouvrir Messenger. Lien copié.", bravo: '🏆 Bravo !', invite: 'Défie tes amis !' },
+  pl: { btn: 'Udostępnij', title: 'Sudoku', slogan: 'Bez reklam. Tylko Sudoku.', desc: 'Darmowe Sudoku. Codzienne wyzwania. Światowy ranking.', fb: 'Udostępnij na Facebooku', ms: 'Udostępnij w Messengerze', wa: 'Udostępnij na WhatsAppie', copy: 'Kopiuj link', copied: 'Link skopiowany!', msCopied: 'Link skopiowany. Wklej go w Messengerze.', msMissing: 'Nie udało się otworzyć Messengera. Link skopiowany.', bravo: '🏆 Brawo!', invite: 'Rzuć wyzwanie znajomym!' },
 };
 const norm = s => s.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();   // the no-break space before "!" is typography, not content
 const shareIsOpen = page => page.$eval('#share-modal', el => !el.hidden);
@@ -1700,16 +1700,16 @@ await step('"NEW" tag on the PL button (game header and calendar screen): shown 
   }
 });
 
-await step('the browser tab says exactly "Sudoku": calendar screen, game, every language, popups open; the entry pages too', async () => {
+await step('the browser tab names Sudoku and Wobble Brain Games: calendar screen, game, every language, popups open; the entry pages too', async () => {
   const { ctx, P } = await candPage({ width: 1280, height: 800 }, { lang: 'en' });
-  assert.equal(await P.title(), 'Sudoku');
+  assert.match(await P.title(), /Sudoku.* · Wobble Brain Games$/);
   await P.click('#home-btn');                                           // the calendar screen
-  assert.equal(await P.title(), 'Sudoku');
+  assert.match(await P.title(), /Sudoku.* · Wobble Brain Games$/);
   await P.click('#home-play');
   await P.click('#header .lang-toggle [data-lang="fr"]');
-  assert.equal(await P.title(), 'Sudoku');
+  assert.match(await P.title(), /Sudoku.* · Wobble Brain Games$/);
   await P.click('#lb-open'); await P.waitForSelector('#lb-modal:not([hidden])');
-  assert.equal(await P.title(), 'Sudoku');
+  assert.match(await P.title(), /Sudoku.* · Wobble Brain Games$/);
   await P.keyboard.press('Escape');
   for (const url of ['', 'en/', 'fr/', 'pl/']) {
     const r = await fetch(`http://localhost:${PORT}${SUB}${url}`);

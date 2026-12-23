@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0d0d1a">
-<title>Piano · Wobble Brain Games</title>
-<meta name="description" content="Free piano tiles game: classics, carols and nursery rhymes. Daily Challenge, rankings and no ads.">
+<title>Free piano tiles game that never stops on a mistake · Wobble Brain Games</title>
+<meta name="description" content="A free online piano tiles game with no ads: classical music, carols, nursery rhymes and sung songs. A mistake never ends the tune.">
 <link rel="canonical" href="https://djbebs.github.io/sudoku-world/piano.html">
 <link rel="manifest" href="piano.webmanifest">
 <link rel="icon" href="assets/icon-piano-32.png" sizes="32x32">
@@ -73,6 +73,13 @@ body.pn.side-pad #diff-btns .diff-btn { padding-inline: 2px; letter-spacing: 0; 
 #pn-hold h3 { margin: 0; font-size: 1.4rem; } #pn-hold p { margin: 6px 0 20px; color: #b3afcb; }
 #pn-hold .row { display: flex; gap: 10px; } #pn-hold .row button { flex: 1; min-height: 52px; border: 0; border-radius: 14px; background: #35325a; color: #fff; font: inherit; font-weight: 800; cursor: pointer; } #pn-hold .row #pn-resume { background: #ffb52e; color: #2e1c00; }
 </style>
+<!-- about:start (written by scripts/about.mjs) -->
+<link rel="alternate" hreflang="en" href="https://djbebs.github.io/sudoku-world/en/piano.html">
+<link rel="alternate" hreflang="fr" href="https://djbebs.github.io/sudoku-world/fr/piano.html">
+<link rel="alternate" hreflang="pl" href="https://djbebs.github.io/sudoku-world/pl/piano.html">
+<link rel="alternate" hreflang="x-default" href="https://djbebs.github.io/sudoku-world/piano.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Piano","description":"A free online piano tiles game with no ads: classical music, carols, nursery rhymes and sung songs. A mistake never ends the tune.","url":"https://djbebs.github.io/sudoku-world/piano.html","inLanguage":["en","fr","pl"],"applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"image":"https://djbebs.github.io/sudoku-world/assets/og-piano-en.jpg","isPartOf":{"@type":"WebSite","name":"Wobble Brain Games","url":"https://djbebs.github.io/sudoku-world/landing.html"}}</script>
+<!-- about:end -->
 </head>
 <body class="booting">
 <script>
@@ -728,5 +735,29 @@ startKit({
 });
 })();
 </script>
+<!-- about:start (written by scripts/about.mjs) -->
+<style>#about{margin:auto;width:min(560px,calc(100% - 28px));max-height:min(720px,calc(100% - 28px));padding:0;border:1px solid rgba(255,255,255,.14);border-radius:20px;background:#17172f;color:#f6f5ff;font:500 16px/1.5 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;text-align:left;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+#about::backdrop{background:rgba(5,5,16,.72)}#about article{padding:22px 22px 24px}#about h2{margin:0 44px 10px 0;font-size:1.3rem;line-height:1.25;font-weight:800;background:none;-webkit-text-fill-color:currentColor}#about h3{margin:18px 0 6px;font-size:1.02rem;font-weight:800}#about p{margin:0}#about ul{margin:0;padding-left:20px;list-style:disc}#about li{display:list-item;margin:5px 0;font-size:1rem;font-weight:500;line-height:1.5}#about a{color:#7fdcff}
+html[lang=en] #about article:not([lang=en]),html[lang=fr] #about article:not([lang=fr]),html[lang=pl] #about article:not([lang=pl]){display:none}
+#about-x{position:sticky;top:10px;float:right;margin:10px 10px 0 0;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:inherit;font:700 18px/1 system-ui;cursor:pointer}
+body.day #about{background:#fffaf2;color:#2c1f0e;border-color:rgba(80,50,20,.25)}body.day #about a{color:#0067a8}body.day #about-x{background:rgba(80,50,20,.12)}
+#about-open{position:fixed;z-index:5;left:50%;bottom:max(4px,env(safe-area-inset-bottom));transform:translateX(-50%);min-height:44px;padding:0 18px;border:0;background:none;color:#bbb9d5;font:600 14px/1 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}body.day #about-open{color:#655544}#about-open[hidden]{display:none}#about-share{margin-top:10px;min-height:44px;padding:0 14px;border:0;background:none;color:inherit;font:600 14px/1 inherit;font-family:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}</style>
+<button type="button" id="about-open" data-about="text" hidden>Rules and info</button>
+<dialog id="about"><button type="button" id="about-x" aria-label="Close">✕</button>
+<article lang="en"><h2>Free piano tiles game that never stops on a mistake</h2><p>A piano tiles game with more than 80 tunes. A mistake costs points but never stops the music. Free, with no ads, no account and nothing to install. It works in the browser of a phone, a tablet or a computer.</p><h3>How to play</h3><ul><li>Touch each tile when it reaches the line.</li><li>Keep your finger on the long tiles.</li><li>Play on to the end of the tune, even after a mistake, and win up to three stars.</li></ul><h3>Good to know</h3><ul><li>Classical music, Christmas carols, nursery rhymes, traditional tunes and sung songs.</li><li>Five levels: Easy, Medium, Hard, Expert and Good luck. The tunes are never slowed down.</li><li>New tunes and a Daily Challenge every day.</li><li>Worldwide leaderboard: a nickname is enough.</li><li>Available in English, French and Polish.</li></ul><p style="margin-top:18px"><a href="landing.html" target="_top">All the games: Wobble Brain Games</a></p></article>
+<article lang="fr"><h2>Jeu de piano gratuit qui ne s’arrête jamais sur une erreur</h2><p>Un jeu de tuiles de piano avec plus de 80 morceaux. Une erreur coûte des points, mais n’arrête jamais la musique. Gratuit, sans pub, sans compte et sans installation. Le jeu fonctionne dans le navigateur d’un téléphone, d’une tablette ou d’un ordinateur.</p><h3>Comment jouer</h3><ul><li>Touchez chaque tuile quand elle arrive sur la ligne.</li><li>Gardez le doigt sur les tuiles longues.</li><li>Jouez jusqu’au bout du morceau, même après une erreur, et gagnez jusqu’à trois étoiles.</li></ul><h3>Bon à savoir</h3><ul><li>Musique classique, chants de Noël, comptines, airs traditionnels et chansons.</li><li>Cinq niveaux : Facile, Moyen, Difficile, Expert et Good luck. Les morceaux ne sont jamais ralentis.</li><li>De nouveaux morceaux et un défi chaque jour.</li><li>Classement mondial : un pseudo suffit.</li><li>Disponible en français, anglais et polonais.</li></ul><p style="margin-top:18px"><a href="landing.html" target="_top">Tous les jeux : Wobble Brain Games</a></p></article>
+<article lang="pl"><h2>Darmowa gra w pianino, której błąd nigdy nie przerywa</h2><p>Gra z kafelkami pianina i ponad 80 melodiami. Błąd odbiera punkty, ale nigdy nie zatrzymuje muzyki. Za darmo, bez reklam, bez konta i bez instalacji. Gra działa w przeglądarce telefonu, tabletu i komputera.</p><h3>Jak grać</h3><ul><li>Dotknij każdego kafelka, gdy dojdzie do linii.</li><li>Na długich kafelkach przytrzymaj palec.</li><li>Graj do końca melodii, nawet po błędzie, i zdobądź do trzech gwiazdek.</li></ul><h3>Warto wiedzieć</h3><ul><li>Muzyka klasyczna, kolędy, piosenki dla dzieci, melodie tradycyjne i utwory śpiewane.</li><li>Pięć poziomów: Łatwy, Średni, Trudny, Ekspert i Good luck. Melodie nigdy nie są zwalniane.</li><li>Codziennie nowe melodie i wyzwanie dnia.</li><li>Światowy ranking: wystarczy pseudonim.</li><li>Dostępna po polsku, angielsku i francusku.</li></ul><p style="margin-top:18px"><a href="landing.html" target="_top">Wszystkie gry: Wobble Brain Games</a></p></article>
+</dialog>
+<script>(()=>{
+const d=document.getElementById('about'),h=document.documentElement,W={"en":{"t":"Free piano tiles game that never stops on a mistake · Wobble Brain Games","o":"Rules and info","x":"Close"},"fr":{"t":"Jeu de piano gratuit qui ne s’arrête jamais sur une erreur · Wobble Brain Games","o":"Règles et infos","x":"Fermer"},"pl":{"t":"Darmowa gra w pianino, której błąd nigdy nie przerywa · Wobble Brain Games","o":"Zasady i informacje","x":"Zamknij"}},x=document.getElementById('about-x'),b=[...document.querySelectorAll('[data-about]')];
+const show=()=>{d.showModal();d.scrollTop=0},say=()=>{const w=W[h.lang]||W.en;document.title=w.t;x.setAttribute('aria-label',w.x);d.setAttribute('aria-label',w.o);b.forEach(e=>e.dataset.about==='text'?e.textContent=w.o:(e.setAttribute('aria-label',w.o),e.title=w.o))};
+x.onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});for(const k of['keydown','keyup'])d.addEventListener(k,e=>e.stopPropagation());   // the game does not hear the keys
+// under the game when there is room for it, and always in the Share window
+const f=document.getElementById('about-open'),card=document.getElementById('share-card');
+if(card){const s=document.createElement('button');s.type='button';s.id='about-share';s.dataset.about='text';card.append(s);b.push(s)}
+const room=()=>{const l=document.getElementById('layout');f.hidden=!l||document.body.classList.contains('booting')||l.getBoundingClientRect().bottom>innerHeight-50};
+room();addEventListener('resize',()=>setTimeout(room,150));setInterval(room,1000);
+b.forEach(e=>e.addEventListener('click',show));new MutationObserver(say).observe(h,{attributes:true,attributeFilter:['lang']});say()})()</script>
+<!-- about:end -->
 </body>
 </html>

@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0d0d1a">
-<title>Tic-Tac-Toe · Wobble Brain Games</title>
-<meta name="description" content="Free Tic-Tac-Toe against the computer: three levels, win streaks and no ads.">
+<title>Free Tic-Tac-Toe against the computer, no ads · Wobble Brain Games</title>
+<meta name="description" content="Play Tic-Tac-Toe free against the computer with no ads and no account: three levels, win streaks and a worldwide leaderboard.">
 <link rel="canonical" href="https://djbebs.github.io/sudoku-world/tictactoe.html">
 <link rel="manifest" href="ttt.webmanifest">
 <link rel="icon" href="assets/icon-ttt-32.png" sizes="32x32">
@@ -48,6 +48,13 @@ body.day .mark, body.day .bars, body.day .line { filter: none; } body.day .mark 
 #say.good { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .mark, .line, #board.shake { animation: none !important; } }
 </style>
+<!-- about:start (written by scripts/about.mjs) -->
+<link rel="alternate" hreflang="en" href="https://djbebs.github.io/sudoku-world/en/tictactoe.html">
+<link rel="alternate" hreflang="fr" href="https://djbebs.github.io/sudoku-world/fr/tictactoe.html">
+<link rel="alternate" hreflang="pl" href="https://djbebs.github.io/sudoku-world/pl/tictactoe.html">
+<link rel="alternate" hreflang="x-default" href="https://djbebs.github.io/sudoku-world/tictactoe.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Tic-Tac-Toe","description":"Play Tic-Tac-Toe free against the computer with no ads and no account: three levels, win streaks and a worldwide leaderboard.","url":"https://djbebs.github.io/sudoku-world/tictactoe.html","inLanguage":["en","fr","pl"],"applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"image":"https://djbebs.github.io/sudoku-world/assets/og-ttt-en.jpg","isPartOf":{"@type":"WebSite","name":"Wobble Brain Games","url":"https://djbebs.github.io/sudoku-world/landing.html"}}</script>
+<!-- about:end -->
 </head>
 <body class="booting">
 <script>
@@ -202,5 +209,29 @@ startKit({
   relabel() { tell(state); show(); },
 });
 </script>
+<!-- about:start (written by scripts/about.mjs) -->
+<style>#about{margin:auto;width:min(560px,calc(100% - 28px));max-height:min(720px,calc(100% - 28px));padding:0;border:1px solid rgba(255,255,255,.14);border-radius:20px;background:#17172f;color:#f6f5ff;font:500 16px/1.5 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;text-align:left;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+#about::backdrop{background:rgba(5,5,16,.72)}#about article{padding:22px 22px 24px}#about h2{margin:0 44px 10px 0;font-size:1.3rem;line-height:1.25;font-weight:800;background:none;-webkit-text-fill-color:currentColor}#about h3{margin:18px 0 6px;font-size:1.02rem;font-weight:800}#about p{margin:0}#about ul{margin:0;padding-left:20px;list-style:disc}#about li{display:list-item;margin:5px 0;font-size:1rem;font-weight:500;line-height:1.5}#about a{color:#7fdcff}
+html[lang=en] #about article:not([lang=en]),html[lang=fr] #about article:not([lang=fr]),html[lang=pl] #about article:not([lang=pl]){display:none}
+#about-x{position:sticky;top:10px;float:right;margin:10px 10px 0 0;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:inherit;font:700 18px/1 system-ui;cursor:pointer}
+body.day #about{background:#fffaf2;color:#2c1f0e;border-color:rgba(80,50,20,.25)}body.day #about a{color:#0067a8}body.day #about-x{background:rgba(80,50,20,.12)}
+#about-open{position:fixed;z-index:5;left:50%;bottom:max(4px,env(safe-area-inset-bottom));transform:translateX(-50%);min-height:44px;padding:0 18px;border:0;background:none;color:#bbb9d5;font:600 14px/1 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}body.day #about-open{color:#655544}#about-open[hidden]{display:none}#about-share{margin-top:10px;min-height:44px;padding:0 14px;border:0;background:none;color:inherit;font:600 14px/1 inherit;font-family:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}</style>
+<button type="button" id="about-open" data-about="text" hidden>Rules and info</button>
+<dialog id="about"><button type="button" id="about-x" aria-label="Close">✕</button>
+<article lang="en"><h2>Free Tic-Tac-Toe against the computer, no ads</h2><p>Tic-Tac-Toe against the computer, where your score is the number of wins in a row. Free, with no ads, no account and nothing to install. It works in the browser of a phone, a tablet or a computer.</p><h3>How to play</h3><ul><li>You play X. Put three X in a row, a column or a diagonal before the computer does it with O.</li><li>You and the computer take turns to start.</li><li>Each win adds one to your streak. A draw or a defeat ends it.</li></ul><h3>Good to know</h3><ul><li>Three levels: Easy, Medium and Hard.</li><li>Worldwide leaderboard: a nickname is enough.</li><li>Available in English, French and Polish.</li></ul><p style="margin-top:18px"><a href="landing.html" target="_top">All the games: Wobble Brain Games</a></p></article>
+<article lang="fr"><h2>Morpion gratuit contre l’ordinateur, sans pub</h2><p>Le Morpion contre l’ordinateur, où votre score est le nombre de victoires d’affilée. Gratuit, sans pub, sans compte et sans installation. Le jeu fonctionne dans le navigateur d’un téléphone, d’une tablette ou d’un ordinateur.</p><h3>Comment jouer</h3><ul><li>Vous jouez les X. Alignez trois X en ligne, en colonne ou en diagonale avant que l’ordinateur ne le fasse avec ses O.</li><li>Vous commencez à tour de rôle.</li><li>Chaque victoire allonge votre série. Un match nul ou une défaite y met fin.</li></ul><h3>Bon à savoir</h3><ul><li>Trois niveaux : Facile, Moyen et Expert.</li><li>Classement mondial : un pseudo suffit.</li><li>Disponible en français, anglais et polonais.</li></ul><p style="margin-top:18px"><a href="landing.html" target="_top">Tous les jeux : Wobble Brain Games</a></p></article>
+<article lang="pl"><h2>Darmowe kółko i krzyżyk z komputerem, bez reklam</h2><p>Kółko i krzyżyk z komputerem, w którym wynikiem jest liczba zwycięstw z rzędu. Za darmo, bez reklam, bez konta i bez instalacji. Gra działa w przeglądarce telefonu, tabletu i komputera.</p><h3>Jak grać</h3><ul><li>Grasz krzyżykiem. Ustaw trzy X w wierszu, kolumnie lub po przekątnej, zanim komputer zrobi to samo z O.</li><li>Ty i komputer zaczynacie na zmianę.</li><li>Każda wygrana wydłuża serię. Remis lub przegrana ją kończy.</li></ul><h3>Warto wiedzieć</h3><ul><li>Trzy poziomy: Łatwy, Średni i Ekspert.</li><li>Światowy ranking: wystarczy pseudonim.</li><li>Dostępna po polsku, angielsku i francusku.</li></ul><p style="margin-top:18px"><a href="landing.html" target="_top">Wszystkie gry: Wobble Brain Games</a></p></article>
+</dialog>
+<script>(()=>{
+const d=document.getElementById('about'),h=document.documentElement,W={"en":{"t":"Free Tic-Tac-Toe against the computer, no ads · Wobble Brain Games","o":"Rules and info","x":"Close"},"fr":{"t":"Morpion gratuit contre l’ordinateur, sans pub · Wobble Brain Games","o":"Règles et infos","x":"Fermer"},"pl":{"t":"Darmowe kółko i krzyżyk z komputerem, bez reklam · Wobble Brain Games","o":"Zasady i informacje","x":"Zamknij"}},x=document.getElementById('about-x'),b=[...document.querySelectorAll('[data-about]')];
+const show=()=>{d.showModal();d.scrollTop=0},say=()=>{const w=W[h.lang]||W.en;document.title=w.t;x.setAttribute('aria-label',w.x);d.setAttribute('aria-label',w.o);b.forEach(e=>e.dataset.about==='text'?e.textContent=w.o:(e.setAttribute('aria-label',w.o),e.title=w.o))};
+x.onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});for(const k of['keydown','keyup'])d.addEventListener(k,e=>e.stopPropagation());   // the game does not hear the keys
+// under the game when there is room for it, and always in the Share window
+const f=document.getElementById('about-open'),card=document.getElementById('share-card');
+if(card){const s=document.createElement('button');s.type='button';s.id='about-share';s.dataset.about='text';card.append(s);b.push(s)}
+const room=()=>{const l=document.getElementById('layout');f.hidden=!l||document.body.classList.contains('booting')||l.getBoundingClientRect().bottom>innerHeight-50};
+room();addEventListener('resize',()=>setTimeout(room,150));setInterval(room,1000);
+b.forEach(e=>e.addEventListener('click',show));new MutationObserver(say).observe(h,{attributes:true,attributeFilter:['lang']});say()})()</script>
+<!-- about:end -->
 </body>
 </html>

@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0d0d1a">
-<title>2048 · Wobble Brain Games</title>
-<meta name="description" content="Free 2048 game with a Daily Challenge, rankings and no ads.">
+<title>Free 2048 game with a daily challenge, no ads · Wobble Brain Games</title>
+<meta name="description" content="Play 2048 free online with no ads and no account: a daily challenge with the same tiles for everyone and a worldwide leaderboard.">
 <link rel="canonical" href="https://djbebs.github.io/sudoku-world/2048.html">
 <link rel="manifest" href="2048.webmanifest">
 <link rel="icon" href="assets/icon-2048-32.png" sizes="32x32">
@@ -35,6 +35,13 @@
 body.day .g2048 #board { background: #cfc4b2; } body.day .g2048 #board div { background: rgba(255,255,255,0.4); }
 @media (prefers-reduced-motion: reduce) { .tile { transition-duration: 1ms; } .tile b { animation: none !important; } }
 </style>
+<!-- about:start (written by scripts/about.mjs) -->
+<link rel="alternate" hreflang="en" href="https://djbebs.github.io/sudoku-world/en/2048.html">
+<link rel="alternate" hreflang="fr" href="https://djbebs.github.io/sudoku-world/fr/2048.html">
+<link rel="alternate" hreflang="pl" href="https://djbebs.github.io/sudoku-world/pl/2048.html">
+<link rel="alternate" hreflang="x-default" href="https://djbebs.github.io/sudoku-world/2048.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"2048","description":"Play 2048 free online with no ads and no account: a daily challenge with the same tiles for everyone and a worldwide leaderboard.","url":"https://djbebs.github.io/sudoku-world/2048.html","inLanguage":["en","fr","pl"],"applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"image":"https://djbebs.github.io/sudoku-world/assets/og-2048-en.jpg","isPartOf":{"@type":"WebSite","name":"Wobble Brain Games","url":"https://djbebs.github.io/sudoku-world/landing.html"}}</script>
+<!-- about:end -->
 </head>
 <body class="booting">
 <script>
@@ -191,5 +198,29 @@ startKit({
   relabel: show,
 });
 </script>
+<!-- about:start (written by scripts/about.mjs) -->
+<style>#about{margin:auto;width:min(560px,calc(100% - 28px));max-height:min(720px,calc(100% - 28px));padding:0;border:1px solid rgba(255,255,255,.14);border-radius:20px;background:#17172f;color:#f6f5ff;font:500 16px/1.5 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;text-align:left;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+#about::backdrop{background:rgba(5,5,16,.72)}#about article{padding:22px 22px 24px}#about h2{margin:0 44px 10px 0;font-size:1.3rem;line-height:1.25;font-weight:800;background:none;-webkit-text-fill-color:currentColor}#about h3{margin:18px 0 6px;font-size:1.02rem;font-weight:800}#about p{margin:0}#about ul{margin:0;padding-left:20px;list-style:disc}#about li{display:list-item;margin:5px 0;font-size:1rem;font-weight:500;line-height:1.5}#about a{color:#7fdcff}
+html[lang=en] #about article:not([lang=en]),html[lang=fr] #about article:not([lang=fr]),html[lang=pl] #about article:not([lang=pl]){display:none}
+#about-x{position:sticky;top:10px;float:right;margin:10px 10px 0 0;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:inherit;font:700 18px/1 system-ui;cursor:pointer}
+body.day #about{background:#fffaf2;color:#2c1f0e;border-color:rgba(80,50,20,.25)}body.day #about a{color:#0067a8}body.day #about-x{background:rgba(80,50,20,.12)}
+#about-open{position:fixed;z-index:5;left:50%;bottom:max(4px,env(safe-area-inset-bottom));transform:translateX(-50%);min-height:44px;padding:0 18px;border:0;background:none;color:#bbb9d5;font:600 14px/1 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}body.day #about-open{color:#655544}#about-open[hidden]{display:none}#about-share{margin-top:10px;min-height:44px;padding:0 14px;border:0;background:none;color:inherit;font:600 14px/1 inherit;font-family:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}</style>
+<button type="button" id="about-open" data-about="text" hidden>Rules and info</button>
+<dialog id="about"><button type="button" id="about-x" aria-label="Close">✕</button>
+<article lang="en"><h2>Free 2048 game with a daily challenge, no ads</h2><p>The number puzzle where equal tiles merge until you reach 2048. Free, with no ads, no account and nothing to install. It works in the browser of a phone, a tablet or a computer.</p><h3>How to play</h3><ul><li>Swipe, or use the arrow keys: all the tiles slide in that direction.</li><li>Two equal tiles that meet merge into one tile worth their sum.</li><li>A new tile appears after each move.</li><li>The game ends when no move is possible. You can go on after 2048.</li></ul><h3>Good to know</h3><ul><li>Daily Challenge: every player receives the same tiles in the same order.</li><li>Worldwide leaderboard: a nickname is enough.</li><li>Available in English, French and Polish.</li></ul><p style="margin-top:18px"><a href="landing.html" target="_top">All the games: Wobble Brain Games</a></p></article>
+<article lang="fr"><h2>Jeu 2048 gratuit avec défi du jour, sans pub</h2><p>Le casse-tête où les tuiles égales fusionnent jusqu’à 2048. Gratuit, sans pub, sans compte et sans installation. Le jeu fonctionne dans le navigateur d’un téléphone, d’une tablette ou d’un ordinateur.</p><h3>Comment jouer</h3><ul><li>Glissez le doigt ou utilisez les flèches : toutes les tuiles partent dans cette direction.</li><li>Deux tuiles égales qui se rencontrent fusionnent et s’additionnent.</li><li>Une nouvelle tuile apparaît après chaque coup.</li><li>La partie se termine quand aucun coup n’est possible. Vous pouvez continuer après 2048.</li></ul><h3>Bon à savoir</h3><ul><li>Défi du jour : tous les joueurs reçoivent les mêmes tuiles, dans le même ordre.</li><li>Classement mondial : un pseudo suffit.</li><li>Disponible en français, anglais et polonais.</li></ul><p style="margin-top:18px"><a href="landing.html" target="_top">Tous les jeux : Wobble Brain Games</a></p></article>
+<article lang="pl"><h2>Darmowa gra 2048 z wyzwaniem dnia, bez reklam</h2><p>Łamigłówka, w której równe kafelki łączą się aż do 2048. Za darmo, bez reklam, bez konta i bez instalacji. Gra działa w przeglądarce telefonu, tabletu i komputera.</p><h3>Jak grać</h3><ul><li>Przesuń palcem lub użyj strzałek: wszystkie kafelki przesuną się w tę stronę.</li><li>Dwa równe kafelki, które się spotkają, łączą się i dodają.</li><li>Po każdym ruchu pojawia się nowy kafelek.</li><li>Gra kończy się, gdy nie ma już ruchu. Po 2048 możesz grać dalej.</li></ul><h3>Warto wiedzieć</h3><ul><li>Wyzwanie dnia: wszyscy gracze dostają te same kafelki w tej samej kolejności.</li><li>Światowy ranking: wystarczy pseudonim.</li><li>Dostępna po polsku, angielsku i francusku.</li></ul><p style="margin-top:18px"><a href="landing.html" target="_top">Wszystkie gry: Wobble Brain Games</a></p></article>
+</dialog>
+<script>(()=>{
+const d=document.getElementById('about'),h=document.documentElement,W={"en":{"t":"Free 2048 game with a daily challenge, no ads · Wobble Brain Games","o":"Rules and info","x":"Close"},"fr":{"t":"Jeu 2048 gratuit avec défi du jour, sans pub · Wobble Brain Games","o":"Règles et infos","x":"Fermer"},"pl":{"t":"Darmowa gra 2048 z wyzwaniem dnia, bez reklam · Wobble Brain Games","o":"Zasady i informacje","x":"Zamknij"}},x=document.getElementById('about-x'),b=[...document.querySelectorAll('[data-about]')];
+const show=()=>{d.showModal();d.scrollTop=0},say=()=>{const w=W[h.lang]||W.en;document.title=w.t;x.setAttribute('aria-label',w.x);d.setAttribute('aria-label',w.o);b.forEach(e=>e.dataset.about==='text'?e.textContent=w.o:(e.setAttribute('aria-label',w.o),e.title=w.o))};
+x.onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});for(const k of['keydown','keyup'])d.addEventListener(k,e=>e.stopPropagation());   // the game does not hear the keys
+// under the game when there is room for it, and always in the Share window
+const f=document.getElementById('about-open'),card=document.getElementById('share-card');
+if(card){const s=document.createElement('button');s.type='button';s.id='about-share';s.dataset.about='text';card.append(s);b.push(s)}
+const room=()=>{const l=document.getElementById('layout');f.hidden=!l||document.body.classList.contains('booting')||l.getBoundingClientRect().bottom>innerHeight-50};
+room();addEventListener('resize',()=>setTimeout(room,150));setInterval(room,1000);
+b.forEach(e=>e.addEventListener('click',show));new MutationObserver(say).observe(h,{attributes:true,attributeFilter:['lang']});say()})()</script>
+<!-- about:end -->
 </body>
 </html>

@@ -100,6 +100,11 @@
 !/firestore.indexes.json
 !/firebase.json
 
+# Texts, titles and structured data of all the pages
+!/scripts/
+/scripts/*
+!/scripts/about.mjs
+
 # Tests (never node_modules)
 !/tests/
 /tests/*

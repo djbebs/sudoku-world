@@ -36,7 +36,7 @@ function game({ ua='Android', storage=new Map(), standalone=false } = {}) {
   });
   sandbox.window = sandbox;
   const js = code => runInContext(code,sandbox,{timeout:30000});
-  js(find('script:not([src])').textContent);
+  js(find('script:not([src]):not([type])').textContent);
   js('playPlace = playComplete = playError = drawBigSplat = drawSplat = () => {}');
   const click = sel => { const el = find(sel); assert.ok(el, sel); el.click(); };
   const cell = i => click(`.sd-cell[data-r="${Math.floor(i/9)}"][data-c="${i%9}"]`);

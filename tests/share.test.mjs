@@ -29,9 +29,9 @@ function jpegSize(buf) {
   throw new Error('no size in JPEG');
 }
 
-const EN = { locale: 'en_US', alt: ['fr_FR', 'pl_PL'], image: 'assets/og-sudoku-en.jpg', title: 'Sudoku World – No ads. Just Sudoku.', desc: 'Free Sudoku. Daily challenges. Global leaderboard.' };
-const FR = { locale: 'fr_FR', alt: ['en_US', 'pl_PL'], image: 'assets/og-sudoku-fr.jpg', title: 'Sudoku World – Zéro pub. Juste du Sudoku.', desc: 'Sudoku gratuit. Défis quotidiens. Classement mondial.' };
-const PL = { locale: 'pl_PL', alt: ['en_US', 'fr_FR'], image: 'assets/og-sudoku-pl.jpg', title: 'Sudoku World – Bez reklam. Tylko Sudoku.', desc: 'Darmowe Sudoku. Codzienne wyzwania. Światowy ranking.' };
+const EN = { locale: 'en_US', alt: ['fr_FR', 'pl_PL'], image: 'assets/og-sudoku-en.jpg', title: 'Sudoku · No ads. Just Sudoku.', desc: 'Free Sudoku. Daily challenges. Global leaderboard.' };
+const FR = { locale: 'fr_FR', alt: ['en_US', 'pl_PL'], image: 'assets/og-sudoku-fr.jpg', title: 'Sudoku · Zéro pub. Juste du Sudoku.', desc: 'Sudoku gratuit. Défis quotidiens. Classement mondial.' };
+const PL = { locale: 'pl_PL', alt: ['en_US', 'fr_FR'], image: 'assets/og-sudoku-pl.jpg', title: 'Sudoku · Bez reklam. Tylko Sudoku.', desc: 'Darmowe Sudoku. Codzienne wyzwania. Światowy ranking.' };
 const PAGES = [
   { file: 'index.html', url: SITE, ...EN },
   { file: 'sudoku.html', url: SITE + 'sudoku.html', ...EN },
@@ -40,14 +40,13 @@ const PAGES = [
   { file: 'pl/index.html', url: SITE + 'pl/', ...PL },
 ];
 
-// The name shown in the browser tab is exactly "Sudoku" (not "Sudoku World", not "Sudoku Enhanced"), on the game and on
-// the three pages that open it. Link previews keep their own Open Graph title (checked below); the logo is untouched.
-test('the browser-tab title is exactly "Sudoku" on the game and on its four entry pages; the SUDOKU logo is unchanged', () => {
+// Titles say what the page is, in its language, and end with the one name of the site. scripts/about.mjs writes them.
+test('the title of the game and of its four entry pages names Sudoku and Wobble Brain Games; the SUDOKU logo is unchanged', () => {
   for (const f of ['sudoku.html', 'index.html', 'en/index.html', 'fr/index.html', 'pl/index.html']) {
     const titles = [...read(f).matchAll(/<title>([^<]*)<\/title>/g)].map(m => m[1]);
-    assert.deepEqual(titles, ['Sudoku'], `${f}: <title>`);
+    assert.equal(titles.length, 1, `${f}: one <title>`);
+    assert.match(titles[0], /Sudoku.* · Wobble Brain Games$/, `${f}: <title>`);
   }
-  assert.doesNotMatch(read('sudoku.html'), /document\.title\s*=/, 'nothing rewrites the title at run time');
   assert.match(read('sudoku.html'), /<h1>SUDOKU<\/h1>/);
   assert.match(read('sudoku.html'), /h1 \{[^}]*linear-gradient\(90deg,\s*#ff6600 0%, #ffcc00 20%,\s*#aaff00 38%, #00ff88 54%, #00ccff 70%,\s*#7700ff 85%, #ff00aa 100%\)/, 'rainbow gradient of the logo');
 });
@@ -62,7 +61,7 @@ for (const p of PAGES) {
     assert.equal(one('og:type'), 'website');
     assert.equal(one('og:locale'), p.locale);
     assert.deepEqual(m['og:locale:alternate'], p.alt);
-    assert.equal(one('og:site_name'), 'Sudoku World');
+    assert.equal(one('og:site_name'), 'Wobble Brain Games');
     assert.equal(one('og:image'), SITE + p.image);
     assert.equal(one('og:image:secure_url'), SITE + p.image);
     assert.equal(one('og:image:type'), 'image/jpeg');

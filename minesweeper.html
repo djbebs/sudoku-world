@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0d0d1a">
-<title>Minesweeper · Wobble Brain Games</title>
-<meta name="description" content="Free Minesweeper with a Daily Challenge, rankings and no ads.">
+<title>Free online Minesweeper with a daily grid, no ads · Wobble Brain Games</title>
+<meta name="description" content="Play Minesweeper free online with no ads and no account: three levels, one daily grid for everyone and a worldwide leaderboard.">
 <link rel="canonical" href="https://djbebs.github.io/sudoku-world/minesweeper.html">
 <link rel="manifest" href="mines.webmanifest">
 <link rel="icon" href="assets/icon-mines-32.png" sizes="32x32">
@@ -41,6 +41,13 @@ body.day .sq.flag { background: linear-gradient(160deg, #a77be8, #7f4fd0); }
 body.day .sq.hit { background: #ff2244; } body.day .sq.press { background: #00c060; }
 body.day #lens { background: #f5efe4; }
 </style>
+<!-- about:start (written by scripts/about.mjs) -->
+<link rel="alternate" hreflang="en" href="https://djbebs.github.io/sudoku-world/en/minesweeper.html">
+<link rel="alternate" hreflang="fr" href="https://djbebs.github.io/sudoku-world/fr/minesweeper.html">
+<link rel="alternate" hreflang="pl" href="https://djbebs.github.io/sudoku-world/pl/minesweeper.html">
+<link rel="alternate" hreflang="x-default" href="https://djbebs.github.io/sudoku-world/minesweeper.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Minesweeper","description":"Play Minesweeper free online with no ads and no account: three levels, one daily grid for everyone and a worldwide leaderboard.","url":"https://djbebs.github.io/sudoku-world/minesweeper.html","inLanguage":["en","fr","pl"],"applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"image":"https://djbebs.github.io/sudoku-world/assets/og-mines-en.jpg","isPartOf":{"@type":"WebSite","name":"Wobble Brain Games","url":"https://djbebs.github.io/sudoku-world/landing.html"}}</script>
+<!-- about:end -->
 </head>
 <body class="booting">
 <script>
@@ -243,5 +250,29 @@ startKit({
   },
 });
 </script>
+<!-- about:start (written by scripts/about.mjs) -->
+<style>#about{margin:auto;width:min(560px,calc(100% - 28px));max-height:min(720px,calc(100% - 28px));padding:0;border:1px solid rgba(255,255,255,.14);border-radius:20px;background:#17172f;color:#f6f5ff;font:500 16px/1.5 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;text-align:left;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+#about::backdrop{background:rgba(5,5,16,.72)}#about article{padding:22px 22px 24px}#about h2{margin:0 44px 10px 0;font-size:1.3rem;line-height:1.25;font-weight:800;background:none;-webkit-text-fill-color:currentColor}#about h3{margin:18px 0 6px;font-size:1.02rem;font-weight:800}#about p{margin:0}#about ul{margin:0;padding-left:20px;list-style:disc}#about li{display:list-item;margin:5px 0;font-size:1rem;font-weight:500;line-height:1.5}#about a{color:#7fdcff}
+html[lang=en] #about article:not([lang=en]),html[lang=fr] #about article:not([lang=fr]),html[lang=pl] #about article:not([lang=pl]){display:none}
+#about-x{position:sticky;top:10px;float:right;margin:10px 10px 0 0;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:inherit;font:700 18px/1 system-ui;cursor:pointer}
+body.day #about{background:#fffaf2;color:#2c1f0e;border-color:rgba(80,50,20,.25)}body.day #about a{color:#0067a8}body.day #about-x{background:rgba(80,50,20,.12)}
+#about-open{position:fixed;z-index:5;left:50%;bottom:max(4px,env(safe-area-inset-bottom));transform:translateX(-50%);min-height:44px;padding:0 18px;border:0;background:none;color:#bbb9d5;font:600 14px/1 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}body.day #about-open{color:#655544}#about-open[hidden]{display:none}#about-share{margin-top:10px;min-height:44px;padding:0 14px;border:0;background:none;color:inherit;font:600 14px/1 inherit;font-family:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}</style>
+<button type="button" id="about-open" data-about="text" hidden>Rules and info</button>
+<dialog id="about"><button type="button" id="about-x" aria-label="Close">✕</button>
+<article lang="en"><h2>Free online Minesweeper with a daily grid, no ads</h2><p>The classic Minesweeper, on square grids that fit a phone screen. Free, with no ads, no account and nothing to install. It works in the browser of a phone, a tablet or a computer.</p><h3>How to play</h3><ul><li>Open every square that hides no mine.</li><li>A number tells how many mines touch that square.</li><li>Mark the mines you have found with a flag.</li><li>Your first square is never a mine.</li></ul><h3>Good to know</h3><ul><li>Easy: 9 × 9 squares and 10 mines. Medium: 16 × 16 and 40 mines. Hard: 16 × 16 and 52 mines.</li><li>Daily Challenge: one grid a day, the same for everyone.</li><li>Worldwide leaderboard: a nickname is enough.</li><li>Available in English, French and Polish.</li></ul><p style="margin-top:18px"><a href="landing.html" target="_top">All the games: Wobble Brain Games</a></p></article>
+<article lang="fr"><h2>Démineur gratuit en ligne avec grille du jour, sans pub</h2><p>Le Démineur classique, sur des grilles carrées adaptées au téléphone. Gratuit, sans pub, sans compte et sans installation. Le jeu fonctionne dans le navigateur d’un téléphone, d’une tablette ou d’un ordinateur.</p><h3>Comment jouer</h3><ul><li>Ouvrez toutes les cases qui ne cachent pas de mine.</li><li>Un chiffre indique combien de mines touchent la case.</li><li>Marquez d’un drapeau les mines que vous avez trouvées.</li><li>La première case ouverte n’est jamais une mine.</li></ul><h3>Bon à savoir</h3><ul><li>Facile : 9 × 9 cases et 10 mines. Moyen : 16 × 16 et 40 mines. Expert : 16 × 16 et 52 mines.</li><li>Défi du jour : une grille par jour, la même pour tous.</li><li>Classement mondial : un pseudo suffit.</li><li>Disponible en français, anglais et polonais.</li></ul><p style="margin-top:18px"><a href="landing.html" target="_top">Tous les jeux : Wobble Brain Games</a></p></article>
+<article lang="pl"><h2>Darmowy Saper online z planszą dnia, bez reklam</h2><p>Klasyczny Saper na kwadratowych planszach dopasowanych do telefonu. Za darmo, bez reklam, bez konta i bez instalacji. Gra działa w przeglądarce telefonu, tabletu i komputera.</p><h3>Jak grać</h3><ul><li>Odkryj wszystkie pola, pod którymi nie ma miny.</li><li>Liczba mówi, ile min styka się z danym polem.</li><li>Znalezione miny oznacz flagą.</li><li>Pierwsze odkryte pole nigdy nie jest miną.</li></ul><h3>Warto wiedzieć</h3><ul><li>Łatwy: 9 × 9 pól i 10 min. Średni: 16 × 16 i 40 min. Ekspert: 16 × 16 i 52 miny.</li><li>Wyzwanie dnia: jedna plansza dziennie, taka sama dla wszystkich.</li><li>Światowy ranking: wystarczy pseudonim.</li><li>Dostępna po polsku, angielsku i francusku.</li></ul><p style="margin-top:18px"><a href="landing.html" target="_top">Wszystkie gry: Wobble Brain Games</a></p></article>
+</dialog>
+<script>(()=>{
+const d=document.getElementById('about'),h=document.documentElement,W={"en":{"t":"Free online Minesweeper with a daily grid, no ads · Wobble Brain Games","o":"Rules and info","x":"Close"},"fr":{"t":"Démineur gratuit en ligne avec grille du jour, sans pub · Wobble Brain Games","o":"Règles et infos","x":"Fermer"},"pl":{"t":"Darmowy Saper online z planszą dnia, bez reklam · Wobble Brain Games","o":"Zasady i informacje","x":"Zamknij"}},x=document.getElementById('about-x'),b=[...document.querySelectorAll('[data-about]')];
+const show=()=>{d.showModal();d.scrollTop=0},say=()=>{const w=W[h.lang]||W.en;document.title=w.t;x.setAttribute('aria-label',w.x);d.setAttribute('aria-label',w.o);b.forEach(e=>e.dataset.about==='text'?e.textContent=w.o:(e.setAttribute('aria-label',w.o),e.title=w.o))};
+x.onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});for(const k of['keydown','keyup'])d.addEventListener(k,e=>e.stopPropagation());   // the game does not hear the keys
+// under the game when there is room for it, and always in the Share window
+const f=document.getElementById('about-open'),card=document.getElementById('share-card');
+if(card){const s=document.createElement('button');s.type='button';s.id='about-share';s.dataset.about='text';card.append(s);b.push(s)}
+const room=()=>{const l=document.getElementById('layout');f.hidden=!l||document.body.classList.contains('booting')||l.getBoundingClientRect().bottom>innerHeight-50};
+room();addEventListener('resize',()=>setTimeout(room,150));setInterval(room,1000);
+b.forEach(e=>e.addEventListener('click',show));new MutationObserver(say).observe(h,{attributes:true,attributeFilter:['lang']});say()})()</script>
+<!-- about:end -->
 </body>
 </html>

@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0d0d1a">
-<title>Spectrum Flux · Wobble Brain Games</title>
-<meta name="description" content="Free light puzzle: turn the pipes, mix the colours. Daily Challenge, rankings and no ads.">
+<title>Spectrum Flux, a free light and colour pipe puzzle · Wobble Brain Games</title>
+<meta name="description" content="Spectrum Flux is a free online puzzle: turn the pipes, mix red, green and blue light and fill every target. No ads, no account.">
 <link rel="canonical" href="https://djbebs.github.io/sudoku-world/spectrum-flux.html">
 <link rel="manifest" href="flux.webmanifest">
 <link rel="icon" href="assets/icon-flux-32.png" sizes="32x32">
@@ -60,6 +60,13 @@
 body.side-pad .mix { flex-wrap: wrap; padding: 8px 0; gap: 8px 0; } body.side-pad .mix span { flex: 0 0 48%; justify-content: center; }
 @media (prefers-reduced-motion: reduce) { .cell, .cell svg, .cell svg g { animation: none !important; transition: none !important; } }
 </style>
+<!-- about:start (written by scripts/about.mjs) -->
+<link rel="alternate" hreflang="en" href="https://djbebs.github.io/sudoku-world/en/spectrum-flux.html">
+<link rel="alternate" hreflang="fr" href="https://djbebs.github.io/sudoku-world/fr/spectrum-flux.html">
+<link rel="alternate" hreflang="pl" href="https://djbebs.github.io/sudoku-world/pl/spectrum-flux.html">
+<link rel="alternate" hreflang="x-default" href="https://djbebs.github.io/sudoku-world/spectrum-flux.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Spectrum Flux","description":"Spectrum Flux is a free online puzzle: turn the pipes, mix red, green and blue light and fill every target. No ads, no account.","url":"https://djbebs.github.io/sudoku-world/spectrum-flux.html","inLanguage":["en","fr","pl"],"applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"image":"https://djbebs.github.io/sudoku-world/assets/og-flux-en.jpg","isPartOf":{"@type":"WebSite","name":"Wobble Brain Games","url":"https://djbebs.github.io/sudoku-world/landing.html"}}</script>
+<!-- about:end -->
 </head>
 <body class="booting">
 <script>
@@ -333,5 +340,29 @@ startKit({
 });
 if (!read('flux-help')) showHelp(true);
 </script>
+<!-- about:start (written by scripts/about.mjs) -->
+<style>#about{margin:auto;width:min(560px,calc(100% - 28px));max-height:min(720px,calc(100% - 28px));padding:0;border:1px solid rgba(255,255,255,.14);border-radius:20px;background:#17172f;color:#f6f5ff;font:500 16px/1.5 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;text-align:left;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+#about::backdrop{background:rgba(5,5,16,.72)}#about article{padding:22px 22px 24px}#about h2{margin:0 44px 10px 0;font-size:1.3rem;line-height:1.25;font-weight:800;background:none;-webkit-text-fill-color:currentColor}#about h3{margin:18px 0 6px;font-size:1.02rem;font-weight:800}#about p{margin:0}#about ul{margin:0;padding-left:20px;list-style:disc}#about li{display:list-item;margin:5px 0;font-size:1rem;font-weight:500;line-height:1.5}#about a{color:#7fdcff}
+html[lang=en] #about article:not([lang=en]),html[lang=fr] #about article:not([lang=fr]),html[lang=pl] #about article:not([lang=pl]){display:none}
+#about-x{position:sticky;top:10px;float:right;margin:10px 10px 0 0;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:inherit;font:700 18px/1 system-ui;cursor:pointer}
+body.day #about{background:#fffaf2;color:#2c1f0e;border-color:rgba(80,50,20,.25)}body.day #about a{color:#0067a8}body.day #about-x{background:rgba(80,50,20,.12)}
+#about-open{position:fixed;z-index:5;left:50%;bottom:max(4px,env(safe-area-inset-bottom));transform:translateX(-50%);min-height:44px;padding:0 18px;border:0;background:none;color:#bbb9d5;font:600 14px/1 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}body.day #about-open{color:#655544}#about-open[hidden]{display:none}#about-share{margin-top:10px;min-height:44px;padding:0 14px;border:0;background:none;color:inherit;font:600 14px/1 inherit;font-family:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}</style>
+<button type="button" id="about-open" data-about="text" hidden>Rules and info</button>
+<dialog id="about"><button type="button" id="about-x" aria-label="Close">✕</button>
+<article lang="en"><h2>Spectrum Flux, a free light and colour pipe puzzle</h2><p>A pipe puzzle where red, green and blue light mix like real light. Free, with no ads, no account and nothing to install. It works in the browser of a phone, a tablet or a computer.</p><h3>How to play</h3><ul><li>Tap a square to turn its pipe.</li><li>Bring to every target the colour of its ring.</li><li>Lights mix when their pipes join: red and green make yellow, and all three make white.</li><li>Hold a square to lock it. A hint places one square, for 15 seconds more.</li></ul><h3>Good to know</h3><ul><li>Easy: 5 × 5 squares. Medium: 7 × 7. Hard: 9 × 9.</li><li>Daily Challenge: one puzzle a day, the same for everyone.</li><li>Worldwide leaderboard: a nickname is enough.</li><li>Available in English, French and Polish.</li></ul><p style="margin-top:18px"><a href="landing.html" target="_top">All the games: Wobble Brain Games</a></p></article>
+<article lang="fr"><h2>Spectrum Flux, casse-tête gratuit de lumière et de couleurs</h2><p>Un jeu de tuyaux où le rouge, le vert et le bleu se mélangent comme la vraie lumière. Gratuit, sans pub, sans compte et sans installation. Le jeu fonctionne dans le navigateur d’un téléphone, d’une tablette ou d’un ordinateur.</p><h3>Comment jouer</h3><ul><li>Touchez une case pour tourner son tuyau.</li><li>Apportez à chaque cible la couleur de son anneau.</li><li>Les lumières se mélangent quand leurs tuyaux se rejoignent : rouge et vert donnent du jaune, les trois ensemble du blanc.</li><li>Appuyez longtemps sur une case pour la verrouiller. Un indice place une case, contre 15 secondes de plus.</li></ul><h3>Bon à savoir</h3><ul><li>Facile : 5 × 5 cases. Moyen : 7 × 7. Expert : 9 × 9.</li><li>Défi du jour : un casse-tête par jour, le même pour tous.</li><li>Classement mondial : un pseudo suffit.</li><li>Disponible en français, anglais et polonais.</li></ul><p style="margin-top:18px"><a href="landing.html" target="_top">Tous les jeux : Wobble Brain Games</a></p></article>
+<article lang="pl"><h2>Spectrum Flux, darmowa łamigłówka ze światłem i kolorami</h2><p>Łamigłówka z rurami, w której czerwień, zieleń i błękit mieszają się jak prawdziwe światło. Za darmo, bez reklam, bez konta i bez instalacji. Gra działa w przeglądarce telefonu, tabletu i komputera.</p><h3>Jak grać</h3><ul><li>Dotknij pola, aby obrócić rurę.</li><li>Doprowadź do każdego celu kolor jego obręczy.</li><li>Światła mieszają się, gdy ich rury się łączą: czerwone i zielone dają żółte, a wszystkie trzy białe.</li><li>Przytrzymaj pole, aby je zablokować. Podpowiedź ustawia jedno pole za dodatkowe 15 sekund.</li></ul><h3>Warto wiedzieć</h3><ul><li>Łatwy: 5 × 5 pól. Średni: 7 × 7. Ekspert: 9 × 9.</li><li>Wyzwanie dnia: jedna łamigłówka dziennie, taka sama dla wszystkich.</li><li>Światowy ranking: wystarczy pseudonim.</li><li>Dostępna po polsku, angielsku i francusku.</li></ul><p style="margin-top:18px"><a href="landing.html" target="_top">Wszystkie gry: Wobble Brain Games</a></p></article>
+</dialog>
+<script>(()=>{
+const d=document.getElementById('about'),h=document.documentElement,W={"en":{"t":"Spectrum Flux, a free light and colour pipe puzzle · Wobble Brain Games","o":"Rules and info","x":"Close"},"fr":{"t":"Spectrum Flux, casse-tête gratuit de lumière et de couleurs · Wobble Brain Games","o":"Règles et infos","x":"Fermer"},"pl":{"t":"Spectrum Flux, darmowa łamigłówka ze światłem i kolorami · Wobble Brain Games","o":"Zasady i informacje","x":"Zamknij"}},x=document.getElementById('about-x'),b=[...document.querySelectorAll('[data-about]')];
+const show=()=>{d.showModal();d.scrollTop=0},say=()=>{const w=W[h.lang]||W.en;document.title=w.t;x.setAttribute('aria-label',w.x);d.setAttribute('aria-label',w.o);b.forEach(e=>e.dataset.about==='text'?e.textContent=w.o:(e.setAttribute('aria-label',w.o),e.title=w.o))};
+x.onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});for(const k of['keydown','keyup'])d.addEventListener(k,e=>e.stopPropagation());   // the game does not hear the keys
+// under the game when there is room for it, and always in the Share window
+const f=document.getElementById('about-open'),card=document.getElementById('share-card');
+if(card){const s=document.createElement('button');s.type='button';s.id='about-share';s.dataset.about='text';card.append(s);b.push(s)}
+const room=()=>{const l=document.getElementById('layout');f.hidden=!l||document.body.classList.contains('booting')||l.getBoundingClientRect().bottom>innerHeight-50};
+room();addEventListener('resize',()=>setTimeout(room,150));setInterval(room,1000);
+b.forEach(e=>e.addEventListener('click',show));new MutationObserver(say).observe(h,{attributes:true,attributeFilter:['lang']});say()})()</script>
+<!-- about:end -->
 </body>
 </html>

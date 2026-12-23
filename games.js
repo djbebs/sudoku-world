@@ -425,7 +425,7 @@ document.body.insertAdjacentHTML('afterbegin', `
   <div id="share-card" role="dialog" aria-modal="true" aria-labelledby="share-title" tabindex="-1">
     <button type="button" id="share-close" data-i18n-aria="close" data-i18n-title="close" title="Close" aria-label="Close">&#10005;</button>
     <img id="share-logo" width="150" height="150" alt="" decoding="async">
-    <div id="share-title" data-i18n="shareTitle">Sudoku World</div>
+    <div id="share-title" data-i18n="shareTitle">Wobble Brain Games</div>
     <div id="share-slogan" data-i18n="shareSlogan">No ads. Just Sudoku.</div>
     <div id="share-desc" data-i18n="shareDesc">Free Sudoku. Daily challenges. Global leaderboard.</div>
     <div id="share-btns">

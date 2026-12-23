@@ -1,4 +1,4 @@
-# Sudoku World — worldwide leaderboard
+# Wobble Brain Games: Sudoku and worldwide leaderboard
 
 **Play it: <https://djbebs.github.io/sudoku-world/>** (all games: <https://djbebs.github.io/sudoku-world/landing.html>)
 
@@ -18,6 +18,8 @@
 - The pencil-marks mode is a labelled two-state button, **✏️ Candidates** (*Candidats*), under the digit keys: neutral when OFF, violet with a ticked box when ON (so the state never relies on colour alone), `aria-pressed` for assistive technology, at least 44 × 44 px on screen at any phone width, Day and Night themes. The first time it is switched on, a small tip under the button explains it; it is shown once (`localStorage` key `sudoku-cand-tip`) and never again. The `N` key still toggles it.
 
 Stack: Firebase **Firestore** + **Anonymous Authentication** + optional **App Check**, Firebase modular SDK, vanilla HTML/CSS/JS, hosted for free on **GitHub Pages**. No framework, no build step.
+
+**Texts for search engines and AI assistants:** titles, descriptions, the *Rules and info* window, the language pages, the structured data and `sitemap.xml` are all written by `node scripts/about.mjs` (EN / FR / PL). Edit the words there, never between the `about:start` / `about:end` marks.
 
 ---
 

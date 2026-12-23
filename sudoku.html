@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sudoku">
 <link rel="manifest" href="./sudoku.webmanifest">
-<title>Sudoku</title>
-<meta name="description" content="Free Sudoku. Daily challenges. Global leaderboard.">
+<title>Free daily Sudoku, no ads, no sign-up · Wobble Brain Games</title>
+<meta name="description" content="Play free Sudoku online with no ads and no account: three levels, one daily puzzle shared by everyone and a worldwide leaderboard.">
 <link rel="canonical" href="https://djbebs.github.io/sudoku-world/sudoku.html">
 <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="assets/favicon-192.png" type="image/png" sizes="192x192">
@@ -17,8 +17,8 @@
 <script src="install.js?v=11" data-name="Sudoku" data-icon="assets/sudoku-512.png"></script>
 <!-- Link preview (WhatsApp, Facebook, X/Twitter, Telegram…): read from this static HTML, no JavaScript involved -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Sudoku World">
-<meta property="og:title" content="Sudoku World – No ads. Just Sudoku.">
+<meta property="og:site_name" content="Wobble Brain Games">
+<meta property="og:title" content="Sudoku · No ads. Just Sudoku.">
 <meta property="og:description" content="Free Sudoku. Daily challenges. Global leaderboard.">
 <meta property="og:url" content="https://djbebs.github.io/sudoku-world/sudoku.html">
 <meta property="og:locale" content="en_US">
@@ -29,12 +29,12 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Sudoku World: the neon SUDOKU logo and the slogan “No ads. Just Sudoku.”">
+<meta property="og:image:alt" content="Sudoku, Wobble Brain Games: the neon SUDOKU logo and the slogan “No ads. Just Sudoku.”">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Sudoku World – No ads. Just Sudoku.">
+<meta name="twitter:title" content="Sudoku · No ads. Just Sudoku.">
 <meta name="twitter:description" content="Free Sudoku. Daily challenges. Global leaderboard.">
 <meta name="twitter:image" content="https://djbebs.github.io/sudoku-world/assets/og-sudoku-en.jpg">
-<meta name="twitter:image:alt" content="Sudoku World: the neon SUDOKU logo and the slogan “No ads. Just Sudoku.”">
+<meta name="twitter:image:alt" content="Sudoku, Wobble Brain Games: the neon SUDOKU logo and the slogan “No ads. Just Sudoku.”">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -1568,6 +1568,13 @@ body.tablet:not(.side-pad) .note:nth-child(n+6) .season-art, body.tablet:not(.si
   #pack-list .preview .season-art { width: 24px; height: 24px; }
 }
 </style>
+<!-- about:start (written by scripts/about.mjs) -->
+<link rel="alternate" hreflang="en" href="https://djbebs.github.io/sudoku-world/en/">
+<link rel="alternate" hreflang="fr" href="https://djbebs.github.io/sudoku-world/fr/">
+<link rel="alternate" hreflang="pl" href="https://djbebs.github.io/sudoku-world/pl/">
+<link rel="alternate" hreflang="x-default" href="https://djbebs.github.io/sudoku-world/sudoku.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Sudoku","description":"Play free Sudoku online with no ads and no account: three levels, one daily puzzle shared by everyone and a worldwide leaderboard.","url":"https://djbebs.github.io/sudoku-world/sudoku.html","inLanguage":["en","fr","pl"],"applicationCategory":"GameApplication","operatingSystem":"Any","gamePlatform":"Web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"image":"https://djbebs.github.io/sudoku-world/assets/og-sudoku-en.jpg","isPartOf":{"@type":"WebSite","name":"Wobble Brain Games","url":"https://djbebs.github.io/sudoku-world/landing.html"}}</script>
+<!-- about:end -->
 </head>
 <body class="booting">
 
@@ -1788,7 +1795,7 @@ body.tablet:not(.side-pad) .note:nth-child(n+6) .season-art, body.tablet:not(.si
   <div id="share-card" role="dialog" aria-modal="true" aria-labelledby="share-title" tabindex="-1">
     <button type="button" id="share-close" data-i18n-aria="close" data-i18n-title="close" title="Close" aria-label="Close">&#10005;</button>
     <img id="share-logo" src="assets/logo-sudoku.png" width="150" height="150" alt="Sudoku" loading="lazy" decoding="async">
-    <div id="share-title" data-i18n="shareTitle">Sudoku World</div>
+    <div id="share-title" data-i18n="shareTitle">Sudoku</div>
     <div id="share-slogan" data-i18n="shareSlogan">No ads. Just Sudoku.</div>
     <div id="share-desc" data-i18n="shareDesc">Free Sudoku. Daily challenges. Global leaderboard.</div>
     <div id="share-btns">
@@ -1952,7 +1959,7 @@ const I18N = {
     tabLocal: 'This device', tabWorld: 'Worldwide', subLocal: 'My game history', subWorld: 'Best score per player', refresh: 'Refresh',
     close: 'Close', lbLevels: 'Difficulty',
     // sharing
-    share: 'Share', shareTitle: 'Sudoku World',
+    share: 'Share', shareTitle: 'Sudoku',
     shareSlogan: 'No ads. Just Sudoku.',
     shareDesc: 'Free Sudoku. Daily challenges. Global leaderboard.',
     shareFb: 'Share on Facebook', shareMs: 'Share on Messenger', shareWa: 'Share on WhatsApp', shareCopy: 'Copy link',
@@ -2025,7 +2032,7 @@ const I18N = {
     tabLocal: 'Cet appareil', tabWorld: 'Monde', subLocal: 'Historique de mes parties', subWorld: 'Meilleur score par joueur', refresh: 'Actualiser',
     close: 'Fermer', lbLevels: 'Difficulté',
     // partage
-    share: 'Partager', shareTitle: 'Sudoku World',
+    share: 'Partager', shareTitle: 'Sudoku',
     shareSlogan: 'Zéro pub. Juste du Sudoku.',
     shareDesc: 'Sudoku gratuit. Défis quotidiens. Classement mondial.',
     shareFb: 'Partager sur Facebook', shareMs: 'Partager sur Messenger', shareWa: 'Partager sur WhatsApp', shareCopy: 'Copier le lien',
@@ -2098,7 +2105,7 @@ const I18N = {
     tabLocal: 'To urządzenie', tabWorld: 'Świat', subLocal: 'Historia moich gier', subWorld: 'Najlepszy wynik każdego gracza', refresh: 'Odśwież',
     close: 'Zamknij', lbLevels: 'Poziom trudności',
     // sharing
-    share: 'Udostępnij', shareTitle: 'Sudoku World',
+    share: 'Udostępnij', shareTitle: 'Sudoku',
     shareSlogan: 'Bez reklam. Tylko Sudoku.',
     shareDesc: 'Darmowe Sudoku. Codzienne wyzwania. Światowy ranking.',
     shareFb: 'Udostępnij na Facebooku', shareMs: 'Udostępnij w Messengerze', shareWa: 'Udostępnij na WhatsAppie', shareCopy: 'Kopiuj link',
@@ -4633,5 +4640,29 @@ setTimeout(bootDone, 300);
 
 <!-- Worldwide leaderboard (optional: the game works without it) — see README.md -->
 <script type="module" src="online.js"></script>
+<!-- about:start (written by scripts/about.mjs) -->
+<style>#about{margin:auto;width:min(560px,calc(100% - 28px));max-height:min(720px,calc(100% - 28px));padding:0;border:1px solid rgba(255,255,255,.14);border-radius:20px;background:#17172f;color:#f6f5ff;font:500 16px/1.5 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;text-align:left;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+#about::backdrop{background:rgba(5,5,16,.72)}#about article{padding:22px 22px 24px}#about h2{margin:0 44px 10px 0;font-size:1.3rem;line-height:1.25;font-weight:800;background:none;-webkit-text-fill-color:currentColor}#about h3{margin:18px 0 6px;font-size:1.02rem;font-weight:800}#about p{margin:0}#about ul{margin:0;padding-left:20px;list-style:disc}#about li{display:list-item;margin:5px 0;font-size:1rem;font-weight:500;line-height:1.5}#about a{color:#7fdcff}
+html[lang=en] #about article:not([lang=en]),html[lang=fr] #about article:not([lang=fr]),html[lang=pl] #about article:not([lang=pl]){display:none}
+#about-x{position:sticky;top:10px;float:right;margin:10px 10px 0 0;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:inherit;font:700 18px/1 system-ui;cursor:pointer}
+body.day #about{background:#fffaf2;color:#2c1f0e;border-color:rgba(80,50,20,.25)}body.day #about a{color:#0067a8}body.day #about-x{background:rgba(80,50,20,.12)}
+#about-open{position:fixed;z-index:5;left:50%;bottom:max(4px,env(safe-area-inset-bottom));transform:translateX(-50%);min-height:44px;padding:0 18px;border:0;background:none;color:#bbb9d5;font:600 14px/1 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}body.day #about-open{color:#655544}#about-open[hidden]{display:none}#about-share{margin-top:10px;min-height:44px;padding:0 14px;border:0;background:none;color:inherit;font:600 14px/1 inherit;font-family:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}</style>
+<button type="button" id="about-open" data-about="text" hidden>Rules and info</button>
+<dialog id="about"><button type="button" id="about-x" aria-label="Close">✕</button>
+<article lang="en"><h2>Free daily Sudoku, no ads, no sign-up</h2><p>A classic 9 × 9 Sudoku, with letters or pictures if you prefer them to numbers. Free, with no ads, no account and nothing to install. It works in the browser of a phone, a tablet or a computer.</p><h3>How to play</h3><ul><li>Fill the grid so that every row, every column and every 3 × 3 box contains the numbers 1 to 9, once each.</li><li>Every puzzle has exactly one solution.</li><li>The third mistake ends the game.</li><li>Turn on Candidates to write small notes in a square.</li></ul><h3>Good to know</h3><ul><li>Three levels: Easy, Medium and Hard.</li><li>Daily Challenge: one new puzzle a day, the same for every player in the world.</li><li>You can replace the numbers with letters from A to I, objects or pictures of the season.</li><li>After a first visit, the game also works offline.</li><li>Worldwide leaderboard: a nickname is enough.</li><li>Available in English, French and Polish.</li></ul><p style="margin-top:18px"><a href="landing.html" target="_top">All the games: Wobble Brain Games</a></p></article>
+<article lang="fr"><h2>Sudoku du jour gratuit, sans pub ni inscription</h2><p>Un Sudoku classique de 9 × 9 cases, avec des lettres ou des images si vous les préférez aux chiffres. Gratuit, sans pub, sans compte et sans installation. Le jeu fonctionne dans le navigateur d’un téléphone, d’une tablette ou d’un ordinateur.</p><h3>Comment jouer</h3><ul><li>Remplissez la grille pour que chaque ligne, chaque colonne et chaque bloc de 3 × 3 contienne les chiffres de 1 à 9, une seule fois.</li><li>Chaque grille a une seule solution.</li><li>La troisième erreur termine la partie.</li><li>Activez les Candidats pour noter de petits chiffres dans une case.</li></ul><h3>Bon à savoir</h3><ul><li>Trois niveaux : Facile, Moyen et Expert.</li><li>Défi du jour : une nouvelle grille par jour, la même pour tous les joueurs du monde.</li><li>Vous pouvez remplacer les chiffres par les lettres de A à I, des objets ou des images de saison.</li><li>Après une première visite, le jeu fonctionne aussi hors connexion.</li><li>Classement mondial : un pseudo suffit.</li><li>Disponible en français, anglais et polonais.</li></ul><p style="margin-top:18px"><a href="landing.html" target="_top">Tous les jeux : Wobble Brain Games</a></p></article>
+<article lang="pl"><h2>Darmowe Sudoku na dziś, bez reklam i rejestracji</h2><p>Klasyczne Sudoku 9 × 9, także z literami lub obrazkami zamiast cyfr. Za darmo, bez reklam, bez konta i bez instalacji. Gra działa w przeglądarce telefonu, tabletu i komputera.</p><h3>Jak grać</h3><ul><li>Wypełnij planszę tak, aby każdy wiersz, każda kolumna i każdy kwadrat 3 × 3 zawierały cyfry od 1 do 9, każdą tylko raz.</li><li>Każda plansza ma dokładnie jedno rozwiązanie.</li><li>Trzeci błąd kończy grę.</li><li>Włącz Notatki, aby zapisywać w polach małe cyfry.</li></ul><h3>Warto wiedzieć</h3><ul><li>Trzy poziomy: Łatwy, Średni i Ekspert.</li><li>Wyzwanie dnia: codziennie nowa plansza, taka sama dla graczy na całym świecie.</li><li>Cyfry możesz zamienić na litery od A do I, przedmioty lub obrazki pór roku.</li><li>Po pierwszej wizycie gra działa także bez internetu.</li><li>Światowy ranking: wystarczy pseudonim.</li><li>Dostępna po polsku, angielsku i francusku.</li></ul><p style="margin-top:18px"><a href="landing.html" target="_top">Wszystkie gry: Wobble Brain Games</a></p></article>
+</dialog>
+<script>(()=>{
+const d=document.getElementById('about'),h=document.documentElement,W={"en":{"t":"Free daily Sudoku, no ads, no sign-up · Wobble Brain Games","o":"Rules and info","x":"Close"},"fr":{"t":"Sudoku du jour gratuit, sans pub ni inscription · Wobble Brain Games","o":"Règles et infos","x":"Fermer"},"pl":{"t":"Darmowe Sudoku na dziś, bez reklam i rejestracji · Wobble Brain Games","o":"Zasady i informacje","x":"Zamknij"}},x=document.getElementById('about-x'),b=[...document.querySelectorAll('[data-about]')];
+const show=()=>{d.showModal();d.scrollTop=0},say=()=>{const w=W[h.lang]||W.en;document.title=w.t;x.setAttribute('aria-label',w.x);d.setAttribute('aria-label',w.o);b.forEach(e=>e.dataset.about==='text'?e.textContent=w.o:(e.setAttribute('aria-label',w.o),e.title=w.o))};
+x.onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});for(const k of['keydown','keyup'])d.addEventListener(k,e=>e.stopPropagation());   // the game does not hear the keys
+// under the game when there is room for it, and always in the Share window
+const f=document.getElementById('about-open'),card=document.getElementById('share-card');
+if(card){const s=document.createElement('button');s.type='button';s.id='about-share';s.dataset.about='text';card.append(s);b.push(s)}
+const room=()=>{const l=document.getElementById('layout');f.hidden=!l||document.body.classList.contains('booting')||l.getBoundingClientRect().bottom>innerHeight-50};
+room();addEventListener('resize',()=>setTimeout(room,150));setInterval(room,1000);
+b.forEach(e=>e.addEventListener('click',show));new MutationObserver(say).observe(h,{attributes:true,attributeFilter:['lang']});say()})()</script>
+<!-- about:end -->
 </body>
 </html>

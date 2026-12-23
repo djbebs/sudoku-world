@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
-<title>Wobble Brain Games</title>
-<meta name="description" content="Five free puzzle games to play in your browser: Sudoku, 2048, Minesweeper, Spectrum Flux and Tic-Tac-Toe.">
+<title>Wobble Brain Games: Six free brain games online, no ads</title>
+<meta name="description" content="Wobble Brain Games: Sudoku, 2048, Minesweeper, Spectrum Flux, Tic-Tac-Toe and Piano. Free, no ads, no account, in English, French and Polish.">
 <meta name="theme-color" content="#07060f">
 <link rel="manifest" href="wobble.webmanifest">
 <link rel="icon" href="assets/icon-wobble-32.png" sizes="32x32">
@@ -42,6 +42,7 @@ h1 span{white-space:nowrap}h1{margin:0;font-size:clamp(20px,min(7.1vw,4.7vh),50p
 .lang i{position:absolute;left:0;top:8px;bottom:8px;width:38px;border-radius:14px;background:linear-gradient(160deg,rgba(255,130,195,.95),rgba(214,22,122,.9));transform:translateX(calc(var(--n,0)*38px))}
 .lang button{position:relative;height:44px;padding:0;font-size:13px;font-weight:600;color:var(--dim);transition:color .2s,transform .35s cubic-bezier(.2,2.4,.4,1)}
 .lang button:active{transform:scale(1.18,.78)}.lang [aria-pressed=true]{color:#fff}
+.lang #about-i{position:absolute;left:100%;top:0;width:44px;font:italic 700 17px/1 Georgia,serif;color:var(--ink)}.lang #about-i::before{content:"";position:absolute;inset:8px;border:1.5px solid currentColor;border-radius:50%;opacity:.55}
 .tile{position:relative;display:flex;flex-direction:column;align-items:stretch;text-decoration:none;color:var(--ink);border-radius:26px;background:var(--fill);box-shadow:var(--sh);padding:10px 14px 12px;touch-action:none;transform:perspective(620px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--sc,1));transition:transform .45s cubic-bezier(.2,1.7,.4,1);animation:come .7s cubic-bezier(.2,1.4,.4,1) backwards;animation-delay:calc(var(--i)*70ms)}
 .tile.live{transition-duration:.09s}
 @keyframes come{from{opacity:0;transform:perspective(620px) translateY(34px) rotateX(-24deg) scale(.9)}}
@@ -66,7 +67,10 @@ text{font-family:Fredoka,sans-serif;font-weight:700;text-anchor:middle;fill:var(
 @media(max-width:679px) and (max-height:679px){html,body,.tile{touch-action:pan-y}body{overflow-y:auto}main{flex:none;grid-template-rows:166px repeat(3,150px)}}
 @media(max-height:560px) and (min-width:680px){.blob,#add-icon{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><!-- about:start (written by scripts/about.mjs) -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Wobble Brain Games","description":"Wobble Brain Games: Sudoku, 2048, Minesweeper, Spectrum Flux, Tic-Tac-Toe and Piano. Free, no ads, no account, in English, French and Polish.","url":"https://djbebs.github.io/sudoku-world/landing.html","inLanguage":["en","fr","pl"],"hasPart":[{"@type":"VideoGame","name":"Sudoku","url":"https://djbebs.github.io/sudoku-world/sudoku.html","description":"Play free Sudoku online with no ads and no account: three levels, one daily puzzle shared by everyone and a worldwide leaderboard."},{"@type":"VideoGame","name":"2048","url":"https://djbebs.github.io/sudoku-world/2048.html","description":"Play 2048 free online with no ads and no account: a daily challenge with the same tiles for everyone and a worldwide leaderboard."},{"@type":"VideoGame","name":"Minesweeper","url":"https://djbebs.github.io/sudoku-world/minesweeper.html","description":"Play Minesweeper free online with no ads and no account: three levels, one daily grid for everyone and a worldwide leaderboard."},{"@type":"VideoGame","name":"Spectrum Flux","url":"https://djbebs.github.io/sudoku-world/spectrum-flux.html","description":"Spectrum Flux is a free online puzzle: turn the pipes, mix red, green and blue light and fill every target. No ads, no account."},{"@type":"VideoGame","name":"Tic-Tac-Toe","url":"https://djbebs.github.io/sudoku-world/tictactoe.html","description":"Play Tic-Tac-Toe free against the computer with no ads and no account: three levels, win streaks and a worldwide leaderboard."},{"@type":"VideoGame","name":"Piano","url":"https://djbebs.github.io/sudoku-world/piano.html","description":"A free online piano tiles game with no ads: classical music, carols, nursery rhymes and sung songs. A mistake never ends the tune."}]}</script>
+<!-- about:end -->
+</head><body>
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
 <main>
 <div class="brand"><button type="button" id="add-icon" aria-label="Add the icon to your phone" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2.500H8a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V13M10.500 18.500h3M19 3v7M15.500 6.500h7"/></svg></button><button class="blob" id="blob" aria-label="Squish the blob"><svg viewBox="30 40 570 560" aria-hidden="true">
@@ -78,7 +82,13 @@ text{font-family:Fredoka,sans-serif;font-weight:700;text-anchor:middle;fill:var(
 <ellipse cx="222" cy="310" rx="42" ry="26" fill="url(#bl)"/><ellipse cx="435" cy="263" rx="42" ry="26" fill="url(#bl)"/>
 <g class="eyes"><circle cx="235" cy="256" r="30" fill="#151a4d"/><circle cx="396" cy="220" r="31" fill="#151a4d"/><g fill="#fff"><circle cx="245" cy="243" r="9"/><circle cx="224" cy="268" r="4.5"/><circle cx="403" cy="206" r="9"/><circle cx="386" cy="233" r="4.5"/></g></g>
 <path id="smile" d="M291 260Q328 288 355 249" fill="none" stroke="#2b2f86" stroke-width="9" stroke-linecap="round"/></g></svg></button><h1>Wobble <span>Brain Games</span></h1>
-<div class="lang" id="lang" role="group" aria-label="Language"><i></i><button data-l="pl" lang="pl" aria-label="Polski">PL</button><button data-l="fr" lang="fr" aria-label="Français">FR</button><button data-l="en" lang="en" aria-label="English">EN</button></div></div>
+<div class="lang" id="lang" role="group" aria-label="Language"><i></i><button data-l="pl" lang="pl" aria-label="Polski">PL</button><button data-l="fr" lang="fr" aria-label="Français">FR</button><button data-l="en" lang="en" aria-label="English">EN</button><button type="button" id="about-i" data-about="icon" aria-label="Rules and info">i</button></div></div>
+<a class="tile plain" href="sudoku.html"><b>Sudoku</b></a>
+<a class="tile plain" href="2048.html"><b>2048</b></a>
+<a class="tile plain" href="minesweeper.html"><b>Minesweeper</b></a>
+<a class="tile plain" href="spectrum-flux.html"><b>Spectrum Flux</b></a>
+<a class="tile plain" href="tictactoe.html"><b>Tic-Tac-Toe</b></a>
+<a class="tile plain" href="piano.html"><b>Piano</b></a>
 </main>
 <div id="stage"></div>
 <script>{
@@ -215,11 +225,12 @@ const G=[['sudoku','sudoku',['Sudoku','Sudoku','Sudoku'],'#b56bff',523],
 ['spectrum-flux','flux',['Spectrum Flux','Spectrum Flux','Spectrum Flux'],'#2ee99a',784],
 ['tictactoe','ttt',['Tic-Tac-Toe','Morpion','Kółko i krzyżyk'],'#ff5aa9',880],
 ['piano','piano',['Piano','Piano','Pianino'],'#ff4b5c',988]];
+$$('.tile.plain').forEach(e=>e.remove());
 $('main').insertAdjacentHTML('beforeend',G.map((g,i)=>`<a class="tile" style="--i:${i}" data-i="${i}" data-a="${g[1]}" href="${g[0]}.html"><span class="art" aria-hidden="true">${scenes[g[1]].map((o,w)=>`<svg viewBox="0 -4 100 90"${w?' style="visibility:hidden"':''}>${o.svg}</svg>`).join('')}</span><b></b></a>`).join(''));
 // the language is shared with Sudoku, in both directions; the sound follows the choice made there
 const store=k=>{try{return localStorage.getItem(k)}catch{return null}},L=['en','fr','pl'];
 let lang=[store('sudoku-lang'),(navigator.language||'').slice(0,2),'en'].find(l=>L.includes(l)),ac;
-const sound=store('sudoku-sound')!=='off',calm=matchMedia('(prefers-reduced-motion:reduce)').matches,langs=$$('#lang button'),drop=$('#lang i');
+const sound=store('sudoku-sound')!=='off',calm=matchMedia('(prefers-reduced-motion:reduce)').matches,langs=$$('#lang button[data-l]'),drop=$('#lang i');
 $$('.tile').forEach((t,i)=>t.style.setProperty('--c',G[i][3]));
 function setLang(l,move){
  const from=langs.findIndex(b=>b.dataset.l===lang),to=langs.findIndex(b=>b.dataset.l===l),W=38,at=(n,x,y)=>`translateX(${n*W}px) scale(${x},${y})`;
@@ -328,4 +339,22 @@ $('#blob').onclick=()=>{const q=c=>$('#blob '+c);ting(330);buzz(18);if(calm||!q(
 langs.forEach((b,i)=>b.onclick=()=>{if(b.dataset.l===lang)return;setLang(b.dataset.l,true);ting(440+i*110,.06);buzz(8);busy=Date.now();try{localStorage.setItem('sudoku-lang',lang)}catch{}});   // Sudoku opens in the same language
 // the tiles take turns to come alive while nobody touches them
 let n=0;setInterval(()=>{if(!document.hidden&&open===null&&Date.now()-busy>4000)play($$('.tile')[n++%5])},2600);
-}</script></body></html>
+}</script>
+<!-- about:start (written by scripts/about.mjs) -->
+<style>#about{margin:auto;width:min(560px,calc(100% - 28px));max-height:min(720px,calc(100% - 28px));padding:0;border:1px solid rgba(255,255,255,.14);border-radius:20px;background:#17172f;color:#f6f5ff;font:500 16px/1.5 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;text-align:left;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+#about::backdrop{background:rgba(5,5,16,.72)}#about article{padding:22px 22px 24px}#about h2{margin:0 44px 10px 0;font-size:1.3rem;line-height:1.25;font-weight:800;background:none;-webkit-text-fill-color:currentColor}#about h3{margin:18px 0 6px;font-size:1.02rem;font-weight:800}#about p{margin:0}#about ul{margin:0;padding-left:20px;list-style:disc}#about li{display:list-item;margin:5px 0;font-size:1rem;font-weight:500;line-height:1.5}#about a{color:#7fdcff}
+html[lang=en] #about article:not([lang=en]),html[lang=fr] #about article:not([lang=fr]),html[lang=pl] #about article:not([lang=pl]){display:none}
+#about-x{position:sticky;top:10px;float:right;margin:10px 10px 0 0;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:inherit;font:700 18px/1 system-ui;cursor:pointer}
+body.day #about{background:#fffaf2;color:#2c1f0e;border-color:rgba(80,50,20,.25)}body.day #about a{color:#0067a8}body.day #about-x{background:rgba(80,50,20,.12)}</style>
+<dialog id="about"><button type="button" id="about-x" aria-label="Close">✕</button>
+<article lang="en"><h2>Six free brain games online, no ads</h2><p>Six free puzzle and music games to play in your browser. New daily challenges in five of them, and worldwide leaderboards. Available in English, French and Polish.</p><h3>The six games</h3><ul><li><a href="sudoku.html"><b>Sudoku</b></a>: A classic 9 × 9 Sudoku, with letters or pictures if you prefer them to numbers.</li><li><a href="2048.html"><b>2048</b></a>: The number puzzle where equal tiles merge until you reach 2048.</li><li><a href="minesweeper.html"><b>Minesweeper</b></a>: The classic Minesweeper, on square grids that fit a phone screen.</li><li><a href="spectrum-flux.html"><b>Spectrum Flux</b></a>: A pipe puzzle where red, green and blue light mix like real light.</li><li><a href="tictactoe.html"><b>Tic-Tac-Toe</b></a>: Tic-Tac-Toe against the computer, where your score is the number of wins in a row.</li><li><a href="piano.html"><b>Piano</b></a>: A piano tiles game with more than 80 tunes. A mistake costs points but never stops the music.</li></ul></article>
+<article lang="fr"><h2>Six jeux de réflexion gratuits en ligne, sans pub</h2><p>Six jeux de réflexion et de musique gratuits dans votre navigateur. Un défi du jour dans cinq d’entre eux et des classements mondiaux. Disponibles en français, anglais et polonais.</p><h3>Les six jeux</h3><ul><li><a href="sudoku.html"><b>Sudoku</b></a> : Un Sudoku classique de 9 × 9 cases, avec des lettres ou des images si vous les préférez aux chiffres.</li><li><a href="2048.html"><b>2048</b></a> : Le casse-tête où les tuiles égales fusionnent jusqu’à 2048.</li><li><a href="minesweeper.html"><b>Démineur</b></a> : Le Démineur classique, sur des grilles carrées adaptées au téléphone.</li><li><a href="spectrum-flux.html"><b>Spectrum Flux</b></a> : Un jeu de tuyaux où le rouge, le vert et le bleu se mélangent comme la vraie lumière.</li><li><a href="tictactoe.html"><b>Morpion</b></a> : Le Morpion contre l’ordinateur, où votre score est le nombre de victoires d’affilée.</li><li><a href="piano.html"><b>Piano</b></a> : Un jeu de tuiles de piano avec plus de 80 morceaux. Une erreur coûte des points, mais n’arrête jamais la musique.</li></ul></article>
+<article lang="pl"><h2>Sześć darmowych gier logicznych online, bez reklam</h2><p>Sześć darmowych gier logicznych i muzycznych w przeglądarce. W pięciu z nich codzienne wyzwania, a do tego światowe rankingi. Dostępne po polsku, angielsku i francusku.</p><h3>Sześć gier</h3><ul><li><a href="sudoku.html"><b>Sudoku</b></a>: Klasyczne Sudoku 9 × 9, także z literami lub obrazkami zamiast cyfr.</li><li><a href="2048.html"><b>2048</b></a>: Łamigłówka, w której równe kafelki łączą się aż do 2048.</li><li><a href="minesweeper.html"><b>Saper</b></a>: Klasyczny Saper na kwadratowych planszach dopasowanych do telefonu.</li><li><a href="spectrum-flux.html"><b>Spectrum Flux</b></a>: Łamigłówka z rurami, w której czerwień, zieleń i błękit mieszają się jak prawdziwe światło.</li><li><a href="tictactoe.html"><b>Kółko i krzyżyk</b></a>: Kółko i krzyżyk z komputerem, w którym wynikiem jest liczba zwycięstw z rzędu.</li><li><a href="piano.html"><b>Pianino</b></a>: Gra z kafelkami pianina i ponad 80 melodiami. Błąd odbiera punkty, ale nigdy nie zatrzymuje muzyki.</li></ul></article>
+</dialog>
+<script>(()=>{
+const d=document.getElementById('about'),h=document.documentElement,W={"en":{"t":"Wobble Brain Games: Six free brain games online, no ads","o":"Rules and info","x":"Close"},"fr":{"t":"Wobble Brain Games : Six jeux de réflexion gratuits en ligne, sans pub","o":"Règles et infos","x":"Fermer"},"pl":{"t":"Wobble Brain Games: Sześć darmowych gier logicznych online, bez reklam","o":"Zasady i informacje","x":"Zamknij"}},x=document.getElementById('about-x'),b=[...document.querySelectorAll('[data-about]')];
+const show=()=>{d.showModal();d.scrollTop=0},say=()=>{const w=W[h.lang]||W.en;document.title=w.t;x.setAttribute('aria-label',w.x);d.setAttribute('aria-label',w.o);b.forEach(e=>e.dataset.about==='text'?e.textContent=w.o:(e.setAttribute('aria-label',w.o),e.title=w.o))};
+x.onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});for(const k of['keydown','keyup'])d.addEventListener(k,e=>e.stopPropagation());   // the game does not hear the keys
+b.forEach(e=>e.addEventListener('click',show));new MutationObserver(say).observe(h,{attributes:true,attributeFilter:['lang']});say()})()</script>
+<!-- about:end -->
+</body></html>
