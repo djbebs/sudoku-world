@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wobble Brain Game</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Wobble Brain Games</title>
 <meta name="description" content="Five free puzzle games to play in your browser: Sudoku, 2048, Minesweeper, Spectrum Flux and Tic-Tac-Toe.">
 <meta name="theme-color" content="#07060f">
 <link rel="icon" href="assets/favicon-32.png">
 <link rel="canonical" href="https://djbebs.github.io/sudoku-world/landing.html">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;min-width:0}html,body{height:100%}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;overscroll-behavior:none;touch-action:none}
 body{margin:0;overflow:hidden;font:500 15px/1.25 Fredoka,ui-rounded,'Trebuchet MS',sans-serif;color:var(--ink);background:var(--bg);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
@@ -34,7 +34,7 @@ h1{margin:0;font-size:clamp(25px,min(8.2vw,4.7vh),50px);line-height:.98;font-wei
 .lang i{position:absolute;left:0;top:8px;bottom:8px;width:38px;border-radius:14px;background:linear-gradient(160deg,rgba(255,130,195,.95),rgba(214,22,122,.9));transform:translateX(calc(var(--n,0)*38px))}
 .lang button{position:relative;height:44px;padding:0;font-size:13px;font-weight:600;color:var(--dim);transition:color .2s,transform .35s cubic-bezier(.2,2.4,.4,1)}
 .lang button:active{transform:scale(1.18,.78)}.lang [aria-pressed=true]{color:#fff}
-.tile{position:relative;display:flex;flex-direction:column;align-items:stretch;text-decoration:none;color:var(--ink);border-radius:26px;background:var(--fill);box-shadow:var(--sh);padding:10px 14px 12px;touch-action:manipulation;transform:perspective(620px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--sc,1));transition:transform .45s cubic-bezier(.2,1.7,.4,1);animation:come .7s cubic-bezier(.2,1.4,.4,1) backwards;animation-delay:calc(var(--i)*70ms)}
+.tile{position:relative;display:flex;flex-direction:column;align-items:stretch;text-decoration:none;color:var(--ink);border-radius:26px;background:var(--fill);box-shadow:var(--sh);padding:10px 14px 12px;touch-action:none;transform:perspective(620px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--sc,1));transition:transform .45s cubic-bezier(.2,1.7,.4,1);animation:come .7s cubic-bezier(.2,1.4,.4,1) backwards;animation-delay:calc(var(--i)*70ms)}
 .tile.live{transition-duration:.09s}
 @keyframes come{from{opacity:0;transform:perspective(620px) translateY(34px) rotateX(-24deg) scale(.9)}}
 .tile::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:var(--ew);background:var(--edge);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
@@ -61,7 +61,7 @@ text{font-family:Fredoka,sans-serif;font-weight:700;text-anchor:middle;fill:var(
 </style></head><body>
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
 <main>
-<div class="brand"><button class="blob" id="blob" aria-label="Squish the blob"></button><h1>Wobble Brain Game</h1>
+<div class="brand"><button class="blob" id="blob" aria-label="Squish the blob"></button><h1>Wobble Brain Games</h1>
 <div class="lang" id="lang" role="group" aria-label="Language"><i></i><button data-l="pl" lang="pl" aria-label="Polski">PL</button><button data-l="fr" lang="fr" aria-label="Français">FR</button><button data-l="en" lang="en" aria-label="English">EN</button></div></div>
 </main>
 <script>{
