@@ -461,7 +461,7 @@ test('pause covers the grid, stops the clock and blocks input; sound choice is r
   assert.ok(js('paused') && js('timerIv')===null && !find('#pause-cover').hidden);
   key(v);
   assert.equal(js('board.flat()')[i],0);
-  js('window.scrollTo=()=>{}; showHome(); showGame()');
+  js('window.scrollTo=()=>{}; showHome()'); assert.ok(!find('#cal-modal').hidden); js('showGame()'); assert.ok(find('#cal-modal').hidden);
   assert.equal(js('timerIv'),null);
   click('#pause-resume');
   assert.ok(!js('paused') && js('timerIv')!==null && find('#pause-cover').hidden);

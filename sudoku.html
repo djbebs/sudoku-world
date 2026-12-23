@@ -919,25 +919,31 @@ body.stack .slabel, body.stack #hearts-label { font-size: max(0.55rem, calc(10 *
 body.stack .sval { font-size: max(1.25rem, calc(17 * var(--u))); }
 body.stack .heart { font-size: max(1.35rem, calc(17 * var(--u))); }
 
-/* ── HOME: daily-challenge calendar (opened by the 📅 button of the game header; scaled by fitScreen() like #layout) ── */
-body.home-open #layout { display: none; }
+/* ── CALENDAR POPUP: daily challenges (📅 button of the game header; scaled to the screen by fitHome()) ── */
+body.home-open #board { visibility: hidden; }   /* the clock is stopped meanwhile: the grid cannot be studied for free */
 body.booting #layout { visibility: hidden; }   /* the game is the first screen: hidden for the instant before the script has sized it… */
 body.booting * { transition: none !important; }   /* …and without the size animations the first scaling would otherwise start */
-body:not(.home-open) #home { display: none; }
+#cal-modal { padding: 0; }
 #home {
+  position: relative;
   width: 480px;
   flex-shrink: 0;
+  padding: 26px 8px 18px;
+  overflow: hidden;   /* the rays of the trophy stay inside the card */
   transform-origin: center center;
+  background: #12122a; border: 1px solid rgba(255,255,255,0.12); border-radius: 22px;
+  box-shadow: 0 12px 50px rgba(0,0,0,0.6), 0 0 60px rgba(119,0,255,0.12);
+  outline: none;
   --hm-dim-a: #2a2a52;
   --hm-dim-b: #34345f;
   --hm-rim: rgba(255,255,255,0.22);
 }
 body.day #home { --hm-dim-a: #cdc3b1; --hm-dim-b: #c0b6a3; --hm-rim: rgba(80,50,20,0.3); }
-body.stack #home { margin: auto 0; }
+body.day #home { background: #e8e0d4; border-color: rgba(80,50,20,0.16); box-shadow: 0 4px 24px rgba(80,50,20,0.25); }
 #home :focus-visible { outline: 2px solid #00ccff; outline-offset: 3px; }
 body.day #home :focus-visible { outline-color: #0077aa; }
 
-#home-top { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+#home > #home-nick { position: absolute; top: 14px; left: 14px; z-index: 2; }
 
 #home-hero {
   display: grid; grid-template-columns: 1fr 1fr; align-items: center;
@@ -1242,7 +1248,7 @@ body.day .lb-btn:hover { color: #2c1f0e; }
 body.popup-open { overflow: hidden; }   /* the page behind does not scroll while a popup is open */
 body.day #lb-modal, body.day #share-modal { background: rgba(44,31,14,0.28); }
 
-#lb-close, #share-close {
+#lb-close, #share-close, #home-close {
   position: absolute; top: 10px; right: 10px;
   width: 26px; height: 26px; padding: 0;
   display: grid; place-items: center;
@@ -1254,10 +1260,11 @@ body.day #lb-modal, body.day #share-modal { background: rgba(44,31,14,0.28); }
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
-#lb-close::after, #share-close::after { content: ''; position: absolute; inset: -9px; }   /* bigger touch target than the discreet icon */
-#lb-close:hover, #share-close:hover { background: rgba(255,255,255,0.13); color: #fff; }
-body.day #lb-close, body.day #share-close { background: rgba(80,50,20,0.07); border-color: rgba(80,50,20,0.14); color: rgba(44,31,14,0.6); }
-body.day #lb-close:hover, body.day #share-close:hover { background: rgba(80,50,20,0.14); color: #2c1f0e; }
+#lb-close::after, #share-close::after, #home-close::after { content: ''; position: absolute; inset: -9px; }   /* bigger touch target than the discreet icon */
+#home-close { width: 44px; height: 44px; font-size: 1.05rem; z-index: 2; }
+#lb-close:hover, #share-close:hover, #home-close:hover { background: rgba(255,255,255,0.13); color: #fff; }
+body.day #lb-close, body.day #share-close, body.day #home-close { background: rgba(80,50,20,0.07); border-color: rgba(80,50,20,0.14); color: rgba(44,31,14,0.6); }
+body.day #lb-close:hover, body.day #share-close:hover, body.day #home-close:hover { background: rgba(80,50,20,0.14); color: #2c1f0e; }
 
 /* second level: Easy | Medium | Hard | Daily (the game's own difficulty pills) */
 #sb-levels { display: flex; justify-content: center; gap: 4px; margin-top: 10px; }
@@ -1549,57 +1556,6 @@ body.tablet:not(.side-pad) .note:nth-child(n+6) .season-art, body.tablet:not(.si
 <body class="booting">
 
 <!-- HOME: calendar of daily challenges, opened by 📅 in the game header (Play → today's Daily Challenge) -->
-<div id="home">
-  <div id="home-top">
-    <div class="lang-toggle" role="group" data-i18n-aria="language" aria-label="Language">
-      <button type="button" data-lang="en">EN</button>
-      <button type="button" data-lang="fr">FR</button>
-      <button type="button" data-lang="pl">PL</button>
-    </div>
-    <button type="button" class="icon-btn" id="home-nick" data-i18n-title="nickTitle" title="Your nickname" hidden>👤</button>
-    <button type="button" class="icon-btn theme-toggle" data-i18n-title="theme" data-i18n-aria="theme" title="Toggle theme" aria-label="Toggle theme">☀️</button>
-  </div>
-
-  <div id="home-hero">
-    <div class="home-date">
-      <h2 id="home-title"><span id="home-year"></span><span id="home-month"></span></h2>
-      <p class="home-tag" data-i18n="homeTag">Sudoku · Daily challenge</p>
-      <p id="home-streak"></p>
-    </div>
-    <div id="home-trophy-wrap">
-      <div class="home-halo"></div>
-      <svg id="home-trophy" viewBox="0 0 160 160" aria-hidden="true">
-        <defs>
-          <linearGradient id="hm-fill" gradientUnits="userSpaceOnUse" x1="0" y1="150" x2="0" y2="8">
-            <stop id="hm-f0" offset="0" stop-color="#ff9a00"/>
-            <stop id="hm-f1" offset="0" stop-color="#ffcc00"/>
-            <stop id="hm-f2" offset="0" style="stop-color:var(--hm-dim-a)"/>
-            <stop id="hm-f3" offset="1" style="stop-color:var(--hm-dim-b)"/>
-          </linearGradient>
-        </defs>
-        <g stroke-linejoin="round" stroke-linecap="round">
-          <path d="M44 18h72v20q0 62-36 74q-36-12-36-74V18Z" fill="url(#hm-fill)" style="stroke:var(--hm-rim)" stroke-width="2"/>
-          <path d="M45 30H30c-8 0-12 6-12 12 0 16 12 26 28 28M115 30h15c8 0 12 6 12 12 0 16-12 26-28 28" fill="none" stroke="url(#hm-fill)" stroke-width="9"/>
-          <path d="M72 112h16v30H72z" fill="url(#hm-fill)" style="stroke:var(--hm-rim)" stroke-width="2"/>
-        </g>
-      </svg>
-      <div id="home-count"></div>
-    </div>
-  </div>
-
-  <div id="home-cal-wrap">
-    <button type="button" class="home-arrow prev" id="home-prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15,4 7,12 15,20"/></svg></button>
-    <button type="button" class="home-arrow next" id="home-next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9,4 17,12 9,20"/></svg></button>
-    <div id="home-cal">
-      <ul id="home-weekdays" aria-hidden="true"></ul>
-      <ol id="home-days"></ol>
-      <div id="home-actions"><button type="button" id="home-play"></button></div>
-    </div>
-  </div>
-
-  <a id="home-all" href="landing.html" data-i18n="allGames">All games</a>
-</div>
-
 <div id="layout">
 <div id="container">
   <aside id="install-offer" hidden>
@@ -1732,6 +1688,53 @@ body.tablet:not(.side-pad) .note:nth-child(n+6) .season-art, body.tablet:not(.si
 
 </div>
 
+</div>
+
+<!-- Calendar popup (📅): over the game, so closing it brings the player straight back -->
+<div id="cal-modal" class="modal" hidden>
+<div id="home" role="dialog" aria-modal="true" aria-labelledby="home-title" tabindex="-1">
+  <button type="button" class="icon-btn" id="home-nick" data-i18n-title="nickTitle" title="Your nickname" hidden>👤</button>
+  <button type="button" id="home-close" data-i18n-aria="close" data-i18n-title="close" title="Close" aria-label="Close">&#10005;</button>
+
+  <div id="home-hero">
+    <div class="home-date">
+      <h2 id="home-title"><span id="home-year"></span><span id="home-month"></span></h2>
+      <p class="home-tag" data-i18n="homeTag">Sudoku · Daily challenge</p>
+      <p id="home-streak"></p>
+    </div>
+    <div id="home-trophy-wrap">
+      <div class="home-halo"></div>
+      <svg id="home-trophy" viewBox="0 0 160 160" aria-hidden="true">
+        <defs>
+          <linearGradient id="hm-fill" gradientUnits="userSpaceOnUse" x1="0" y1="150" x2="0" y2="8">
+            <stop id="hm-f0" offset="0" stop-color="#ff9a00"/>
+            <stop id="hm-f1" offset="0" stop-color="#ffcc00"/>
+            <stop id="hm-f2" offset="0" style="stop-color:var(--hm-dim-a)"/>
+            <stop id="hm-f3" offset="1" style="stop-color:var(--hm-dim-b)"/>
+          </linearGradient>
+        </defs>
+        <g stroke-linejoin="round" stroke-linecap="round">
+          <path d="M44 18h72v20q0 62-36 74q-36-12-36-74V18Z" fill="url(#hm-fill)" style="stroke:var(--hm-rim)" stroke-width="2"/>
+          <path d="M45 30H30c-8 0-12 6-12 12 0 16 12 26 28 28M115 30h15c8 0 12 6 12 12 0 16-12 26-28 28" fill="none" stroke="url(#hm-fill)" stroke-width="9"/>
+          <path d="M72 112h16v30H72z" fill="url(#hm-fill)" style="stroke:var(--hm-rim)" stroke-width="2"/>
+        </g>
+      </svg>
+      <div id="home-count"></div>
+    </div>
+  </div>
+
+  <div id="home-cal-wrap">
+    <button type="button" class="home-arrow prev" id="home-prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15,4 7,12 15,20"/></svg></button>
+    <button type="button" class="home-arrow next" id="home-next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9,4 17,12 9,20"/></svg></button>
+    <div id="home-cal">
+      <ul id="home-weekdays" aria-hidden="true"></ul>
+      <ol id="home-days"></ol>
+      <div id="home-actions"><button type="button" id="home-play"></button></div>
+    </div>
+  </div>
+
+  <a id="home-all" href="landing.html" data-i18n="allGames">All games</a>
+</div>
 </div>
 
 <!-- Leaderboard popup: the former side scoreboard, opened by the 🏆 button (or the win screen) -->
@@ -3603,7 +3606,6 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.target instanceof HTMLInputElement) return; // typing a name — don't treat keys as game input
-  if (document.body.classList.contains('home-open')) return;  // calendar screen: the game is hidden
   if (!nickModal.hidden) return;                                // nickname dialog is open
   if (pack === 'letters' && /^[a-i]$/i.test(e.key)) {
     e.preventDefault(); onKeyValue(e.key.toUpperCase().charCodeAt(0) - 64);
@@ -3643,7 +3645,7 @@ function moveSelection(dr, dc) {
 // Phones fit the width, then the height (fitPhoneHeight). Desktop keeps the original size cap.
 // The layout is measured at scale 1, then scaled with CSS zoom (it affects layout, so
 // scrolling works); browsers without zoom fall back to transform.
-// The calendar screen (#home) is scaled the same way while it is the visible one.
+// The calendar popup (#home) has its own scale (fitHome).
 // ══════════════════════════════════════════════════════════════
 const layoutEl = document.getElementById('layout');
 const homeEl   = document.getElementById('home');
@@ -3664,8 +3666,8 @@ function fitScreen() {
   body.classList.toggle('side-pad', tablet && width > height);
   body.classList.remove('fits', 'tight');
   boardWrap.style.zoom = '';
-  [layoutEl, homeEl].forEach(e => { e.style.zoom = e.style.transform = ''; });
-  const el = body.classList.contains('home-open') ? homeEl : layoutEl;
+  const el = layoutEl;
+  el.style.zoom = el.style.transform = '';
   const padding = tablet ? getComputedStyle(body) : null;
   const availableWidth = tablet ? width - 24 - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight) : width - 16;
   const availableHeight = tablet ? height - 24 - parseFloat(padding.paddingTop) - parseFloat(padding.paddingBottom) : height - 32;
@@ -3685,27 +3687,33 @@ function fitScreen() {
   root.setProperty('--fit', s);
   if (hasZoom) el.style.zoom = s;
   else         el.style.transform = 'scale(' + s + ')';
-  if (stacked && hasZoom) fitPhoneHeight(el, s);
+  if (stacked && hasZoom) fitPhoneHeight(el);
+  fitHome();
+}
+
+// Calendar popup: a 480px card scaled down to what the screen can show
+function fitHome() {
+  if (!document.body.classList.contains('home-open')) return;
+  homeEl.style.zoom = homeEl.style.transform = '';
+  const s = Math.min(1, (window.innerWidth - 20) / homeEl.offsetWidth, (window.innerHeight - 24) / homeEl.offsetHeight);
+  if (hasZoom) homeEl.style.zoom = s;
+  else         homeEl.style.transform = 'scale(' + s + ')';
 }
 
 // Phone: the width decides the scale (above); what is still too tall is taken from the grid, so that the buttons keep a size
 // that can be tapped. Only a very short screen also gets its keys on one row, and only an extreme one (split screen) can still scroll.
-function fitPhoneHeight(el, scale) {
+function fitPhoneHeight(el) {
   const body = document.body, pad = getComputedStyle(body);
   const room = window.innerHeight - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom);
   const tall = () => el.getBoundingClientRect().height;
-  if (el === homeEl) {
-    if (tall() > room) el.style.zoom = Math.max(0.5, scale * room / tall());
-  } else {
-    const shrinkGrid = () => {
-      boardWrap.style.zoom = '';
-      const over = tall() - room, grid = boardWrap.getBoundingClientRect().height;
-      const k = over > 0 ? (grid - over - 1) / grid : 1;
-      if (k < 1) boardWrap.style.zoom = Math.max(0.55, k);
-      return k;
-    };
-    if (shrinkGrid() < 0.82) { body.classList.add('tight'); shrinkGrid(); }
-  }
+  const shrinkGrid = () => {
+    boardWrap.style.zoom = '';
+    const over = tall() - room, grid = boardWrap.getBoundingClientRect().height;
+    const k = over > 0 ? (grid - over - 1) / grid : 1;
+    if (k < 1) boardWrap.style.zoom = Math.max(0.55, k);
+    return k;
+  };
+  if (shrinkGrid() < 0.82) { body.classList.add('tight'); shrinkGrid(); }
   const fits = tall() <= room + 1;
   body.classList.toggle('fits', fits);
   if (fits && window.scrollY > 0) window.scrollTo(0, 0);
@@ -3937,17 +3945,18 @@ function shiftHomeMonth(delta) {
 }
 
 function showHome() {
+  if (!calModal.hidden) return;
   stopTimer();   // pause: timerStarted stays true so showGame() can resume
   resetHomeMonth();
   document.body.classList.add('home-open');
+  showPopup(calModal, homeEl);
   renderHome(true);
-  fitScreen();
-  window.scrollTo(0, 0);
+  fitHome();
 }
 
 function showGame() {
   document.body.classList.remove('home-open');
-  fitScreen();
+  if (!calModal.hidden) hidePopup(calModal);
   if (timerStarted && !gameOver && !won && !timerIv && !paused) runTimer();   // back from the calendar
 }
 
@@ -3961,6 +3970,7 @@ homePlayEl.addEventListener('click', playFromHome);
 homePrevEl.addEventListener('click', () => shiftHomeMonth(-1));
 homeNextEl.addEventListener('click', () => shiftHomeMonth(1));
 document.getElementById('home-btn').addEventListener('click', showHome);
+document.getElementById('home-close').addEventListener('click', showGame);
 
 // ══════════════════════════════════════════════════════════════
 // WORLDWIDE LEADERBOARD — interface
@@ -3987,7 +3997,8 @@ const shareWaEl   = document.getElementById('share-wa');
 const shareCopyBtn = document.getElementById('share-copy');
 const shareStatusEl = document.getElementById('share-status');
 const shareManualEl = document.getElementById('share-manual');
-const popups = [[lbModal, () => closeLb()], [shareModal, () => closeShare()]];   // [popup, how to close it]
+const calModal = document.getElementById('cal-modal');
+const popups = [[lbModal, () => closeLb()], [shareModal, () => closeShare()], [calModal, () => showGame()]];   // [popup, how to close it], the topmost first
 
 let sbTab = localStorage.getItem('sudoku-sb-tab') === 'local' ? 'local' : 'world';
 let olUnsub = null;       // stops the live listener
@@ -4151,7 +4162,8 @@ olNickBtn.addEventListener('click', () => openNick(false));
 homeNickBtn.addEventListener('click', () => openNick(false));
 
 // ── popups (leaderboard, share): open / close ──
-// Opening or closing a popup only shows or hides a card: the game behind is not touched (the timer keeps running).
+// Opening or closing a popup only shows or hides a card: the game behind is not touched (the timer keeps running,
+// except under the calendar, which hides the grid and stops the clock).
 const popupOpeners = new Map();   // popup → the element that had the focus (gets it back when the popup closes)
 
 function showPopup(modal, card) {
@@ -4159,21 +4171,40 @@ function showPopup(modal, card) {
   modal.hidden = false;
   document.body.classList.add('popup-open');
   card.focus({ preventScroll: true });
+  syncBack();
 }
 
 function hidePopup(modal) {
   modal.hidden = true;
-  document.body.classList.remove('popup-open');
+  document.body.classList.toggle('popup-open', popups.some(([m]) => !m.hidden));   // the calendar may still be open under it
   const opener = popupOpeners.get(modal);
   popupOpeners.delete(modal);
   if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+  syncBack();
 }
+
+// The phone's Back button closes the open popup instead of leaving the game: one extra history entry exists while a popup is open
+let backEntry = false, removingEntry = false;
+function syncBack() {
+  if (removingEntry || !window.history || !history.pushState) return;   // when removing, popstate calls this again
+  const open = popups.some(([m]) => !m.hidden);
+  if (open && !backEntry) { history.pushState({ popup: true }, ''); backEntry = true; }
+  else if (!open && backEntry) { backEntry = false; removingEntry = true; history.back(); }
+}
+window.addEventListener('popstate', () => {
+  if (removingEntry) { removingEntry = false; syncBack(); return; }
+  backEntry = false;
+  const top = popups.find(([m]) => !m.hidden);
+  if (!nickModal.hidden) closeNick();
+  else if (top) top[1]();
+  syncBack();
+});
 
 // Closing is easy: a click outside the card, or on any passive spot inside it, closes the popup.
 // Never closing by accident: buttons, links, tabs, the difficulty pills and a list that scrolls keep it open, and a click
 // only counts when the press ALSO started on a closable spot without dragging (scrollbar drags, touch scrolling and text
 // selection end in a "click" on some ancestor, which must not close anything).
-const POPUP_KEEP_OPEN = 'button, a, input, select, textarea, label, [role="tab"], [role="tablist"], #ol-foot, #share-btns';
+const POPUP_KEEP_OPEN = 'button, a, input, select, textarea, label, [role="tab"], [role="tablist"], #ol-foot, #share-btns, #home-cal';
 function bindPopupClose(modal, card, close, scroller) {
   const closeSpot = el => {
     if (!(el instanceof Element) || !el.isConnected || el.closest(POPUP_KEEP_OPEN)) return false;
@@ -4234,6 +4265,7 @@ function closeLb() {
   syncOnline();                // off screen: stop listening (saves Firestore reads)
 }
 
+bindPopupClose(calModal, homeEl, showGame);
 bindPopupClose(lbModal, scoreboardEl, () => closeLb(), lbScrollEl);
 document.getElementById('lb-open').addEventListener('click', () => openLb());
 document.getElementById('lb-close').addEventListener('click', closeLb);
