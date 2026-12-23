@@ -5,24 +5,26 @@
 (() => {
   const { name, hub } = document.currentScript.dataset, key = 'icon-' + name;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), phone = ios || /Android/i.test(navigator.userAgent);
-  const app = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+  const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
   const read = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   const lang = () => [read('sudoku-lang'), (navigator.language || '').slice(0, 2)].find(l => TEXT[l]) || 'en';
   const TEXT = {
-    en: { ask: 'Put the icon on your phone?', yes: 'Add', no: 'Later', ok: 'OK', android: ['Tap ⋮ at the top right', 'If you see “Open in Chrome”, tap it, then tap ⋮ again', 'Tap “Add to Home screen”'], ios: ['Open this page in Safari', 'Tap the Share button', 'Choose “Add to Home Screen”'] },
-    fr: { ask: 'Mettre l’icône sur votre téléphone' + '\u00a0?', yes: 'Ajouter', no: 'Plus tard', ok: 'OK', android: ['Touchez ⋮ en haut à droite', 'Si vous voyez « Ouvrir dans Chrome », touchez-le, puis touchez encore ⋮', 'Touchez « Ajouter à l’écran d’accueil »'], ios: ['Ouvrez cette page dans Safari', 'Touchez le bouton Partager', 'Choisissez « Sur l’écran d’accueil »'] },
-    pl: { ask: 'Dodać ikonę na telefon?', yes: 'Dodaj', no: 'Później', ok: 'OK', android: ['Dotknij ⋮ w prawym górnym rogu', 'Jeśli widzisz „Otwórz w Chrome”, dotknij, a potem znów ⋮', 'Dotknij „Dodaj do ekranu głównego”'], ios: ['Otwórz tę stronę w Safari', 'Dotknij przycisku Udostępnij', 'Wybierz „Do ekranu początkowego”'] },
+    en: { ask: 'Put the icon on your phone?', yes: 'Add', no: 'Later', ok: 'OK', already: '✓ This icon is already on your phone', done: ['To add the icon of a game, open the game from here', 'Tap “Add” on its card'], android: ['Tap ⋮ at the top right', 'If you see “Open in Chrome”, tap it, then tap ⋮ again', 'Tap “Add to Home screen”'], ios: ['Open this page in Safari', 'Tap the Share button', 'Choose “Add to Home Screen”'] },
+    fr: { ask: 'Mettre l’icône sur votre téléphone' + '\u00a0?', yes: 'Ajouter', no: 'Plus tard', ok: 'OK', already: '✓ Cette icône est déjà sur votre téléphone', done: ['Pour ajouter l’icône d’un jeu, ouvrez ce jeu ici', 'Touchez « Ajouter » sur sa carte'], android: ['Touchez ⋮ en haut à droite', 'Si vous voyez « Ouvrir dans Chrome », touchez-le, puis touchez encore ⋮', 'Touchez « Ajouter à l’écran d’accueil »'], ios: ['Ouvrez cette page dans Safari', 'Touchez le bouton Partager', 'Choisissez « Sur l’écran d’accueil »'] },
+    pl: { ask: 'Dodać ikonę na telefon?', yes: 'Dodaj', no: 'Później', ok: 'OK', already: '✓ Ta ikona jest już na telefonie', done: ['Aby dodać ikonę gry, otwórz ją stąd', 'Dotknij „Dodaj” na jej karcie'], android: ['Dotknij ⋮ w prawym górnym rogu', 'Jeśli widzisz „Otwórz w Chrome”, dotknij, a potem znów ⋮', 'Dotknij „Dodaj do ekranu głównego”'], ios: ['Otwórz tę stronę w Safari', 'Dotknij przycisku Udostępnij', 'Wybierz „Do ekranu początkowego”'] },
   };
   let prompt = null, card = null;
   const hide = () => { card?.remove(); card = null; };
   const save = v => { try { if (v) localStorage.setItem(key, v); else localStorage.removeItem(key); } catch (_) { /* storage blocked */ } };
-  const added = () => app || read(key) === 'added';
-  const button = () => { const b = document.getElementById('add-icon'); if (b) b.hidden = !phone || added(); };
+  // Opened from its own icon: this page is an app of its own. (Reached from another page of the site, it only runs inside that page's app.)
+  if (standalone && !document.referrer.startsWith(new URL('./', location).href)) save('added');
+  const added = () => read(key) === 'added';
+  const button = () => { const b = document.getElementById('add-icon'); if (b) b.hidden = !phone; };
   // closed by the player, whatever the way: later, OK, or a touch elsewhere
   const close = () => { hide(); if (hub !== undefined && !added()) save(String(Date.now())); };
 
   function show(asked) {
-    if (card || added() || (asked !== true && hub !== undefined && Date.now() - (+read(key) || 0) < 600000)) return;
+    if (card || (added() && asked !== true) || (asked !== true && hub !== undefined && Date.now() - (+read(key) || 0) < 600000)) return;
     const t = TEXT[lang()];
     card = document.createElement('div');
     card.setAttribute('role', 'dialog');
@@ -39,12 +41,13 @@
     yes.onclick = () => { if (!prompt) return steps(t); const p = prompt; prompt = null; hide(); p.prompt(); };
     no.onclick = close;
     document.body.append(card);
+    if (added()) steps(t, t.done);
   }
-  function steps(t) {
+  function steps(t, list = t[ios ? 'ios' : 'android']) {
     card.style.display = 'block';
     card.innerHTML = '<b style="display:block;font-size:17px;margin:2px 4px 10px"></b><ol style="margin:0 0 14px;padding-left:28px;display:grid;gap:9px;font-size:16px"></ol><button type="button" style="width:100%;min-height:46px;border:0;border-radius:12px;background:linear-gradient(135deg,#7700ff,#ff00aa);color:#fff;font:800 16px system-ui;cursor:pointer"></button>';
-    card.querySelector('b').textContent = name;
-    card.querySelector('ol').append(...t[ios ? 'ios' : 'android'].map(s => { const li = document.createElement('li'); li.textContent = s; return li; }));
+    card.querySelector('b').textContent = list === t.done ? t.already : name;
+    card.querySelector('ol').append(...list.map(s => { const li = document.createElement('li'); li.textContent = s; return li; }));
     const ok = card.querySelector('button');
     ok.textContent = t.ok;
     ok.onclick = close;

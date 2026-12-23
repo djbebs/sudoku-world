@@ -4518,7 +4518,8 @@ let installPrompt = null;
 let installChoice = localStorage.getItem(offerKey);
 
 function syncInstall() {
-  const launched = appDisplay.matches || navigator.standalone === true;
+  // reached from another page of the site, Sudoku may be running inside that page's app: that is not its own icon
+  const launched = (appDisplay.matches || navigator.standalone === true) && !String(document.referrer || '').startsWith(new URL('./', location.href).href);
   if (launched && installChoice !== 'installed') {
     try { localStorage.setItem(offerKey, 'installed'); } catch (_) {}
     installChoice = 'installed';
