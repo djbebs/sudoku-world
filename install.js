@@ -39,22 +39,28 @@ const splashTime = (() => {
 
 // install.js — "Add the icon" card of the landing page and of each game (Sudoku has its own, in sudoku.html).
 // It comes back each time a page is opened, until the icon is added. Where the browser gives no direct button (small window inside
-// another app, iPhone…), "Add" explains the steps. The landing page (data-hub) is opened again after every game, so there the card
+// another app, iPhone…), "Add" goes to Chrome, waits for the button, or explains the steps. The landing page (data-hub) is opened again after every game, so there the card
 // rests for 10 minutes once it was closed; its small button (#add-icon) brings it back at any time.
 (() => {
   if (inHub) return;
   const { name, hub } = document.currentScript.dataset, key = 'icon-' + name;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), phone = ios || /Android/i.test(navigator.userAgent);
+  // Samsung Internet (since version 27), Firefox and the small windows inside other apps never give the direct button: Chrome does.
+  // Chrome itself gives it only after one touch and about 30 seconds on the site.
+  const android = phone && !ios, never = android && /SamsungBrowser|Firefox|; wv\)|FBAN|FBAV|Instagram/.test(navigator.userAgent);
+  const sent = new URLSearchParams(location.search).has('add'), inApp = document.referrer.startsWith('android-app:');
+  const safari = ios && !/CriOS|FxiOS|EdgiOS|GSA|FBAN|FBAV|Instagram/.test(navigator.userAgent);
+  const samsung = /SamsungBrowser/.test(navigator.userAgent);
   const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
   const read = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   const lang = () => [read('sudoku-lang'), (navigator.language || '').slice(0, 2)].find(l => TEXT[l]) || 'en';
   const TEXT = {
-    en: { ask: 'Put the icon on your phone?', yes: 'Add', no: 'Later', ok: 'OK', already: '✓ This icon is already on your phone', done: ['To add the icon of a game, tap it below', 'Then tap “Add”'], android: ['Tap ⋮ at the top right', 'If you see “Open in Chrome”, tap it, then tap ⋮ again', 'Tap “Add to Home screen”'], ios: ['Open this page in Safari', 'Tap the Share button', 'Choose “Add to Home Screen”'] },
-    fr: { ask: 'Mettre l’icône sur votre téléphone' + '\u00a0?', yes: 'Ajouter', no: 'Plus tard', ok: 'OK', already: '✓ Cette icône est déjà sur votre téléphone', done: ['Pour ajouter l’icône d’un jeu, touchez-la ci-dessous', 'Puis touchez « Ajouter »'], android: ['Touchez ⋮ en haut à droite', 'Si vous voyez « Ouvrir dans Chrome », touchez-le, puis touchez encore ⋮', 'Touchez « Ajouter à l’écran d’accueil »'], ios: ['Ouvrez cette page dans Safari', 'Touchez le bouton Partager', 'Choisissez « Sur l’écran d’accueil »'] },
-    pl: { ask: 'Dodać ikonę na telefon?', yes: 'Dodaj', no: 'Później', ok: 'OK', already: '✓ Ta ikona jest już na telefonie', done: ['Aby dodać ikonę gry, dotknij jej poniżej', 'Potem dotknij „Dodaj”'], android: ['Dotknij ⋮ w prawym górnym rogu', 'Jeśli widzisz „Otwórz w Chrome”, dotknij, a potem znów ⋮', 'Dotknij „Dodaj do ekranu głównego”'], ios: ['Otwórz tę stronę w Safari', 'Dotknij przycisku Udostępnij', 'Wybierz „Do ekranu początkowego”'] },
+    en: { ask: 'Put the icon on your phone?', yes: 'Add', install: 'Install', wait: 'Getting ready… a few seconds', no: 'Later', ok: 'OK', already: '✓ This icon is already on your phone', done: ['To add the icon of a game, tap it below', 'Then tap “Add”'], android: ['Tap ⋮ at the top right', 'If you see “Open in Chrome”, tap it, then tap ⋮ again', 'Tap “Add to Home screen”'], samsung: ['Tap ≡ at the bottom right', 'Tap “Add to” or “Add page to”', 'Choose “Home screen”'], ios: ['Open this page in Safari', 'Tap the Share button', 'Choose “Add to Home Screen”'] },
+    fr: { ask: 'Mettre l’icône sur votre téléphone' + '\u00a0?', yes: 'Ajouter', install: 'Installer', wait: 'Préparation… quelques secondes', no: 'Plus tard', ok: 'OK', already: '✓ Cette icône est déjà sur votre téléphone', done: ['Pour ajouter l’icône d’un jeu, touchez-la ci-dessous', 'Puis touchez « Ajouter »'], android: ['Touchez ⋮ en haut à droite', 'Si vous voyez « Ouvrir dans Chrome », touchez-le, puis touchez encore ⋮', 'Touchez « Ajouter à l’écran d’accueil »'], samsung: ['Touchez ≡ en bas à droite', 'Touchez « Ajouter à » ou « Ajouter page à »', 'Choisissez « Écran d’accueil »'], ios: ['Ouvrez cette page dans Safari', 'Touchez le bouton Partager', 'Choisissez « Sur l’écran d’accueil »'] },
+    pl: { ask: 'Dodać ikonę na telefon?', yes: 'Dodaj', install: 'Zainstaluj', wait: 'Przygotowuję… kilka sekund', no: 'Później', ok: 'OK', already: '✓ Ta ikona jest już na telefonie', done: ['Aby dodać ikonę gry, dotknij jej poniżej', 'Potem dotknij „Dodaj”'], android: ['Dotknij ⋮ w prawym górnym rogu', 'Jeśli widzisz „Otwórz w Chrome”, dotknij, a potem znów ⋮', 'Dotknij „Dodaj do ekranu głównego”'], samsung: ['Dotknij ≡ w prawym dolnym rogu', 'Dotknij „Dodaj do” lub „Dodaj stronę do”', 'Wybierz „Ekran główny”'], ios: ['Otwórz tę stronę w Safari', 'Dotknij przycisku Udostępnij', 'Wybierz „Do ekranu początkowego”'] },
   };
-  let prompt = null, card = null;
-  const hide = () => { card?.remove(); card = null; };
+  let prompt = null, card = null, waiting = 0;
+  const hide = () => { clearInterval(waiting); waiting = 0; card?.remove(); card = null; };
   const save = v => { try { if (v) localStorage.setItem(key, v); else localStorage.removeItem(key); } catch (_) { /* storage blocked */ } };
   // Opened from its own icon: this page is an app of its own. (Reached from another page of the site, it only runs inside that page's app.)
   if (standalone && !document.referrer.startsWith(new URL('./', location).href)) save('added');
@@ -63,8 +69,29 @@ const splashTime = (() => {
   // closed by the player, whatever the way: later, OK, or a touch elsewhere
   const close = () => { hide(); if (hub !== undefined && !added()) save(String(Date.now())); };
 
+  function install() { const p = prompt; prompt = null; hide(); p.prompt(); }
+  // the same page in Chrome, where the direct button exists
+  function toChrome(t) {
+    const here = card;
+    location.href = 'intent://' + location.host + location.pathname + '?add=1#Intent;scheme=https;action=android.intent.action.VIEW;package=com.android.chrome;end';
+    setTimeout(() => { if (card === here && here && !document.hidden) never ? steps(t) : wait(t); }, 2000);   // still here: no Chrome on this phone
+  }
+  function wait(t) {
+    if (waiting || !card) return;
+    const yes = card.querySelector('button'), end = Math.max(performance.now() + 8000, 36000);
+    card.querySelector('span').textContent = t.wait;
+    yes.disabled = true; yes.style.opacity = .55; yes.textContent = '…';
+    waiting = setInterval(() => {
+      if (prompt) {
+        clearInterval(waiting); waiting = 0;
+        if (navigator.userActivation?.isActive) return install();
+        yes.disabled = false; yes.style.opacity = 1; yes.textContent = t.install; card.querySelector('span').textContent = t.ask;
+      } else if (performance.now() > end) { clearInterval(waiting); waiting = 0; steps(t); }
+      else yes.textContent = Math.ceil((end - performance.now()) / 1000) + ' s';
+    }, 250);
+  }
   function show(asked) {
-    if (card || (hub !== undefined && location.hash.length > 1) || (added() && asked !== true) || (asked !== true && hub !== undefined && Date.now() - (+read(key) || 0) < 600000)) return;
+    if (card || (hub !== undefined && location.hash.length > 1) || (added() && asked !== true) || (!asked && hub !== undefined && Date.now() - (+read(key) || 0) < 600000)) return;
     const t = TEXT[lang()];
     card = document.createElement('div');
     card.setAttribute('role', 'dialog');
@@ -78,7 +105,7 @@ const splashTime = (() => {
     const [yes, no] = card.querySelectorAll('button');
     yes.textContent = t.yes;
     no.textContent = t.no;
-    yes.onclick = () => { if (!prompt) return steps(t); const p = prompt; prompt = null; hide(); p.prompt(); };
+    yes.onclick = () => prompt ? install() : !android ? steps(t) : (never || inApp) && !sent ? toChrome(t) : never ? steps(t) : wait(t);
     no.onclick = close;
     document.body.append(card);
     if (added()) steps(t, t.done);
@@ -91,7 +118,7 @@ const splashTime = (() => {
       if (added()) card.insertBefore(row, card.querySelector('button')); else card.append(row);
     }
   }
-  function steps(t, list = t[ios ? 'ios' : 'android']) {
+  function steps(t, list = ios ? (safari ? t.ios.slice(1) : t.ios) : samsung ? t.samsung : t.android) {
     card.style.display = 'block';
     card.innerHTML = '<b style="display:block;font-size:17px;margin:2px 4px 10px"></b><ol style="margin:0 0 14px;padding-left:28px;display:grid;gap:9px;font-size:16px"></ol><button type="button" style="width:100%;min-height:46px;border:0;border-radius:12px;background:linear-gradient(135deg,#7700ff,#ff00aa);color:#fff;font:800 16px system-ui;cursor:pointer"></button>';
     card.querySelector('b').textContent = list === t.done ? t.already : name;
@@ -100,7 +127,7 @@ const splashTime = (() => {
     ok.textContent = t.ok;
     ok.onclick = close;
   }
-  const begin = () => { button(); if (phone) setTimeout(show, Math.max(900, splashTime + 600 - performance.now())); };
+  const begin = () => { button(); if (phone) setTimeout(() => show(sent && !added() ? 'sent' : undefined), Math.max(900, splashTime + 600 - performance.now())); };
   addEventListener('load', begin);
   addEventListener('pageshow', e => { if (e.persisted) begin(); });   // back to a page the browser kept
   addEventListener('beforeinstallprompt', e => {
