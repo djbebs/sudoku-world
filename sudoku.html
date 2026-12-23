@@ -1036,6 +1036,21 @@ body.day #home-weekdays { color: rgba(44,31,14,0.65); background: rgba(119,0,255
   font: inherit; font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums;
   color: rgba(255,255,255,0.55);
 }
+/* Daily won: the star jumps from the win card to the calendar (flyStar), waits on the 📅 button, then springs on its day */
+.fly-star, .fly-spark { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; }
+.fly-star { width: 76px; height: 76px; margin: -38px 0 0 -38px; }
+.fly-star i { display: block; width: 100%; height: 100%; }
+.fly-star svg { display: block; width: 100%; height: 100%; overflow: visible; fill: #ffcc00; stroke: #ff9a00; stroke-width: 1.3; stroke-linejoin: round; }
+.fly-spark { z-index: 59; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #ffe27a; }
+#home-btn { position: relative; }
+#home-btn .cal-star { position: absolute; right: -3px; top: -5px; width: 21px; height: 21px; pointer-events: none; }
+#home-btn .cal-star svg { display: block; width: 100%; height: 100%; overflow: visible; fill: #ffcc00; stroke: #7a3d00; stroke-width: 1.6; stroke-linejoin: round; }
+body.stack #home-btn .cal-star { width: calc(21 * var(--u)); height: calc(21 * var(--u)); top: calc(-5 * var(--u)); right: calc(-3 * var(--u)); }
+#home-days .hm-day.fresh svg { animation: squash 1s .45s both; }
+@keyframes squash {
+  0% { transform: scale(0); } 22% { transform: scale(1.7, .75); } 38% { transform: scale(.8, 1.5); }
+  54% { transform: scale(1.25, .85); } 70% { transform: scale(.93, 1.1); } 85% { transform: scale(1.04, .97); } 100% { transform: none; }
+}
 #home-days.enter .hm-day { animation: tpop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(var(--i) * 14ms); }
 .hm-day.future { color: rgba(255,255,255,0.28); }
 .hm-day.done {
@@ -2870,6 +2885,64 @@ function doWin() {
   showWin();
 }
 
+// ── The star of the Daily: squash and stretch, from the win card to the 📅 button ──
+let freshStar = false;   // the star is waiting on the 📅 button: it springs on its day when the calendar opens
+function flyStar() {
+  const btn = document.getElementById('home-btn');
+  const land = () => {
+    freshStar = true;
+    if (!btn.querySelector('.cal-star')) btn.insertAdjacentHTML('beforeend', '<span class="cal-star" aria-hidden="true">' + STAR_SVG + '</span>');
+  };
+  if (!btn.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { land(); return Promise.resolve(); }
+  const a = document.getElementById('ov-title').getBoundingClientRect(), b = btn.getBoundingClientRect();
+  const A = { x: a.left + a.width / 2, y: a.top - 40 }, B = { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+  const C = { x: (A.x + B.x) / 2 + 30, y: Math.max(8, B.y - 105) };                     // top of the jump
+  const at = k => ({ x: (1-k)*(1-k)*A.x + 2*k*(1-k)*C.x + k*k*B.x, y: (1-k)*(1-k)*A.y + 2*k*(1-k)*C.y + k*k*B.y });
+  const POP = 200, UP = 1150, FLY = 620, LAND = UP + FLY, END = LAND + 620;
+  const star = document.createElement('div');
+  star.className = 'fly-star';
+  star.setAttribute('aria-hidden', 'true');
+  star.innerHTML = '<i>' + STAR_SVG + '</i>';
+  document.body.appendChild(star);
+  const move = q => 'translate(' + q.x + 'px,' + q.y + 'px)';
+
+  // 1. the path: still on the card, then a curved jump (slow at the top, fast at the end), getting smaller
+  const path = [{ transform: move(A), offset: 0 }, { transform: move(A), offset: UP / END }];
+  for (let i = 1; i <= 16; i++) path.push({ transform: move(at(Math.pow(i / 16, 1.35))) + ' scale(' + (1 - .55 * i / 16) + ')', offset: (UP + FLY * i / 16) / END });
+  path.push({ transform: move(B) + ' scale(.45)', offset: 1 });
+  star.animate(path, { duration: END, fill: 'both' });
+
+  // 2. the body: it keeps its volume, so wide means low and thin means tall; in the air it stretches along the path
+  const body = [], pose = (ms, x, y, dy = 0, turn = 0) => body.push({ offset: ms / END, easing: 'ease-in-out', transform: 'translateY(' + dy + 'px) rotate(' + turn + 'deg) scale(' + x + ',' + y + ')' });
+  pose(0, 0, 0); pose(POP, .7, 1.45, -16, -14); pose(330, 1.4, .66, 12); pose(460, .86, 1.2, -9, 8); pose(590, 1.1, .92, 3); pose(710, 1, 1);
+  pose(800, 1, 1); pose(1010, 1.5, .55, 18); pose(UP, .62, 1.55, -10);
+  for (let i = 2; i <= 15; i++) {
+    const k = Math.pow(i / 16, 1.35), p = at(k - .02), q = at(Math.min(1, k + .02));
+    const deg = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI, pull = 1.18 + .4 * Math.abs(i / 8 - 1);
+    body.push({ offset: (UP + FLY * i / 16) / END, transform: 'rotate(' + deg + 'deg) scale(' + pull + ',' + 1 / pull + ') rotate(' + -deg + 'deg)' });
+  }
+  pose(LAND, 1.9, .5, 8); pose(LAND + 130, .66, 1.6, -26); pose(LAND + 260, 1.35, .72, 5); pose(LAND + 380, .9, 1.14, -6); pose(LAND + 490, 1.06, .95); pose(END, 1, 1);
+  const last = star.firstChild.animate(body, { duration: END, fill: 'both' });
+
+  // 3. the 📅 button takes the hit, and small sparks follow the jump and the landing
+  btn.animate([
+    { transform: 'none' }, { transform: 'translateY(3px) scale(1.22,.68)', offset: .16 }, { transform: 'translateY(-4px) scale(.84,1.26)', offset: .36 },
+    { transform: 'scale(1.1,.9)', offset: .56 }, { transform: 'scale(.96,1.05)', offset: .76 }, { transform: 'none' },
+  ], { delay: LAND, duration: 620, easing: 'ease-in-out' });
+  const spark = (from, dx, dy, delay, ms) => {
+    const e = document.createElement('div');
+    e.className = 'fly-spark';
+    document.body.appendChild(e);
+    const fade = e.animate([{ opacity: 1, transform: move(from) + ' scale(1)' }, { opacity: 0, transform: move({ x: from.x + dx, y: from.y + dy }) + ' scale(.2)' }], { delay, duration: ms, easing: 'ease-out', fill: 'forwards' });
+    e.style.opacity = 0;   // until its turn
+    fade.onfinish = () => e.remove();
+  };
+  for (let i = 1; i < 9; i++) spark(at(Math.pow(i / 9, 1.35)), i % 2 ? 12 : -12, 20, UP + FLY * i / 9, 420);
+  for (let i = 0; i < 8; i++) spark(B, Math.cos(i * Math.PI / 4) * 40, Math.sin(i * Math.PI / 4) * 34, LAND, 460);
+  setTimeout(() => buzz(16), LAND);
+  return last.finished.catch(() => {}).then(() => { star.remove(); land(); });
+}
+
 // A past Daily finished: only remembered on this device, for the calendar. Nothing is ranked or counted.
 function finishLate() {
   const key = 'sudoku-late-' + lateDay;
@@ -2885,11 +2958,14 @@ function showWin() {
     if (!won) return;   // a new game was started during the delay
     overlay.classList.add('on', 'win');
     renderOverlay();
-    if (pendingScore) {
-      ovName.value = localStorage.getItem('sudoku-player-name') || '';
+    const askName = () => {
+      if (!won || !pendingScore || typing()) return;
       ovName.focus();
       if (!isTouch) ovName.select();
-    }
+    };
+    if (pendingScore) ovName.value = localStorage.getItem('sudoku-player-name') || '';
+    if (ovInfo.share && ovInfo.share.day && !ovInfo.late) flyStar().then(askName);   // the keyboard waits for the star to land
+    else askName();
     playWin();
     buzz([40, 60, 40, 60, 160]);
   }, 350);
@@ -3945,6 +4021,11 @@ function showHome() {
   document.body.classList.add('home-open');
   showPopup(calModal, homeEl);
   renderHome(true);
+  if (freshStar) {
+    freshStar = false;
+    document.querySelector('#home-btn .cal-star')?.remove();
+    homeDaysEl.querySelector('.hm-day.today.done')?.classList.add('fresh');
+  }
   fitHome();
 }
 
