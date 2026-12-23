@@ -22,28 +22,30 @@
 /* The board; everything else is in games.css */
 .ttt #board { display: block; padding: 0; cursor: pointer; }
 .ttt #board::after { display: none; }
-.ttt { --x: #ff5aa9; --o: #ffffff; --bar: rgba(255,255,255,0.38); }
-body.day .ttt { --x: #d8126f; --o: #2f4fc4; --bar: rgba(44,31,14,0.45); }
-#ttt { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the neon look of the first version: blue X, pink O, lines that fade at both ends */
+#ttt { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 #ttt path, #ttt circle { fill: none; stroke-linecap: round; }
-.bars { stroke: var(--bar); stroke-width: 2.6; }
+.bars { stroke-width: 0.7; filter: drop-shadow(0 0 1.2px rgba(160,60,255,0.9)); }
 .spot { position: absolute; width: 31%; height: 31%; padding: 0; border: 0; border-radius: 16px; background: none; cursor: pointer; }
 .spot:focus-visible { outline: 3px solid #00ccff; outline-offset: -4px; }
-@media (hover: hover) { .spot:not(:disabled):hover { background: rgba(127,90,255,0.16); } }
+@media (hover: hover) { .spot:not(:disabled):hover { background: rgba(119,0,255,0.12); } }
 .spot:disabled { cursor: default; }
 .mark { transform-box: fill-box; transform-origin: center; }
-.mark.x { stroke: var(--x); stroke-width: 7.5; } .mark.o { stroke: var(--o); stroke-width: 6.5; }
-.mark.in { animation: drop 0.42s both; }
-@keyframes drop { 0% { transform: translateY(-14px) scale(.8, 1.3); opacity: 0; } 40% { transform: scale(1.3, .62); opacity: 1; } 65% { transform: scale(.87, 1.2); } 84% { transform: scale(1.07, .94); } 100% { transform: none; } }
-.mark.hop { animation: hop 0.7s both; }
-@keyframes hop { 30% { transform: translateY(-3px) scale(1.35) rotate(12deg); } 60% { transform: scale(.9) rotate(-6deg); } 100% { transform: scale(1.06); } }
-.mark.dim { opacity: 0.28; transition: opacity 0.3s; }
-.line { stroke: #ffd92e; stroke-width: 3.4; stroke-dasharray: 100 200; animation: line 0.35s 0.25s ease-in both; }
-body.day .line { stroke: #e08a00; }
+.mark.x { stroke: url(#neon-x); stroke-width: 2.3; filter: drop-shadow(0 0 1.6px rgba(0,204,255,0.95)) drop-shadow(0 0 4.5px rgba(0,204,255,0.6)); }
+.mark.o { stroke: #ff00aa; stroke-width: 2.1; filter: drop-shadow(0 0 1.6px rgba(255,0,170,0.95)) drop-shadow(0 0 4.5px rgba(255,0,170,0.6)); }
+.mark.in { animation: pop-in 0.28s cubic-bezier(0.34,1.56,0.64,1) both; }
+@keyframes pop-in { from { transform: scale(0) rotate(-15deg); opacity: 0; } }
+.mark.hop { animation: pulse 0.8s ease-in-out 2; }
+@keyframes pulse { 50% { opacity: 0.55; transform: scale(1.12); } }
+.mark.dim { opacity: 0.32; transition: opacity 0.3s; }
+.line { stroke: url(#neon-line); stroke-width: 1.7; stroke-dasharray: 100 200; filter: drop-shadow(0 0 1.6px rgba(119,0,255,0.9)) drop-shadow(0 0 5px rgba(255,0,170,0.5)); animation: line 0.35s 0.2s ease-in both; }
 @keyframes line { from { stroke-dashoffset: 101; } to { stroke-dashoffset: 0; } }
+#board.shake { animation: board-shake 0.45s ease; }
+@keyframes board-shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+body.day .mark, body.day .bars, body.day .line { filter: none; } body.day .mark { stroke-width: 3; }
 #say { display: grid; place-items: center; flex: 1; min-height: max(46px, calc(44px / var(--fit))); border: 1px solid var(--edge); border-radius: 10px; background: var(--wash); color: var(--ink); font-size: max(1rem, calc(15px / var(--fit))); font-weight: 800; }
 #say.good { color: var(--accent); }
-@media (prefers-reduced-motion: reduce) { .mark, .line { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .mark, .line, #board.shake { animation: none !important; } }
 </style>
 </head>
 <body class="booting">
@@ -63,7 +65,7 @@ const WORDS = {
 const ROWS = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 const MID = [17.5, 50, 82.5];   // centre of each row and column, on a 100 x 100 board
 
-boardEl.innerHTML = `<svg id="ttt" viewBox="0 0 100 100" aria-hidden="true"><path class="bars" d="M33.500 5V95M66.500 5V95M5 33.500H95M5 66.500H95"/><g id="marks"></g></svg>`
+boardEl.innerHTML = `<svg id="ttt" viewBox="0 0 100 100" aria-hidden="true"><defs>${[['h', 'x2="100" y2="0"'], ['v', 'x2="0" y2="100"']].map(([k, to]) => `<linearGradient id="neon-${k}" gradientUnits="userSpaceOnUse" x1="0" y1="0" ${to}><stop stop-color="#ff2244" stop-opacity="0"/><stop offset=".25" stop-color="${k === 'h' ? '#ff2266' : '#ff6600'}"/><stop offset=".72" stop-color="#8a2bff"/><stop offset="1" stop-color="#ff00aa" stop-opacity="0"/></linearGradient>`).join('')}<linearGradient id="neon-x" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100"><stop stop-color="#00dcff"/><stop offset="1" stop-color="#0090ff"/></linearGradient><linearGradient id="neon-line" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100"><stop stop-color="#ff2244"/><stop offset=".5" stop-color="#8a2bff"/><stop offset="1" stop-color="#ff00aa"/></linearGradient></defs><path class="bars" stroke="url(#neon-v)" d="M33.500 2V98M66.500 2V98"/><path class="bars" stroke="url(#neon-h)" d="M2 33.500H98M2 66.500H98"/><g id="marks"></g></svg>`
   + MID.map((y, r) => MID.map((x, c) => `<button type="button" class="spot" data-i="${r * 3 + c}" style="left:${x - 15.5}%;top:${y - 15.5}%"></button>`).join('')).join('');
 const marks = byId('marks'), say = byId('say'), spots = [...boardEl.querySelectorAll('.spot')], scoreEl = byId('score-el');
 
@@ -89,7 +91,7 @@ function show() {
 function put(i, who, still) {
   b[i] = who;
   const x = MID[i % 3], y = MID[Math.floor(i / 3)];
-  marks.insertAdjacentHTML('beforeend', who === 'X' ? `<path data-i="${i}" class="mark x${still ? '' : ' in'}" d="M${x - 7.5} ${y - 7.5}l15 15M${x + 7.5} ${y - 7.5}l-15 15"/>` : `<circle data-i="${i}" class="mark o${still ? '' : ' in'}" cx="${x}" cy="${y}" r="8.200"/>`);
+  marks.insertAdjacentHTML('beforeend', who === 'X' ? `<path data-i="${i}" class="mark x${still ? '' : ' in'}" d="M${x - 7} ${y - 7}l14 14M${x + 7} ${y - 7}l-14 14"/>` : `<circle data-i="${i}" class="mark o${still ? '' : ' in'}" cx="${x}" cy="${y}" r="8.200"/>`);
 }
 function deal() {               // a new empty board, the run goes on
   b = Array(9).fill('');
@@ -117,6 +119,7 @@ function after(who) {
   done = true;
   mineFirst = !mineFirst;
   if (line) {
+    boardEl.classList.remove('shake'); void boardEl.offsetWidth; boardEl.classList.add('shake');
     marks.querySelectorAll('.mark').forEach(m => m.classList.add(line.includes(+m.dataset.i) ? 'hop' : 'dim'));
     const [x1, y1, x2, y2] = [MID[line[0] % 3], MID[Math.floor(line[0] / 3)], MID[line[2] % 3], MID[Math.floor(line[2] / 3)]], k = 11 / Math.hypot(x2 - x1, y2 - y1), dx = (x2 - x1) * k, dy = (y2 - y1) * k;
     marks.insertAdjacentHTML('beforeend', `<path class="line" pathLength="100" d="M${x1 - dx} ${y1 - dy}L${x2 + dx} ${y2 + dy}"/>`);
@@ -129,7 +132,7 @@ function after(who) {
     tell('win');
     show();
     startSplat();
-    line.forEach(i => drawSplat(MID[i % 3] * 4.8, MID[Math.floor(i / 3)] * 4.8, ['#ff8cc4', '#ff5aa9', '#ffd92e']));
+    line.forEach(i => drawSplat(MID[i % 3] * 4.8, MID[Math.floor(i / 3)] * 4.8, ['#00ccff', '#7700ff', '#ff00aa']));
     endSplat();
     [523, 659, 784].forEach((f, i) => note(f, 0.25 + i * 0.09, 0.3));
     buzz([20, 40, 40]);
