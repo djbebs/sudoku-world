@@ -1152,6 +1152,22 @@ body.day .home-arrow { color: #2c1f0e; }
 }
 @keyframes olSpin { to { transform: rotate(360deg); } }
 .ol-gap { text-align: center; color: rgba(255,255,255,0.3); font-size: 0.8rem; line-height: 1; }
+/* "Someone beat you": a card at the top, over the header, never over the grid's middle */
+#beat {
+  position: fixed; z-index: 70; top: calc(10px + env(safe-area-inset-top, 0px)); left: 50%; width: min(94vw, 420px);
+  transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 12px;
+  border-radius: 18px; border: 1px solid rgba(255,184,0,0.55); background: #1d1a36; color: #fff;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.55); animation: beat-in 0.5s cubic-bezier(.3,.9,.25,1);
+}
+@keyframes beat-in { from { transform: translate(-50%, -130%); } }
+#beat button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+#beat #beat-text { flex: 1; min-width: 0; text-align: left; padding: 0; }
+#beat-text b { display: block; font-size: 0.84rem; line-height: 1.3; overflow-wrap: anywhere; }
+#beat-text span { display: block; margin-top: 3px; font-size: 0.76rem; opacity: 0.75; }
+#beat #beat-go { flex: none; padding: 11px 14px; border-radius: 12px; background: linear-gradient(135deg, #7700ff, #ff00aa); color: #fff; font-weight: 800; font-size: 0.8rem; }
+#beat #beat-x { flex: none; width: 34px; height: 40px; font-size: 1rem; opacity: 0.6; }
+body.day #beat { background: #fffaf0; color: #2c1f0e; box-shadow: 0 14px 40px rgba(80,50,10,0.3); }
+@media (prefers-reduced-motion: reduce) { #beat { animation: none; } }
 #ol-note:empty { display: none; }
 #ol-note { margin-top: 12px; padding: 0 8px; text-align: center; font-size: 0.66rem; line-height: 1.5; color: rgba(255,255,255,0.38); }
 body.day #ol-note { color: rgba(44,31,14,0.5); }
@@ -1787,6 +1803,13 @@ body.tablet:not(.side-pad) .note:nth-child(n+6) .season-art, body.tablet:not(.si
 </div>
 
 <!-- Nickname settings (worldwide leaderboard) -->
+<!-- "Someone beat you": filled by checkBeaten() -->
+<div id="beat" role="status" hidden>
+  <button id="beat-text" type="button"><b></b><span></span></button>
+  <button id="beat-go" type="button"></button>
+  <button id="beat-x" type="button">✕</button>
+</div>
+
 <div id="nick-modal" class="modal" hidden>
   <form id="nick-form" class="modal-card" role="dialog" aria-modal="true" aria-labelledby="nick-title" autocomplete="off">
     <h3 id="nick-title" data-i18n="nickTitle">Your nickname</h3>
@@ -1942,6 +1965,10 @@ const I18N = {
     olOffline: 'You are offline — the worldwide ranking is unavailable. The game itself still works.',
     olError: 'The online ranking is unavailable right now. Try again in a moment.',
     olSlow: 'Can’t reach the online ranking. Check your connection.',
+    beatToday: n => `${n} beat you on today’s challenge!`,
+    beatYesterday: n => `${n} beat you on yesterday’s challenge!`,
+    beatTimes: (a, b) => `${a} against your ${b}`,
+    beatPlay: 'Play', beatRank: 'Ranking', beatClose: 'Close',
     olRandomNote: 'Different puzzles of the same difficulty — compare with care.',
     olPlaying: n => 'Playing as ' + n + '  ✎', olNoNick: 'Choose a nickname  ✎',
     olYourRank: r => 'Your best · #' + r,
@@ -2011,6 +2038,10 @@ const I18N = {
     olOffline: 'Vous êtes hors ligne — le classement mondial est indisponible. Le jeu reste jouable.',
     olError: 'Le classement en ligne est indisponible pour le moment. Réessayez dans un instant.',
     olSlow: 'Impossible de joindre le classement en ligne. Vérifiez votre connexion.',
+    beatToday: n => `${n} a fait mieux que vous au défi du jour${NBSP}!`,
+    beatYesterday: n => `${n} a fait mieux que vous au défi d’hier${NBSP}!`,
+    beatTimes: (a, b) => `${a} contre ${b} pour vous`,
+    beatPlay: 'Jouer', beatRank: 'Classement', beatClose: 'Fermer',
     olRandomNote: 'Grilles différentes pour une même difficulté — comparez avec prudence.',
     olPlaying: n => 'Pseudo' + NBSP + ': ' + n + '  ✎', olNoNick: 'Choisir un pseudo  ✎',
     olYourRank: r => 'Votre meilleur · n°' + r,
@@ -2080,6 +2111,10 @@ const I18N = {
     olOffline: 'Jesteś offline — ranking światowy jest niedostępny. Gra nadal działa.',
     olError: 'Ranking online jest teraz niedostępny. Spróbuj ponownie za chwilę.',
     olSlow: 'Nie można połączyć się z rankingiem online. Sprawdź połączenie.',
+    beatToday: n => `${n} ma lepszy wynik w dzisiejszym wyzwaniu!`,
+    beatYesterday: n => `${n} ma lepszy wynik we wczorajszym wyzwaniu!`,
+    beatTimes: (a, b) => `${a}, Twój czas: ${b}`,
+    beatPlay: 'Graj', beatRank: 'Ranking', beatClose: 'Zamknij',
     olRandomNote: 'Różne plansze tego samego poziomu — porównuj ostrożnie.',
     olPlaying: n => 'Gracz: ' + n + '  ✎', olNoNick: 'Wybierz pseudonim  ✎',
     olYourRank: r => 'Twój najlepszy · #' + r,
@@ -3790,6 +3825,7 @@ function applyLang() {
   renderOverlay();
   renderScores(sbHighlight);
   renderOnline();
+  renderBeat();
   renderShare();
   renderHome();
   fitScreen();   // text length can change the layout height
@@ -4131,7 +4167,7 @@ function renderOnline() {
   olNickBtn.title = t('nickTitle');
   if (olEl.hidden) return;
 
-  olNoteEl.textContent = dailyMode ? '' : t('olRandomNote');
+  olNoteEl.textContent = lbLevelNow() === 'daily' ? '' : t('olRandomNote');
   olListEl.textContent = '';
   olStatusEl.textContent = '';
   olStatusEl.classList.remove('warn');
@@ -4180,8 +4216,60 @@ async function submitOnline(ps, name) {
   info.online = res;
   if (ovInfo === info) renderOverlay();
   renderOnline();
-  if (res.status === 'saved' || res.status === 'kept') { olMineTried = false; if (olBoard === ps.board) loadMine(); }
+  if (res.status === 'saved' || res.status === 'kept') {
+    olMineTried = false;
+    if (olBoard === ps.board) loadMine();
+    if (dailyBoardDay(ps.board) && api.beaten) api.beaten(ps.board).then(look => look && look.save()).catch(() => {});   // those ahead now are no news later
+  }
 }
+
+// ── "someone beat you" ──
+// When the game opens (or comes back on screen): has anyone overtaken the player on today's Daily Challenge, or on yesterday's?
+// Asked only for a day finished on this device, shown once per overtaking, never while the clock runs.
+const beatEl = document.getElementById('beat');
+let beatNews = null, beatLast = 0, beatTimer = null;
+function dailyBoardDay(board) { return /^daily-/.test(board) ? board.slice(6) : null; }
+function beatBusy() { return document.hidden || (timerStarted && !paused && !gameOver && !won) || !nickModal.hidden || popups.some(([m]) => !m.hidden) || !!document.getElementById('splash'); }
+async function checkBeaten() {
+  const api = onlineApi();
+  if (!api || !api.beaten || !navigator.onLine || beatNews || beatBusy() || Date.now() - beatLast < 60000) return;
+  beatLast = Date.now();
+  const today = getDailyDateStr(), before = new Date(Date.parse(today) - 86400000).toISOString().slice(0, 10);
+  try {
+    for (const day of [today, before]) {
+      if (!localStorage.getItem('sudoku-daily-' + day + '-done')) continue;
+      const look = await api.beaten('daily-' + day);
+      if (!look || !look.mine || !look.by.length) continue;
+      if (beatBusy()) { beatLast = 0; return; }           // the player started meanwhile: next time
+      beatNews = { day, today: day === today, mine: look.mine, by: look.by };
+      renderBeat();
+      beatEl.hidden = false;
+      look.save();
+      beatTimer = setTimeout(closeBeat, 15000);
+      return;
+    }
+  } catch (_) { /* offline or refused: next time */ }
+}
+function renderBeat() {
+  if (!beatNews) return;
+  const { today, mine, by } = beatNews, first = by[0], same = first.time === mine.time;
+  const time = e => fmtTime(e.time) + (same ? ' ' + '♥'.repeat(3 - e.mistakes) : '');       // same time: the hearts made the difference
+  beatEl.querySelector('b').textContent = t(today ? 'beatToday' : 'beatYesterday')(first.nickname + (by.length > 1 ? ' (+' + (by.length - 1) + ')' : ''));
+  beatEl.querySelector('#beat-text span').textContent = t('beatTimes')(time(first), time(mine));
+  document.getElementById('beat-go').textContent = t(beatPlays() ? 'beatPlay' : 'beatRank');
+  document.getElementById('beat-x').setAttribute('aria-label', t('beatClose'));
+}
+function beatPlays() { return beatNews.today || !isDailyDone(); }
+function closeBeat() { clearTimeout(beatTimer); beatEl.hidden = true; beatNews = null; }
+function beatRanking() { const { day } = beatNews; closeBeat(); openPastDay(day); }
+document.getElementById('beat-text').addEventListener('click', beatRanking);
+document.getElementById('beat-x').addEventListener('click', closeBeat);
+document.getElementById('beat-go').addEventListener('click', () => {
+  if (!beatPlays()) return beatRanking();
+  closeBeat();
+  if (!isDailyInProgress()) startDailyChallenge();
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkBeaten, 800); });
 
 // ── nickname dialog ──
 function openNick(first) {
@@ -4467,6 +4555,7 @@ function onOnlineReady() {
   applyTab();
   renderOnline();
   syncOnline(true);
+  setTimeout(checkBeaten, 2600);      // once the loading screen has gone
   // First launch: offer to pick a nickname once (it can still be set later from 👤 / the scoreboard)
   if (!localStorage.getItem('sudoku-player-name') && !localStorage.getItem('sudoku-nick-asked')) openNick(true);
 }

@@ -79,3 +79,14 @@ export function enqueue(queue, item) {
   if (!out.some(x => x.board === item.board)) out.push(item);
   return out.slice(-QUEUE_MAX);
 }
+
+// Who has overtaken the player on a board since the last look? `entries`: the board, best first, `me` marks the player's own.
+// `known`: the players already ahead at the last look, or null when this board was never looked at; then only results that are
+// newer than the player's own count (someone who was ahead from the start has not "beaten" him).
+export function overtakers(entries, known) {
+  const i = entries.findIndex(e => e.me);
+  if (i < 1) return [];
+  const me = entries[i];
+  return entries.slice(0, i).filter(e => e.nickname !== me.nickname        // the same person on another device
+    && (known ? !known.includes(e.uid) : e.ts > me.ts));
+}

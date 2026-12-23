@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   utcDateStr, boardId, isDailyBoard, categoryOf, scoreDocId, cleanNickname, compareScores, isBetter,
-  validateSubmission, parseQueue, enqueue, MAX_NICK, weekBoardId,
+  validateSubmission, parseQueue, enqueue, MAX_NICK, weekBoardId, overtakers,
 } from '../online-core.js';
 
 const NOW = new Date('2026-10-31T23:30:00Z');
@@ -99,4 +99,15 @@ test('weekly boards start on Monday (UTC) and only accept the current week', () 
   assert.equal(validateSubmission(s, at('2026-12-28T12:00:00Z')), null);
   assert.equal(validateSubmission(s, at('2026-12-29T12:00:00Z')), 'date');
   assert.equal(validateSubmission({ ...s, time: 30 }, at('2026-12-22T12:00:00Z')), 'time');
+});
+
+test('overtakers: only players who really passed me since the last look', () => {
+  const e = (uid, time, ts, me = false, nickname = uid) => ({ uid, nickname, time, mistakes: 0, ts, me });
+  const board = [e('early', 100, 5), e('lili', 200, 20), e('me', 300, 10, true), e('slow', 400, 30)];
+  assert.deepEqual(overtakers(board, null).map(x => x.uid), ['lili']);            // 'early' was there before my result
+  assert.deepEqual(overtakers(board, ['early']).map(x => x.uid), ['lili']);
+  assert.deepEqual(overtakers(board, ['early', 'lili']), []);                     // already told
+  assert.deepEqual(overtakers([e('tablet', 100, 20, false, 'me'), board[2]], null), []);   // my other device
+  assert.deepEqual(overtakers([board[2], board[3]], null), []);                   // I am first
+  assert.deepEqual(overtakers([board[0]], null), []);                             // I am not on the board
 });

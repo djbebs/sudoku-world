@@ -243,6 +243,30 @@ function subscribe(board, cb) {
   return () => { cancelled = true; if (unsub) unsub(); };
 }
 
+// ── "someone beat you" ──
+// One look at a board (at most TOP_N reads): the player's own entry, those ahead, and which of them are new since the last look.
+// The last look is kept on the device; save() is called once the player has seen the news (or has just posted a new result).
+const LS_AHEAD = 'sudoku-ahead';
+async function beaten(board) {
+  if (!core.overtakers) return null;                                // an older online-core.js is still in the browser's cache
+  const { db, fs, uid } = await ensureReady();
+  const snap = await fs.getDocs(fs.query(fs.collection(db, 'scores'), fs.where('board', '==', board),
+    fs.orderBy('time'), fs.orderBy('mistakes'), fs.orderBy('ts'), fs.limit(TOP_N)));
+  const entries = snap.docs.map(d => { const x = d.data({ serverTimestamps: 'estimate' }); return { uid: x.uid, nickname: x.nickname, time: x.time, mistakes: x.mistakes, ts: x.ts ? x.ts.toMillis() : 0, me: x.uid === uid }; });
+  let seen = {};
+  try { seen = JSON.parse(localStorage.getItem(LS_AHEAD)) || {}; } catch (_) { /* unreadable: start again */ }
+  const i = entries.findIndex(e => e.me);
+  return {
+    mine: entries[i] || null,
+    by: core.overtakers(entries, Array.isArray(seen[board]) ? seen[board] : null),
+    save() {
+      if (i < 0) return;
+      const keep = Object.keys(seen).filter(b => b !== board).sort().slice(-2);      // the last days only
+      localStorage.setItem(LS_AHEAD, JSON.stringify({ ...Object.fromEntries(keep.map(b => [b, seen[b]])), [board]: entries.slice(0, i).map(e => e.uid) }));
+    },
+  };
+}
+
 // ── visitor count ─────────────────────────────────────────────────────────────
 // Daily totals only, in visits/{UTC day}: how many devices opened the game, how many of them had been here before, how many
 // played. No identifier, no nickname, nothing about the visitor. One small request a day per device, without loading the SDK.
@@ -267,7 +291,7 @@ async function countToday(field, more = []) {
 window.SudokuOnline = {
   available, maxNick: MAX_NICK, topN: TOP_N,
   cleanNickname, getNickname, setNickname,
-  subscribe, submit, getMine, flushQueue,
+  subscribe, submit, getMine, flushQueue, beaten,
   ...(extras ? { weekBoard: l => core.weekBoardId(l), weekStart: () => core.weekStartStr() } : {}),
   countPlayer: () => countToday('players'),
   pendingCount: () => parseQueue(localStorage.getItem(LS_QUEUE)).length,
