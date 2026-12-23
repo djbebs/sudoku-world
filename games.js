@@ -850,7 +850,7 @@ async function sendAll() {
     if (worldLists[board]) worldLists[board].at = 0;
   }
 }
-import('./games-online.js?v=2').then(async m => {
+import('./games-online.js?v=3').then(async m => {
   if (!await m.open(boardOf(LEVELS[0]))) return;
   online = m;
   sendBest();

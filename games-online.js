@@ -12,7 +12,10 @@ const SDK = 'https://www.gstatic.com/firebasejs/13.1.0', LS_OPEN = 'sudoku-games
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
 const emulator = local && new URLSearchParams(location.search).has('emulator');
 const cfg = emulator ? { apiKey: 'demo-key', authDomain: 'localhost', projectId: 'demo-sudoku', appId: 'demo-app' } : firebaseConfig;
-export const configured = /^https?:$/.test(location.protocol) && !!cfg.apiKey && !/^YOUR_/.test(cfg.apiKey);
+// Results posted by automatic tests on 2026-12-23, not by players: never shown (the rules let nobody delete a result)
+const ROBOTS = new Set(['7OPczNUbsBf6uy5r07md4NzAmcv2', '9U9XfkKJvsNGYX6PMZO6CW4kUFx1', 'IAQxgbFiDrgoPMdMpWlKkrT3Bws2']);
+const robot = navigator.webdriver && !emulator;      // a test browser may look at the real rankings, never write there
+export const configured = (!local || emulator) && /^https?:$/.test(location.protocol) && !!cfg.apiKey && !/^YOUR_/.test(cfg.apiKey);
 export { cleanNickname };
 
 let ready = null;
@@ -50,11 +53,12 @@ function playedAt(id, ts) {
 export async function top(board) {
   const { db, fs, uid } = await connect();
   const snap = await fs.getDocsFromServer(fs.query(fs.collection(db, 'games', board, 'scores'), fs.orderBy('sort'), fs.limit(40)));
-  return snap.docs.map(d => { const x = d.data(); return { id: playedAt(d.id, x.ts.toMillis()), name: x.nickname, value: x.value, extra: x.extra, mine: x.uid === uid }; });
+  return snap.docs.filter(d => !ROBOTS.has(d.data().uid)).map(d => { const x = d.data(); return { id: playedAt(d.id, x.ts.toMillis()), name: x.nickname, value: x.value, extra: x.extra, mine: x.uid === uid }; });
 }
 
 // Posts a result if it is better than the one this player already has there. `at`: when it was played
 export async function post(board, { name, value, extra, timed, at }) {
+  if (robot) return;
   const { db, fs, uid } = await connect();
   const scores = fs.collection(db, 'games', board, 'scores'), id = uid + '_' + encodeURIComponent(name.toLowerCase());
   const sort = timed ? value : -value, old = await fs.getDoc(fs.doc(scores, id)), late = at && Date.now() - at > LATE_MS;

@@ -68,7 +68,7 @@ const dotsOf = m => [1, 2, 4].filter(b => m & b).map(b => `<i style="--d:${MIX[b
 const GAME = { id: 'flux', pre: 'flux-', page: 'spectrum-flux.html', logo: 'assets/logo-flux.png', emoji: '🌈 ', levels: ['easy', 'medium', 'hard'], third: 'targets', timed: true,
   pad: `<div class="mix" role="img" id="mix">${[3, 5, 6, 7].map(m => `<span>${dotsOf(m)}=<i style="--d:${MIX[m]}"></i></span>`).join('')}</div><button type="button" id="hint-btn" class="pad-btn">💡</button><button type="button" id="help-btn" class="pad-btn">?</button>` };
 </script>
-<script src="games.js?v=7"></script>
+<script src="games.js?v=8"></script>
 <script>
 'use strict';
 // Every square is a piece of pipe. The grid is cut into separate networks; each one holds one, two or three lights and only
