@@ -247,6 +247,7 @@ test('rankings of the other games: own results, plausible, only better ones', as
   await assertSucceeds(play('a', 'ttt-easy', 9));
   await assertSucceeds(play('a', 'piano-hard', 8917));
   await assertSucceeds(play('a', 'piano-expert', 8917));
+  await assertSucceeds(play('a', 'piano-luck', 8917));
   await assertFails(play('a', 'mines-expert', 90));
   await assertSucceeds(play('a', 'x1-expert', 250000));
   await assertSucceeds(play('a', 'x12-daily-' + utc(), 60, { sort: -60 }));

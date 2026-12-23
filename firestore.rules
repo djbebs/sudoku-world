@@ -126,7 +126,7 @@ service cloud.firestore {
       function gameBoardOk() {
         return board == 'g2048-free'
             || board.matches('^(mines|flux|ttt|piano)-(easy|medium|hard)$')
-            || board == 'piano-expert'
+            || board in ['piano-expert', 'piano-luck']
             || board.matches('^x[0-9]{1,2}-(free|easy|medium|hard|expert)$')             // kept for games to come: x1, x2…
             || (board.matches('^(g2048|mines|flux|piano|x[0-9]{1,2})-daily-[0-9]{4}-[0-9]{2}-[0-9]{2}$')
                 && board.split('-daily-')[1] in [utcDate(request.time), utcDate(request.time - duration.value(1, 'd'))]);
