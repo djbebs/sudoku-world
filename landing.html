@@ -47,15 +47,9 @@ h1 span{white-space:nowrap}h1{margin:0;font-size:clamp(20px,min(7.1vw,4.7vh),50p
 .tile b{transform-origin:left center;position:relative;z-index:1;font-size:clamp(17px,2.5vh,25px);font-weight:600;line-height:1.1}
 .tile svg *{transform-box:fill-box;transform-origin:center}
 text{font-family:Fredoka,sans-serif;font-weight:700;text-anchor:middle;fill:var(--on)}
-.cell{fill:var(--cell);stroke:var(--line);stroke-opacity:.35;stroke-width:1}.ca{fill:var(--c)}.sa{stroke:var(--c)}.o{fill:var(--off)}
-.ln{fill:none;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
-.h{opacity:0}
-.go .pop{animation:pop .42s cubic-bezier(.2,1.9,.4,1) both;animation-delay:calc(var(--d,0)*110ms)}@keyframes pop{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
-.dr{stroke-dasharray:100}.go .dr{animation:dr .42s ease-out both;animation-delay:calc(var(--d,0)*230ms)}@keyframes dr{from{stroke-dashoffset:100}to{stroke-dashoffset:0;opacity:1}}
-.go .hit{animation:hit .5s .8s both}@keyframes hit{40%{transform:scale(1.9)}to{transform:scale(1.25)}}
 @media(min-width:680px){main{grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:18px;padding:24px}.tile{padding:18px 22px}}
 @media(max-height:560px){.blob{display:none}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.go .h{opacity:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
 <main>
@@ -72,13 +66,7 @@ text{font-family:Fredoka,sans-serif;font-weight:700;text-anchor:middle;fill:var(
 </main>
 <script>{
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
-// little scenes, drawn in a 120 x 84 box and cropped by each viewBox
-const grid=(f,s=24,x0=24,y0=6)=>[...Array(9)].map((_,i)=>f(x0+i%3*s,y0+(i/3|0)*s,i)).join('');
-const art={
- sudoku:grid((x,y,i)=>{const n='534672198'[i],h=[2,3,7].indexOf(i);return `<rect class="cell" x="${x+1}" y="${y+1}" width="22" height="22" rx="5"/>${h>=0?`<g class="h pop" style="--d:${h*2}"><rect class="ca" x="${x+1}" y="${y+1}" width="22" height="22" rx="5"/><text class="o" x="${x+12}" y="${y+17.5}" font-size="16">${n}</text></g>`:`<text x="${x+12}" y="${y+17.5}" font-size="16">${n}</text>`}`}),
- flux:`<path class="ln" d="M8 62H36V24H52" stroke="var(--line)" stroke-opacity=".2"/><path class="ln" d="M68 24H100V60" stroke="var(--line)" stroke-opacity=".2"/><path class="ln sa dr" pathLength="100" d="M8 62H36V24H52"/><path class="ln dr" style="--d:1.7;stroke:#ff4f9a" pathLength="100" d="M68 24H100V60"/><path d="M60 8 76 36H44Z" fill="var(--cell)" stroke="var(--line)" stroke-width="2.6" stroke-linejoin="round"/><circle class="ca" cx="8" cy="62" r="6"/><circle class="hit" cx="100" cy="68" r="7" fill="none" stroke="#ff4f9a" stroke-width="4.5"/>`,
- ttt:`<path d="M48 8v68M72 8v68M26 30h68M26 54h68" stroke="var(--line)" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/><path class="ln sa" d="M31 13l11 11m0-11L31 24M55 37l10 10m0-10L55 47"/><circle class="ln" stroke="var(--on)" cx="84" cy="18" r="6.5"/><circle class="ln" stroke="var(--on)" cx="36" cy="66" r="6.5"/><path class="ln sa h dr" pathLength="100" d="M78 60l11 11"/><path class="ln sa h dr" style="--d:.7" pathLength="100" d="M89 60 78 71"/><path class="ln h dr" style="--d:1.9;stroke:var(--on)" stroke-width="4" pathLength="100" d="M26 8 96 78"/>`};
-// longer scenes for 2048 and Minesweeper: one plays by itself, the other on a tap, just before the game opens
+// little scenes, drawn in a 100 x 90 box: one plays by itself, the other on a tap, just before the game opens
 let rate=1,from=0,made;
 // timeline helper: [[ms, style, easing?], ...] over T milliseconds
 const run=(e,T,k)=>{const a=e.animate(k.map(([t,s,z])=>({...s,offset:t/T,easing:z||'ease-out'})),{duration:T});a.playbackRate=rate;a.currentTime=from;made.push(a)};
@@ -131,19 +119,52 @@ play(k,T){k.bomb[0].style.transformOrigin='45% 100%';const B=1330;
  for(const [n,z,d] of[['star',1.3,0],['star2',1.25,50]])run(k[n][0],T,[[0,O(0,0,0,.2)],[B-1+d,O(0,0,0,.2)],[B+d,O(1,0,0,.4)],[B+110+d,O(1,0,0,z,z,14)],[B+240+d,O(1,0,0,z*.92,z*.92,20)],[B+400+d,O(0,0,0,z*1.12,z*1.12,30)],[T,O(0)]]);
  k.sh.forEach((e,i)=>{const a=i/k.sh.length*6.283-.6,x=Math.cos(a)*46,y=Math.sin(a)*34;run(e,T,[[0,O(0)],[B-1,O(0)],[B,O(1,0,0,.6)],[B+300,O(1,x,y-10,1.1,1.1,200*(i%2?1:-1))],[B+640,O(0,x*1.25,y+26,.7,.7,420*(i%2?1:-1))],[T,O(0)]])});
  run(k.s[0],T,[[0,X()],[B,X(0,0,1.2)],[B+60,X(0,0,0)],[2090,X(0,0,.2)],[2290,X(0,0,1.25)],[2450,X()],[T,X()]])}};
-const scenes={g2048:[a2,c2],mines:[a5,b5]},tap={g2048:{from:200,rate:1.5,hit:870,leave:1350},mines:{from:450,rate:1.25,hit:710,leave:1250}},plain={hit:620,leave:900};
+const land=(t,y=0,x=0)=>[[t,O(1,x,y,1.3,.62)],[t+100,O(1,x,y-3,.86,1.2)],[t+200,O(1,x,y,1.09,.93)],[t+290,O(1,x,y)]];
+const foot=e=>{e.style.transformOrigin='50% 100%'};
+const jb=(x,y,s,n,k='',c='#b56bff')=>`<g ${k}><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*.24}" fill="${c}"/><rect x="${x+s*.14}" y="${y+s*.1}" width="${s*.46}" height="${s*.1}" rx="${s*.05}" fill="#fff" opacity=".6"/><text x="${x+s/2}" y="${y+s*.72}" style="font-size:${s*.62}px;fill:#1c0736">${n}</text></g>`;
+
+// Sudoku: the missing numbers drop in
+const box='534672198',mis=[1,3,5,8];
+const sA={name:'Fill the box',T:2600,svg:[...box].map((n,i)=>{const x=12+i%3*26,y=3+(i/3|0)*26,m=mis.indexOf(+i)>=0;return `<g data-k="w" data-d="${i%3+(i/3|0)}"><rect x="${x}" y="${y}" width="24" height="24" rx="6" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.28)"/>${m?jb(x,y,24,n,'data-k="f"'):`<text x="${x+12}" y="${y+17.6}" style="font-size:16px;fill:#fff">${n}</text>`}<rect data-k="fl" data-d="${i%3+(i/3|0)}" x="${x}" y="${y}" width="24" height="24" rx="6" fill="#fff" opacity="0"/></g>`}).join('')+dots(12,50,41,['#b56bff','#ffd24a','#fff'],'p'),
+play(k,T){k.f.forEach((e,i)=>{foot(e);const t=430+i*270;run(e,T,[[0,O(1)],[130+i*30,O(0,0,0,.2)],[t-170,O(0,0,-44,.8,1.25)],[t-150,O(1,0,-40,.8,1.25),'ease-in'],...land(t),[T,O(1)]])});
+ k.w.forEach(e=>{const t=1620+e.dataset.d*80;run(e,T,[[0,X()],[t,X()],[t+110,X(0,-5,1.16)],[t+230,X(0,1,.94)],[t+340,X()],[T,X()]])});
+ k.fl.forEach(e=>{const t=1620+e.dataset.d*80;run(e,T,[[0,{opacity:0}],[t,{opacity:0}],[t+90,{opacity:.75}],[t+400,{opacity:0}],[T,{opacity:0}]])});burst(k.p,T,1950,56)}};
+// Spectrum Flux: the pipes turn into place and the light runs through
+const pipe=['M23 25H33Q38 25 38 30V40','M38 42V52Q38 57 43 57H53','M55 57H65Q70 57 70 52V42'],pc=[[38,25],[38,57],[70,57]];
+const fA={name:'Connect',T:2700,svg:`<circle data-k="s" cx="10" cy="25" r="6.500" fill="#2ee99a"/><path d="M10 25H22" stroke="#2ee99a" stroke-width="4.500" stroke-linecap="round"/>${pipe.map((d,i)=>`<g data-k="t"><rect x="${pc[i][0]-15}" y="${pc[i][1]-15}" width="30" height="30" rx="7" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.28)"/><path d="${d}" fill="none" stroke="#8d85ad" stroke-width="5.500" stroke-linecap="round" style="transform-box:view-box"/></g>`).join('')}<path data-k="l" d="M10 25H33Q38 25 38 30V52Q38 57 43 57H65Q70 57 70 52V36" fill="none" stroke="#2ee99a" stroke-width="5.500" stroke-linecap="round" pathLength="100" stroke-dasharray="100 200"/><path data-k="l" d="M10 25H33Q38 25 38 30V52Q38 57 43 57H65Q70 57 70 52V36" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.800" stroke-linecap="round" pathLength="100" stroke-dasharray="100 200"/>${ring(70,22,12,'#2ee99a','r')}<g data-k="g"><circle cx="70" cy="22" r="12.500" fill="#0c2a22" stroke="#2ee99a" stroke-width="4"/><circle data-k="d" cx="70" cy="22" r="6" fill="#2ee99a"/></g>${dots(12,70,22,['#2ee99a','#fff','#8dffd0'],'p')}`,
+play(k,T){[-90,180,90].forEach((a,i)=>{const e=k.t[i],t=420+i*330;run(e,T,[[0,X()],[130,X(0,0,.88)],[270,X(0,0,1,1,a)],[t,X(0,0,1,1,a)],[t+60,X(0,0,.86,.86,a)],[t+200,X(0,0,1.12,1.12,a>0?-14:14)],[t+300,X(0,0,.97,.97,a>0?6:-6)],[t+390,X()],[T,X()]])});
+ k.l.forEach(e=>run(e,T,[[0,{strokeDashoffset:0,opacity:1}],[120,{strokeDashoffset:0,opacity:0}],[130,{strokeDashoffset:101,opacity:0}],[1430,{strokeDashoffset:101,opacity:0}],[1440,{strokeDashoffset:100,opacity:1},'cubic-bezier(.5,0,.8,.6)'],[1830,{strokeDashoffset:0,opacity:1}],[T,{strokeDashoffset:0,opacity:1}]]));
+ run(k.s[0],T,[[0,X()],[1300,X()],[1400,X(0,0,1.6)],[1520,X(0,0,.85)],[1640,X()],[T,X()]]);
+ run(k.d[0],T,[[0,O(1)],[130,O(0,0,0,.1)],[1800,O(0,0,0,.1)],[1880,O(1,0,0,1.7)],[2020,O(1,0,0,.85)],[2130,O(1)],[T,O(1)]]);
+ run(k.g[0],T,[[0,X()],[1810,X()],[1900,X(0,-2,1.42)],[2020,X(0,0,.88)],[2130,X(0,0,1.07)],[2230,X()],[T,X()]]);boom(k.r[0],T,1830,3);burst(k.p,T,1830,44)}};
+// Tic-Tac-Toe, by itself: three in a row
+const xx=(x,y,r,k,w=8,c='#ff5aa9')=>`<g data-k="${k}"><path d="M${x-r} ${y-r}l${2*r} ${2*r}M${x+r} ${y-r}l${-2*r} ${2*r}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none"/></g>`,oo=(x,y,r,k,w=7)=>`<g data-k="${k}"><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#fff" stroke-width="${w}"/></g>`;
+const tA={name:'Three in a row',T:2700,svg:`<g data-k="g" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"><path d="M37 2V80M63 2V80M11 28H89M11 54H89"/></g>${xx(50,41,6.5,'m')}${oo(76,15,7.5,'m')}${xx(24,15,6.5,'m')}${oo(24,67,7.5,'m')}${xx(76,67,6.5,'m')}<path data-k="l" d="M14 5 86 77" stroke="#ffe14d" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="100 200"/>${dots(14,50,41,['#ff5aa9','#ffe14d','#fff'],'p')}`,
+play(k,T){run(k.l[0],T,[[0,{strokeDashoffset:0,opacity:1}],[120,{strokeDashoffset:0,opacity:0}],[130,{strokeDashoffset:101,opacity:0}],[1670,{strokeDashoffset:101,opacity:0}],[1680,{strokeDashoffset:100,opacity:1},'ease-in'],[1890,{strokeDashoffset:0,opacity:1}],[T,{strokeDashoffset:0,opacity:1}]]);
+ k.m.forEach((e,i)=>{const t=450+i*230,w=i%2===0,h=1790+[1,0,0,0,2][i]*70,r=w?-90:0;run(e,T,[[0,O(1)],[150,O(0,0,0,.2)],[t-160,O(0,0,-30,1.8,1.8,r)],[t-140,O(1,0,-26,1.8,1.8,r),'ease-in'],...land(t),[1665,O(1)],...(w?[[h,O(1)],[h+130,O(1,0,-5,1.45,1.45,45)],[h+260,O(1,0,0,.9,.9,90)],[h+350,O(1,0,0,1.08,1.08,90)],[h+430,O(1,0,0,1,1,90)],[T,O(1,0,0,1,1,90)]]:[[1800,O(1,0,2,.8)],[2300,O(1,0,2,.8)],[2450,O(1)],[T,O(1)]])])});
+ run(k.g[0],T,[[0,X()],...[...Array(5)].flatMap((_,i)=>[[450+i*230-10,X()],[450+i*230+45,X(0,1.6,1.02,.97)],[450+i*230+130,X()]]),[1860,X()],[1930,X(0,0,1.05)],[2060,X()],[T,X()]]);burst(k.p,T,1880,60)}};
+// Tic-Tac-Toe, on a tap: X knocks O out
+const eye=(a,b,y,k)=>`<g data-k="${k}"><circle cx="${a}" cy="${y}" r="4.300" fill="#fff" stroke="#2b0719" stroke-width="1.200"/><circle cx="${b}" cy="${y}" r="4.300" fill="#fff" stroke="#2b0719" stroke-width="1.200"/><circle cx="${(a+b)/2+(a-b)/2*(k==='ex'?.7:1.3)}" cy="${y}" r="2" fill="#2b0719"/><circle cx="${(a+b)/2+(b-a)/2*(k==='ex'?1.3:.7)}" cy="${y}" r="2" fill="#2b0719"/></g>`;
+const tB={name:'Jelly fight',T:3000,svg:`<ellipse data-k="s1" cx="24" cy="80" rx="17" ry="3.200" fill="#ff5aa9" opacity=".35"/><ellipse data-k="s2" cx="76" cy="80" rx="17" ry="3.200" fill="#fff" opacity=".22"/><g data-k="x"><path d="M13 48 35 70M35 48 13 70" stroke="#ff5aa9" stroke-width="13.500" stroke-linecap="round"/><path d="M12 45.500l5 5" stroke="#fff" stroke-width="2.600" stroke-linecap="round" opacity=".7"/>${eye(19.5,29.5,57,'ex')}</g><g data-k="o"><circle cx="76" cy="60" r="13" fill="none" stroke="#e9e4ff" stroke-width="11"/><path d="M64 53q3-7 9-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>${eye(71,81,48,'eo')}</g><path data-k="st" d="M50 14l4 11 11-6-5 11 12 3-12 4 6 10-11-5-5 12-4-12-11 5 6-10-12-4 12-3-5-11 10 6Z" fill="#ffe14d" opacity="0"/>${dots(12,50,46,['#ffe14d','#ff5aa9','#fff'],'p')}`,
+play(k,T){const x=k.x[0],o=k.o[0];foot(x);foot(o);
+ const hit=(t,s)=>[[t-330,X()],[t-210,X(-s*3,0,1.22,.72)],[t-60,X(s*9,-15,.88,1.16,s*8),'ease-in'],[t,X(s*11.5,-12,.66,1.24)]],rec=(t,s)=>[[t+150,X(-s*4,-8,1.08,.94,-s*12),'ease-in'],[t+250,X(-s*2,0,1.2,.76)],[t+340,X()]];
+ run(x,T,[[0,X()],...hit(480,1),...rec(480,1),...hit(1160,1),...rec(1160,1),[1560,X(-5,0,1.36,.58)],[1700,X(-6,0,1.4,.54),'ease-in'],[1830,X(34,-14,1.35,.8,16)],[1960,X(24,-10,.9,1.1),'ease-in'],[2070,X(24,0,1.25,.7)],[2220,X(24,-60,.9,1.15,180),'ease-in'],[2360,X(24,0,1.25,.7,360)],[2500,X(8,-9,.95,1.08,360),'ease-in'],[2630,X(0,0,1.18,.8,360)],[2740,X(0,0,1,1,360)],[T,X(0,0,1,1,360)]]);
+ run(o,T,[[0,X()],...hit(480,-1),...rec(480,-1),...hit(1160,-1),...rec(1160,-1),[1560,X(0,0,.95,1.05)],[1780,X(2,0,.95,1.05)],[1830,X(5,-4,.6,1.25)],[2130,O(1,42,-64,.8,.8,420)],[2131,O(0,42,-64)],[2540,O(0,0,-90)],[2541,O(1,0,-90,.85,1.2),'ease-in'],[2700,O(1,0,0,1.3,.66)],[2800,O(1,0,-5,.9,1.13)],[2900,O(1,0,0,1.06,.95)],[T,O(1)]].map(([t,s,z])=>[t,{opacity:1,...s},z]));
+ run(k.st[0],T,[[0,O(0,0,8,.2)],...[480,1160].flatMap(t=>[[t-1,O(0,0,8,.2)],[t+60,O(1,0,8,.8,.8,20)],[t+190,O(0,0,8,1.05,1.05,40)],[t+191,O(0,0,8,.2)]]),[1829,O(0,18,14,.3)],[1900,O(1,18,14,1.35,1.35,25)],[2090,O(0,18,14,1.6,1.6,50)],[T,O(0)]]);
+ run(k.s2[0],T,[[0,X()],[1830,X()],[1950,X(0,0,.1)],[2560,X(0,0,.1)],[2700,X(0,0,1.25)],[2850,X()],[T,X()]]);run(k.s1[0],T,[[0,X()],[1700,X(-6)],[1830,X(30)],[2400,X(24)],[2630,X()],[T,X()]]);burst(k.p,T,1835,58)}};
+const scenes={sudoku:[sA],g2048:[a2,c2],mines:[a5,b5],flux:[fA],ttt:[tA,tB]},tap={g2048:{from:200,rate:1.5,hit:870,leave:1350},mines:{from:450,rate:1.25,hit:710,leave:1250},ttt:{from:830,rate:1.25,hit:800,leave:1350},sudoku:{from:1540,rate:1,hit:330,leave:900},flux:{from:1400,rate:1,hit:430,leave:900}};
 // w: 0 the scene that plays by itself, 1 the tap scene
-function scene(t,w,start=true){const o=scenes[t.dataset.a][w],svgs=[...t.querySelectorAll('svg')],k={};
- (t.made||[]).forEach(a=>a.cancel());(t.later||[]).forEach(clearTimeout);made=t.made=[];t.later=[];svgs.forEach((v,i)=>v.style.visibility=i===w?'visible':'hidden');if(!start||calm||!t.animate)return;
- svgs[w].querySelectorAll('[data-k]').forEach(e=>(k[e.dataset.k]??=[]).push(e));({from,rate}=w?tap[t.dataset.a]:{from:0,rate:1});
+function scene(t,w,start=true){const list=scenes[t.dataset.a],v=Math.min(w,list.length-1),o=list[v],svgs=[...t.querySelectorAll('svg')],k={};
+ (t.made||[]).forEach(a=>a.cancel());(t.later||[]).forEach(clearTimeout);made=t.made=[];t.later=[];svgs.forEach((e,i)=>e.style.visibility=i===v?'visible':'hidden');if(!start||calm||!t.animate)return;
+ svgs[v].querySelectorAll('[data-k]').forEach(e=>(k[e.dataset.k]??=[]).push(e));({from,rate}=w?tap[t.dataset.a]:{from:0,rate:1});
  o.play(k,o.T,(f,ms)=>t.later.push(setTimeout(f,Math.max(0,(ms-from)/rate))));
- if(w)made.push(svgs[w].animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.6},{transform:'none'}],{duration:200,easing:'ease-out'}))}
+ if(v)made.push(svgs[v].animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.6},{transform:'none'}],{duration:200,easing:'ease-out'}))}
 const G=[['sudoku','sudoku',['Sudoku','Sudoku','Sudoku'],'#b56bff',523],
 ['2048','g2048',['2048','2048','2048'],'#ffb52e',587],
 ['minesweeper','mines',['Minesweeper','Démineur','Saper'],'#35ccff',659],
 ['spectrum-flux','flux',['Spectrum Flux','Spectrum Flux','Spectrum Flux'],'#2ee99a',784],
 ['tictactoe','ttt',['Tic-Tac-Toe','Morpion','Kółko i krzyżyk'],'#ff5aa9',880]];
-$('main').insertAdjacentHTML('beforeend',G.map((g,i)=>`<a class="tile" style="--i:${i}" data-i="${i}" data-a="${g[1]}" href="${g[0]}.html"><span class="art" aria-hidden="true">${scenes[g[1]]?scenes[g[1]].map((o,w)=>`<svg viewBox="0 -4 100 90"${w?' style="visibility:hidden"':''}>${o.svg}</svg>`).join(''):`<svg viewBox="${g[1]==="flux"?"0 0 112 84":"20 2 80 78"}">${art[g[1]]}</svg>`}</span><b></b></a>`).join(''));
+$('main').insertAdjacentHTML('beforeend',G.map((g,i)=>`<a class="tile" style="--i:${i}" data-i="${i}" data-a="${g[1]}" href="${g[0]}.html"><span class="art" aria-hidden="true">${scenes[g[1]].map((o,w)=>`<svg viewBox="0 -4 100 90"${w?' style="visibility:hidden"':''}>${o.svg}</svg>`).join('')}</span><b></b></a>`).join(''));
 // the language is shared with Sudoku, in both directions; the sound follows the choice made there
 const store=k=>{try{return localStorage.getItem(k)}catch{return null}},L=['en','fr','pl'];
 let lang=[store('sudoku-lang'),(navigator.language||'').slice(0,2),'en'].find(l=>L.includes(l)),ac;
@@ -162,9 +183,9 @@ setLang(lang);
 // a glass "ting": a few inharmonic partials that fade at different speeds
 function ting(f,v=.11){if(!sound)return;try{ac=ac||new AudioContext;ac.resume();const t=ac.currentTime;[[1,1,.9],[2.76,.5,.5],[5.4,.22,.25]].forEach(([m,a,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(v*a,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)})}catch{}}
 const buzz=p=>{try{sound&&navigator.vibrate&&navigator.vibrate(p)}catch{}};
-const timers=new Map;function play(t,ms=1500){if(scenes[t.dataset.a])scene(t,0);clearTimeout(timers.get(t));t.classList.remove('go');void t.offsetWidth;t.classList.add('go');timers.set(t,setTimeout(()=>t.classList.remove('go'),ms))}
+const timers=new Map;function play(t,ms=1500){scene(t,0);clearTimeout(timers.get(t));t.classList.remove('go');void t.offsetWidth;t.classList.add('go');timers.set(t,setTimeout(()=>t.classList.remove('go'),ms))}
 let busy=0,leaving=false;
-addEventListener('pageshow',()=>{leaving=false;$$('.tile').forEach(t=>{if(scenes[t.dataset.a])scene(t,0,false);t.classList.remove('go','live');for(const p of['--rx','--ry','--sc'])t.style.removeProperty(p)})});   // back from a game
+addEventListener('pageshow',()=>{leaving=false;$$('.tile').forEach(t=>{scene(t,0,false);t.classList.remove('go','live');for(const p of['--rx','--ry','--sc'])t.style.removeProperty(p)})});   // back from a game
 $$('.tile').forEach((t,i)=>{
  const lean=e=>{const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;t.classList.add('live');t.style.setProperty('--mx',x*100+'%');t.style.setProperty('--my',y*100+'%');t.style.setProperty('--ry',(x-.5)*26+'deg');t.style.setProperty('--rx',(.5-y)*22+'deg')};
  const rest=()=>{t.classList.remove('live');for(const p of['--rx','--ry','--sc'])t.style.removeProperty(p)};
@@ -172,7 +193,7 @@ $$('.tile').forEach((t,i)=>{
  t.addEventListener('pointerdown',e=>{lean(e);t.style.setProperty('--sc',.95);ting(G[i][4]);buzz(12);busy=Date.now()});
  t.addEventListener('pointermove',lean);
  for(const n of['pointerleave','pointercancel'])t.addEventListener(n,rest);t.addEventListener('pointerup',()=>t.style.removeProperty('--sc'));
- t.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||calm)return;e.preventDefault();if(leaving)return;leaving=true;const o=tap[t.dataset.a]||plain;tap[t.dataset.a]?scene(t,1):play(t);busy=Date.now();setTimeout(()=>{ting(t.dataset.a==='mines'?98:G[i][4]*1.5,t.dataset.a==='mines'?.2:.07);buzz([8,40,14])},o.hit);setTimeout(()=>location.href=t.href,o.leave)})});
+ t.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||calm)return;e.preventDefault();if(leaving)return;leaving=true;const o=tap[t.dataset.a];scene(t,1);busy=Date.now();setTimeout(()=>{ting(t.dataset.a==='mines'?98:G[i][4]*1.5,t.dataset.a==='mines'?.2:.07);buzz([8,40,14])},o.hit);setTimeout(()=>location.href=t.href,o.leave)})});
 // a poke: he flattens, springs up, closes his eyes and grins, then settles
 $('#blob').onclick=()=>{const q=c=>$('#blob '+c);ting(330);buzz(18);if(calm||!q('svg').animate)return;
  q('.jelly').animate([{transform:'none'},{transform:'scale(1.34,.56)',offset:.13},{transform:'translateY(-14px) scale(.87,1.16)',offset:.32},{transform:'scale(1.22,.74)',offset:.5},{transform:'scale(.9,1.13) skewX(-4deg)',offset:.66},{transform:'scale(1.07,.94) skewX(3deg)',offset:.82},{transform:'none'}],{duration:900,easing:'ease-out'});
