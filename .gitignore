@@ -20,6 +20,8 @@
 # The other games and the portal ("All games" button)
 !/landing.html
 !/2048.html
+!/games.js
+!/games.css
 !/minesweeper.html
 !/spectrum-flux.html
 !/tictactoe.html
@@ -43,6 +45,10 @@
 !/assets/og-sudoku-fr.jpg
 !/assets/og-sudoku-pl.jpg
 !/assets/logo-sudoku.png
+!/assets/logo-2048.png
+!/assets/logo-mines.png
+!/assets/og-2048.jpg
+!/assets/og-mines.jpg
 !/assets/seasons/
 /assets/seasons/*
 !/assets/seasons/*.webp

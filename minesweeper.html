@@ -2,989 +2,243 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Minesweeper</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0d0d1a">
+<title>Minesweeper · Wobble Brain Games</title>
+<meta name="description" content="Free Minesweeper with a Daily Challenge, rankings and no ads.">
+<link rel="canonical" href="https://djbebs.github.io/sudoku-world/minesweeper.html">
+<link rel="icon" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/logo-mines.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Minesweeper · Wobble Brain Games">
+<meta property="og:description" content="Free Minesweeper with a Daily Challenge, rankings and no ads.">
+<meta property="og:url" content="https://djbebs.github.io/sudoku-world/minesweeper.html">
+<meta property="og:image" content="https://djbebs.github.io/sudoku-world/assets/og-mines.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="games.css?v=1">
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-body {
-  background: #0d0d1a;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  color: #fff;
-  user-select: none;
-  -webkit-user-select: none;
-  overflow: hidden;
-  touch-action: none;
-}
-
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 25% 15%, rgba(119,0,255,0.10) 0%, transparent 55%),
-    radial-gradient(ellipse at 75% 85%, rgba(255,0,170,0.08) 0%, transparent 55%);
-  pointer-events: none;
-}
-
-/* ── CONTAINER ── */
-#container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform-origin: center center;
-}
-
-/* ── HEADER ── */
-#header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 484px;
-  margin-bottom: 8px;
-}
-
-h1 {
-  font-size: 2.1rem;
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  flex-shrink: 0;
-  background: linear-gradient(90deg,
-    #ff2244 0%, #ff6600 14%, #ffcc00 28%,
-    #aaff00 43%, #00ff88 57%, #00ccff 71%,
-    #7700ff 85%, #ff00aa 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* ── DIFFICULTY BUTTONS ── */
-#diff-btns {
-  display: flex;
-  gap: 6px;
-  flex: 1;
-  justify-content: center;
-}
-
-.diff-btn {
-  background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(255,255,255,0.09);
-  border-radius: 20px;
-  color: rgba(255,255,255,0.45);
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 6px 13px;
-  cursor: pointer;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  transition: all 0.15s;
-}
-.diff-btn:hover { color: rgba(255,255,255,0.8); border-color: rgba(255,255,255,0.22); }
-.diff-btn.active {
-  background: linear-gradient(135deg, #7700ff, #ff00aa);
-  border-color: transparent;
-  color: #fff;
-}
-
-/* ── SMILEY / NEW GAME ── */
-#smiley-btn {
-  background: #12122a;
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 10px;
-  font-size: 1.25rem;
-  padding: 5px 10px;
-  cursor: pointer;
-  line-height: 1;
-  transition: background 0.15s, transform 0.1s;
-  flex-shrink: 0;
-}
-#smiley-btn:hover  { background: rgba(119,0,255,0.22); }
-#smiley-btn:active { transform: scale(0.93); }
-
-/* ── THEME TOGGLE ── */
-#theme-toggle {
-  background: rgba(255,255,255,0.07);
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 10px;
-  font-size: 1rem;
-  padding: 7px 10px;
-  cursor: pointer;
-  transition: background 0.15s;
-  flex-shrink: 0;
-}
-#theme-toggle:hover { background: rgba(255,255,255,0.13); }
-
-/* ── STATS ROW ── */
-#stats {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 484px;
-  margin-bottom: 14px;
-}
-
-.sbox {
-  background: #12122a;
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 10px;
-  padding: 7px 16px;
-  text-align: center;
-  min-width: 96px;
-}
-.slabel {
-  font-size: 0.55rem;
-  text-transform: uppercase;
-  letter-spacing: 0.13em;
-  color: rgba(255,255,255,0.28);
-  margin-bottom: 2px;
-}
-.sval {
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ── BOARD WRAP ── */
-#board-wrap {
-  position: relative;
-  width: 484px;
-  height: 484px;
-}
-
-/* ── BOARD ── */
-#board {
-  position: absolute;
-  inset: 0;
-  background: #0f0f26;
-  border-radius: 18px;
-  padding: 8px;
-  display: grid;
-  box-shadow:
-    0 0 0 1px rgba(255,255,255,0.05),
-    0 12px 50px rgba(0,0,0,0.7),
-    0 0 80px rgba(119,0,255,0.12);
-  overflow: hidden;
-}
-
-/* ── CELLS ── */
-.cell {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 3px;
-  cursor: pointer;
-  font-weight: 900;
-  font-size: var(--cell-fs, 1rem);
-  line-height: 1;
-  transition: background 0.1s;
-}
-.cell:hover:not(.revealed):not(.flagged) { background: rgba(119,0,255,0.22); border-color: rgba(119,0,255,0.38); }
-
-.cell.revealed {
-  background: transparent;
-  border-color: rgba(255,255,255,0.03);
-  cursor: default;
-}
-
-.cell.flagged { background: rgba(255,255,255,0.05); }
-
-.cell.mine-hit {
-  background: rgba(255,34,68,0.45) !important;
-  border-color: rgba(255,34,68,0.6) !important;
-}
-
-.cell.mine-shown { background: rgba(255,255,255,0.02); }
-
-.cell.wrong-flag {
-  background: rgba(255,34,68,0.22) !important;
-}
-
-/* ── NUMBER POP ANIMATION ── */
-@keyframes tpop {
-  from { transform: scale(0); opacity: 0; }
-  to   { transform: scale(1); opacity: 1; }
-}
-.num-pop { animation: tpop 190ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-
-/* ── SPLAT CANVAS ── */
-#splat {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 5;
-  border-radius: 18px;
-}
-
-/* ── OVERLAY ── */
-#overlay {
-  display: none;
-  position: absolute;
-  inset: 0;
-  background: rgba(8, 8, 22, 0.88);
-  border-radius: 18px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  z-index: 20;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-#overlay.on { display: flex; }
-
-#ov-title {
-  font-size: 2.4rem;
-  font-weight: 900;
-  background: linear-gradient(135deg, #ff2244, #ff00aa);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  letter-spacing: -0.02em;
-}
-#overlay.win #ov-title {
-  background: linear-gradient(135deg, #ffcc00, #ff00aa, #7700ff);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-#ov-msg {
-  color: rgba(255,255,255,0.42);
-  font-size: 0.92rem;
-  text-align: center;
-  line-height: 1.65;
-}
-.ov-btns { display: flex; gap: 10px; margin-top: 4px; }
-.ov-btn {
-  border: none;
-  border-radius: 12px;
-  color: #fff;
-  font-size: 0.88rem;
-  font-weight: 700;
-  padding: 12px 26px;
-  cursor: pointer;
-  letter-spacing: 0.04em;
-  background: linear-gradient(135deg, #7700ff, #ff00aa);
-  transition: filter 0.15s, transform 0.1s;
-}
-.ov-btn:hover  { filter: brightness(1.2); }
-.ov-btn:active { transform: scale(0.96); }
-
-/* ── HINT ── */
-#hint {
-  margin-top: 12px;
-  color: rgba(255,255,255,0.13);
-  font-size: 0.67rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-/* ── DAY MODE ── */
-body.day { background: #e8e0d4; color: #2c1f0e; }
-body.day::before { display: none; }
-body.day #board  { background: #f5efe4; box-shadow: 0 4px 24px rgba(80,50,20,0.15); }
-body.day .sbox   { background: #ddd5c8; border-color: rgba(80,50,20,0.1); }
-body.day .slabel { color: rgba(44,31,14,0.45); }
-body.day .diff-btn { background: rgba(80,50,20,0.07); border-color: rgba(80,50,20,0.14); color: rgba(44,31,14,0.55); }
-body.day .diff-btn:hover { color: rgba(44,31,14,0.85); }
-body.day .diff-btn.active { background: linear-gradient(135deg, #7700ff, #ff00aa); border-color: transparent; color: #fff; }
-body.day #theme-toggle { background: rgba(80,50,20,0.07); border-color: rgba(80,50,20,0.14); }
-body.day #smiley-btn   { background: #ddd5c8; border-color: rgba(80,50,20,0.12); }
-body.day #smiley-btn:hover { background: rgba(0,180,90,0.15); }
-body.day .cell { background: rgba(80,50,20,0.07); border-color: rgba(80,50,20,0.11); }
-body.day .cell:hover:not(.revealed):not(.flagged) { background: rgba(119,0,255,0.10); border-color: rgba(119,0,255,0.28); }
-body.day .cell.revealed   { background: transparent; border-color: rgba(80,50,20,0.05); }
-body.day .cell.mine-hit   { background: rgba(255,34,68,0.30) !important; }
-body.day .cell.mine-shown { background: rgba(80,50,20,0.04); }
-body.day #overlay  { background: rgba(232,224,212,0.93); }
-body.day #ov-msg   { color: rgba(44,31,14,0.55); }
-body.day #hint     { color: rgba(44,31,14,0.22); }
+/* The minefield; everything else is in games.css */
+.mines #board { display: grid; grid-template: repeat(var(--n), 1fr) / repeat(var(--n), 1fr); gap: var(--gap, 2px); padding: 8px; background: #12122a; touch-action: none; cursor: pointer; }
+.mines #board::after { display: none; }
+.sq { display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden; border-radius: 18%; font-size: calc(290px / var(--n)); font-weight: 900; line-height: 1; background: linear-gradient(160deg, #4a48a0, #302e74); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22); }
+.sq.open { background: rgba(255,255,255,0.045); box-shadow: none; color: var(--k); }
+.sq.flag, .sq.bomb { font-size: calc(240px / var(--n)); }
+.sq.flag { background: linear-gradient(160deg, #6d3fc4, #4a1f97); }
+.sq.hit { background: #ff2244; } .sq.wrong { background: #7a1030; }
+.sq.cur { outline: 3px solid #00ccff; outline-offset: -1px; z-index: 1; }
+.sq.press { background: #00e676; }
+.sq.pop { animation: tpop 160ms cubic-bezier(.34,1.56,.64,1); }
+/* where the finger is: a magnified view above it, because small squares hide under a thumb */
+#lens { position: absolute; z-index: 8; width: 86px; height: 86px; margin: -43px 0 0 -43px; border: 4px solid #00e676; border-radius: 50%; background: #1a1a3c; display: grid; place-items: center; font-size: 2.4rem; font-weight: 900; pointer-events: none; box-shadow: 0 8px 30px rgba(0,0,0,.6); }
+#lens[hidden] { display: none; }
+body.day .mines #board { background: #cfc4b2; }
+body.day .sq { background: linear-gradient(160deg, #8f86cf, #6f65b8); }
+body.day .sq.open { background: #f5efe4; color: var(--kd); }
+body.day .sq.flag { background: linear-gradient(160deg, #a77be8, #7f4fd0); }
+body.day .sq.hit { background: #ff2244; } body.day .sq.press { background: #00c060; }
+body.day #lens { background: #f5efe4; }
 </style>
 </head>
-<body>
-<div id="container">
-
-  <!-- Header -->
-  <div id="header">
-    <h1>MINES</h1>
-    <div id="diff-btns">
-      <button class="diff-btn active" data-diff="easy">Easy</button>
-      <button class="diff-btn" data-diff="medium">Medium</button>
-      <button class="diff-btn" data-diff="hard">Hard</button>
-    </div>
-    <button id="smiley-btn" title="New game">🙂</button>
-    <button id="theme-toggle" title="Toggle theme">☀️</button>
-  </div>
-
-  <!-- Stats -->
-  <div id="stats">
-    <div class="sbox">
-      <div class="slabel">Mines</div>
-      <div class="sval" id="mine-count">010</div>
-    </div>
-    <div style="flex:1"></div>
-    <div class="sbox">
-      <div class="slabel">Time</div>
-      <div class="sval" id="timer-el">0:00</div>
-    </div>
-    <div class="sbox">
-      <div class="slabel">Best</div>
-      <div class="sval" id="best-el">--:--</div>
-    </div>
-  </div>
-
-  <!-- Board -->
-  <div id="board-wrap">
-    <div id="board"></div>
-    <canvas id="splat"></canvas>
-    <div id="overlay">
-      <div id="ov-title">BOOM! 💥</div>
-      <div id="ov-msg"></div>
-      <div class="ov-btns">
-        <button class="ov-btn" id="ov-newgame">Play Again</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="hint">Left-click to reveal &nbsp;&middot;&nbsp; Right-click to flag 🚩 &nbsp;&middot;&nbsp; Click 🙂 for new game</div>
-
-</div>
-
+<body class="booting">
+<script>
+const GAME = { id: 'mines', pre: 'mines-', page: 'minesweeper.html', logo: 'assets/logo-mines.png', emoji: '💣 ', levels: ['easy', 'medium', 'hard'], third: 'minesLeft', timed: true, flags: true, oldBest: { easy: 'ms-best-easy', medium: 'ms-best-medium' } };
+</script>
+<script src="games.js?v=1"></script>
 <script>
 'use strict';
+// Square grids, so that each fits a phone without scrolling. Easy and Medium are unchanged; Hard has Medium's size with many more mines.
+const GRIDS = { easy: { n: 9, mines: 10 }, medium: { n: 16, mines: 40 }, hard: { n: 16, mines: 52 } };
+const INK = ['', '#4dd8ff', '#4df093', '#ff6b81', '#c18bff', '#ffb74d', '#2ff0d0', '#ff7ae0', '#ffffff'], INK_DAY = ['', '#0067a8', '#007a3d', '#c4002b', '#5b1fb0', '#a14f00', '#00706a', '#a3007e', '#2c1f0e'];
+const SPLASH = [['#ff4466','#ff2244','#ff2244'], ['#ff8833','#ff6600','#ff6600'], ['#ffee55','#ffdd00','#ffdd00'], ['#44ff99','#00ff66','#00ff66'], ['#44ddff','#00ccff','#00ccff'], ['#aa44ff','#7700ff','#7700ff']];
 
-// ══════════════════════════════════════════════════════════════
-// CONSTANTS
-// ══════════════════════════════════════════════════════════════
-const DIFFS = {
-  easy:   { cols: 9,  rows: 9,  mines: 10, cell: 52 },
-  medium: { cols: 16, rows: 16, mines: 40, cell: 29 },
-  hard:   { cols: 30, rows: 16, mines: 99, cell: 29 },
+boardEl.insertAdjacentHTML('afterend', '<div id="lens" hidden aria-hidden="true"></div>');
+const lens = byId('lens'), flagBtn = byId('flag-toggle');
+let n, total, sq, placed, daily, flagMode = false, cur = null;   // sq[i] = { el, mine, open, flag, near }
+
+const around = i => {
+  const r = Math.floor(i / n), c = i % n, out = [];
+  for (let y = Math.max(0, r - 1); y <= Math.min(n - 1, r + 1); y++) for (let x = Math.max(0, c - 1); x <= Math.min(n - 1, c + 1); x++) if (y * n + x !== i) out.push(y * n + x);
+  return out;
 };
-const BPAD = 8;
-const NUM_COLORS = ['','#ff2244','#ff6600','#ffdd00','#aaff00','#00ff66','#00ffcc','#00ccff','#7700ff'];
-const WIN_SPLAT = [
-  ['#ff4466','#ff2244','#ff2244'], ['#ff8833','#ff6600','#ff6600'],
-  ['#ffee55','#ffdd00','#ffdd00'], ['#ccff33','#aaff00','#aaff00'],
-  ['#44ff99','#00ff66','#00ff66'], ['#44ffee','#00ffcc','#00ffcc'],
-  ['#44ddff','#00ccff','#00ccff'], ['#aa44ff','#7700ff','#7700ff'],
-];
+function build(isDaily) {
+  daily = isDaily;
+  ({ n, mines: total } = GRIDS[isDaily ? 'medium' : level]);
+  CELL_SZ = 464 / n;
+  boardEl.style.setProperty('--n', n);
+  boardEl.style.setProperty('--gap', n > 9 ? '2px' : '4px');
+  boardEl.textContent = '';
+  sq = Array.from({ length: n * n }, (_, i) => { const e = el('div', 'sq'); e.dataset.i = i; boardEl.append(e); return { el: e }; });
+  placed = false;
+  cur = null;
+  lens.hidden = true;
+  setFlagMode(false);
+  left();
+}
+// The first square opened is never a mine, nor its neighbours. The Daily's mines come from the date, around the middle of the grid
+function lay(first, rnd) {
+  const safe = new Set([first, ...around(first)]), spots = sq.map((_, i) => i).filter(i => !safe.has(i));
+  for (let k = 0; k < total; k++) { const j = k + Math.floor(rnd() * (spots.length - k)); [spots[k], spots[j]] = [spots[j], spots[k]]; sq[spots[k]].mine = true; }
+  count();
+}
+function count() { placed = true; sq.forEach((s, i) => { s.near = around(i).filter(j => sq[j].mine).length; }); }
+const left = () => { thirdEl.textContent = total - sq.filter(s => s.flag).length; };
 
-// ══════════════════════════════════════════════════════════════
-// DOM REFS
-// ══════════════════════════════════════════════════════════════
-const boardEl    = document.getElementById('board');
-const boardWrap  = document.getElementById('board-wrap');
-const canvas     = document.getElementById('splat');
-const ctx        = canvas.getContext('2d');
-const overlay    = document.getElementById('overlay');
-const ovTitle    = document.getElementById('ov-title');
-const ovMsg      = document.getElementById('ov-msg');
-const mineCountEl= document.getElementById('mine-count');
-const timerEl    = document.getElementById('timer-el');
-const bestEl     = document.getElementById('best-el');
-const smileyBtn  = document.getElementById('smiley-btn');
-const headerEl   = document.getElementById('header');
-const statsEl    = document.getElementById('stats');
-
-// ══════════════════════════════════════════════════════════════
-// GAME STATE
-// ══════════════════════════════════════════════════════════════
-let diff         = 'easy';
-let grid         = [];    // grid[r][c] = { mine, revealed, flagged, adj, el }
-let firstClick   = true;
-let gameEnded    = false;
-let won          = false;
-let timerSecs    = 0;
-let timerIv      = null;
-let timerStarted = false;
-let flagCount    = 0;
-
-const bestTimes = {
-  easy:   +localStorage.getItem('ms-best-easy')   || 0,
-  medium: +localStorage.getItem('ms-best-medium') || 0,
-  hard:   +localStorage.getItem('ms-best-hard')   || 0,
-};
-
-// ══════════════════════════════════════════════════════════════
-// BOARD SIZE HELPERS
-// ══════════════════════════════════════════════════════════════
-function getBW() { const d = DIFFS[diff]; return d.cols * d.cell + 2 * BPAD; }
-function getBH() { const d = DIFFS[diff]; return d.rows * d.cell + 2 * BPAD; }
-
-// ══════════════════════════════════════════════════════════════
-// BUILD BOARD DOM
-// ══════════════════════════════════════════════════════════════
-function buildBoard() {
-  const { cols, rows, cell } = DIFFS[diff];
-  const bw = getBW(), bh = getBH();
-
-  boardWrap.style.width  = bw + 'px';
-  boardWrap.style.height = bh + 'px';
-  canvas.width  = bw;
-  canvas.height = bh;
-  ctx.clearRect(0, 0, bw, bh);
-
-  headerEl.style.width = bw + 'px';
-  statsEl.style.width  = bw + 'px';
-
-  boardEl.style.gridTemplateColumns = `repeat(${cols}, ${cell}px)`;
-  boardEl.style.gridTemplateRows    = `repeat(${rows}, ${cell}px)`;
-  boardEl.style.setProperty('--cell-fs', cell >= 40 ? '1.3rem' : '0.82rem');
-  boardEl.innerHTML = '';
-  grid = [];
-
-  for (let r = 0; r < rows; r++) {
-    grid[r] = [];
-    for (let c = 0; c < cols; c++) {
-      const el = document.createElement('div');
-      el.className = 'cell';
-      el.addEventListener('click',       () => onCellClick(r, c));
-      el.addEventListener('contextmenu', e  => { e.preventDefault(); onRightClick(r, c); });
-      boardEl.appendChild(el);
-      grid[r][c] = { mine: false, revealed: false, flagged: false, adj: 0, el };
-    }
+function reveal(i, pop) {
+  const s = sq[i];
+  s.open = true;
+  s.el.classList.add('open');
+  if (!s.near) return;
+  s.el.textContent = s.near;
+  s.el.style.setProperty('--k', INK[s.near]);
+  s.el.style.setProperty('--kd', INK_DAY[s.near]);
+  if (pop) s.el.classList.add('pop');
+}
+// Opens a square and, from an empty one, everything around it
+function flood(first, pop) {
+  const todo = [first];
+  let opened = 0;
+  while (todo.length) {
+    const i = todo.pop();
+    if (sq[i].open || sq[i].flag) continue;
+    reveal(i, pop && i === first);
+    opened++;
+    if (!sq[i].near) todo.push(...around(i));
   }
+  return opened;
 }
-
-// ══════════════════════════════════════════════════════════════
-// MINE PLACEMENT  (after first click — guarantees safe open)
-// ══════════════════════════════════════════════════════════════
-function shuffle(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
+function open(i) {
+  if (sq[i].open || sq[i].flag) return;
+  if (!placed) lay(i, mulberry32(gameSeed));
+  moved();
+  if (sq[i].mine) { boom(i); return; }
+  if (flood(i, true) > 4) noise(0.18, 'lowpass', 550, 0.06, 1.1); else noise(0.05, 'bandpass', 1200, 0.045);
+  if (sq.every(s => s.mine || s.open)) win();
 }
-
-function placeMines(safeR, safeC) {
-  const { cols, rows, mines } = DIFFS[diff];
-
-  // Exclude clicked cell + all 8 neighbours
-  const exclude = new Set();
-  for (let dr = -1; dr <= 1; dr++)
-    for (let dc = -1; dc <= 1; dc++) {
-      const nr = safeR + dr, nc = safeC + dc;
-      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols)
-        exclude.add(nr * cols + nc);
-    }
-
-  const candidates = [];
-  for (let i = 0; i < rows * cols; i++) if (!exclude.has(i)) candidates.push(i);
-  shuffle(candidates);
-
-  for (let i = 0; i < Math.min(mines, candidates.length); i++) {
-    const pos = candidates[i];
-    grid[Math.floor(pos / cols)][pos % cols].mine = true;
-  }
-
-  // Compute adjacency counts
-  for (let r = 0; r < rows; r++)
-    for (let c = 0; c < cols; c++)
-      if (!grid[r][c].mine) grid[r][c].adj = countAdj(r, c);
+function flag(i) {
+  const s = sq[i];
+  if (s.open) return;
+  s.flag = !s.flag;
+  s.el.classList.toggle('flag', s.flag);
+  s.el.textContent = s.flag ? '🚩' : '';
+  note(s.flag ? 400 : 650, 0, 0.1, 0.05, 'square', s.flag ? 650 : 280);
+  buzz(12);
+  moved();
+  left();
 }
-
-function countAdj(r, c) {
-  const { cols, rows } = DIFFS[diff];
-  let n = 0;
-  for (let dr = -1; dr <= 1; dr++)
-    for (let dc = -1; dc <= 1; dc++) {
-      if (dr === 0 && dc === 0) continue;
-      const nr = r + dr, nc = c + dc;
-      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc].mine) n++;
-    }
-  return n;
+// A tap on a number that already has all its flags opens the squares around it
+function chord(i) {
+  const near = around(i);
+  if (!sq[i].near || near.filter(j => sq[j].flag).length !== sq[i].near) return;
+  for (const j of near) { if (over) return; open(j); }
 }
-
-// ══════════════════════════════════════════════════════════════
-// REVEAL LOGIC
-// ══════════════════════════════════════════════════════════════
-function revealCell(r, c, animate) {
-  const cell = grid[r][c];
-  if (cell.revealed || cell.flagged) return;
-  cell.revealed = true;
-
-  const el = cell.el;
-  el.classList.add('revealed');
-
-  if (cell.adj > 0) {
-    el.textContent       = cell.adj;
-    el.style.color       = NUM_COLORS[cell.adj];
-    el.style.textShadow  = `0 0 14px ${NUM_COLORS[cell.adj]}99`;
-    if (animate) {
-      el.classList.add('num-pop');
-      el.addEventListener('animationend', () => el.classList.remove('num-pop'), { once: true });
-    }
-  }
+function act(i, asFlag) {
+  if (over || paused) return;
+  if (sq[i].open) chord(i); else if (asFlag) flag(i); else open(i);
 }
-
-function floodReveal(startR, startC) {
-  const { cols, rows } = DIFFS[diff];
-  const visited = new Set();
-  const queue   = [[startR, startC]];
-  visited.add(startR * cols + startC);
-  let count = 0;
-
-  while (queue.length) {
-    const [r, c] = queue.shift();
-    if (grid[r][c].adj === 0) {
-      for (let dr = -1; dr <= 1; dr++)
-        for (let dc = -1; dc <= 1; dc++) {
-          if (dr === 0 && dc === 0) continue;
-          const nr = r + dr, nc = c + dc;
-          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
-            const key = nr * cols + nc;
-            if (!visited.has(key) && !grid[nr][nc].mine && !grid[nr][nc].flagged) {
-              visited.add(key);
-              revealCell(nr, nc, false);
-              queue.push([nr, nc]);
-              count++;
-            }
-          }
-        }
-    }
-  }
-
-  if (count > 4) playCascade();
-}
-
-// ══════════════════════════════════════════════════════════════
-// INPUT — LEFT CLICK
-// ══════════════════════════════════════════════════════════════
-function onCellClick(r, c) {
-  if (gameEnded || won) return;
-  const cell = grid[r][c];
-  if (cell.revealed || cell.flagged) return;
-
-  if (firstClick) {
-    firstClick = false;
-    placeMines(r, c);
-    startTimerIfNeeded();
-  }
-
-  if (cell.mine) {
-    doExplosion(r, c);
-    return;
-  }
-
-  revealCell(r, c, true);
-  if (cell.adj === 0) floodReveal(r, c);
-  else playReveal();
-
-  if (checkWin()) doWin();
-}
-
-// ══════════════════════════════════════════════════════════════
-// INPUT — RIGHT CLICK (flag toggle)
-// ══════════════════════════════════════════════════════════════
-function onRightClick(r, c) {
-  if (gameEnded || won) return;
-  const cell = grid[r][c];
-  if (cell.revealed) return;
-
-  cell.flagged = !cell.flagged;
-  flagCount   += cell.flagged ? 1 : -1;
-
-  if (cell.flagged) {
-    cell.el.classList.add('flagged');
-    cell.el.textContent = '🚩';
-    playFlagPlace();
-  } else {
-    cell.el.classList.remove('flagged');
-    cell.el.textContent = '';
-    playFlagRemove();
-  }
-
-  updateMineCount();
-}
-
-// ══════════════════════════════════════════════════════════════
-// WIN / LOSE
-// ══════════════════════════════════════════════════════════════
-function checkWin() {
-  const { cols, rows } = DIFFS[diff];
-  for (let r = 0; r < rows; r++)
-    for (let c = 0; c < cols; c++)
-      if (!grid[r][c].mine && !grid[r][c].revealed) return false;
-  return true;
-}
-
-function doExplosion(r, c) {
-  gameEnded = true;
-  stopTimer();
-  smileyBtn.textContent = '😵';
-
-  // Highlight hit mine
-  const hitCell = grid[r][c];
-  hitCell.revealed = true;
-  hitCell.el.classList.add('revealed', 'mine-hit');
-  hitCell.el.textContent = '💣';
-
-  const { cols, rows } = DIFFS[diff];
-  for (let rr = 0; rr < rows; rr++)
-    for (let cc = 0; cc < cols; cc++) {
-      const cell = grid[rr][cc];
-      if (rr === r && cc === c) continue;
-      if (cell.mine && !cell.flagged) {
-        cell.revealed = true;
-        cell.el.classList.add('revealed', 'mine-shown');
-        cell.el.textContent = '💣';
-      }
-      // Mark incorrectly flagged cells
-      if (cell.flagged && !cell.mine) {
-        cell.el.classList.add('wrong-flag');
-        cell.el.textContent = '❌';
-      }
-    }
-
-  const cellSz = DIFFS[diff].cell;
-  const cx = BPAD + (c + 0.5) * cellSz;
-  const cy = BPAD + (r + 0.5) * cellSz;
-  startSplat();
-  drawSplat(cx,      cy,      ['#ff4466','#ff2244','#ff2244'], cellSz);
-  drawSplat(cx + 24, cy - 18, ['#ff8833','#ff6600','#ff6600'], cellSz);
-  drawSplat(cx - 20, cy + 15, ['#ffee55','#ffdd00','#ffdd00'], cellSz);
-  endSplat();
-
-  playExplosion();
-
-  setTimeout(() => {
-    overlay.classList.remove('win');
-    overlay.classList.add('on');
-    ovTitle.textContent = 'BOOM! 💥';
-    ovMsg.textContent   = 'You hit a mine.  Time: ' + fmtTime(timerSecs);
-  }, 650);
-}
-
-function doWin() {
-  won = true;
-  stopTimer();
-  smileyBtn.textContent = '😎';
-
-  const prev    = bestTimes[diff];
-  const newBest = !prev || timerSecs < prev;
-  if (newBest) {
-    bestTimes[diff] = timerSecs;
-    localStorage.setItem('ms-best-' + diff, timerSecs);
-    updateBest();
-  }
-
-  // Auto-flag remaining unflagged mines
-  const { cols, rows } = DIFFS[diff];
-  for (let r = 0; r < rows; r++)
-    for (let c = 0; c < cols; c++) {
-      const cell = grid[r][c];
-      if (cell.mine && !cell.flagged) {
-        cell.flagged = true;
-        cell.el.classList.add('flagged');
-        cell.el.textContent = '🚩';
-      }
-    }
-  flagCount = DIFFS[diff].mines;
-  updateMineCount();
-
-  // Rainbow splat
-  const bw = getBW(), bh = getBH();
-  const pts = [
-    [bw*0.50, bh*0.50], [bw*0.18, bh*0.18], [bw*0.82, bh*0.18],
-    [bw*0.18, bh*0.82], [bw*0.82, bh*0.82], [bw*0.50, bh*0.18],
-    [bw*0.50, bh*0.82], [bw*0.18, bh*0.50], [bw*0.82, bh*0.50],
-  ];
-  startSplat();
-  const csz = DIFFS[diff].cell;
-  for (let i = 0; i < pts.length; i++)
-    drawSplat(pts[i][0], pts[i][1], WIN_SPLAT[i % WIN_SPLAT.length], csz);
-  endSplat();
-
-  playWin();
-
-  let msg = 'Time: ' + fmtTime(timerSecs);
-  if (newBest) msg += '<br><span style="color:#ffdd00;font-weight:800">&#9733; New best time!</span>';
-
-  setTimeout(() => {
-    overlay.classList.add('on', 'win');
-    ovTitle.textContent = 'YOU WIN! 😎';
-    ovMsg.innerHTML = msg;
-  }, 500);
-}
-
-// ══════════════════════════════════════════════════════════════
-// NEW GAME
-// ══════════════════════════════════════════════════════════════
-function newGame() {
-  stopTimer();
-  clearSplatTimers();
-  overlay.classList.remove('on', 'win');
-
-  firstClick   = true;
-  gameEnded    = false;
-  won          = false;
-  timerSecs    = 0;
-  timerStarted = false;
-  flagCount    = 0;
-
-  smileyBtn.textContent = '🙂';
-  updateTimer();
-  updateBest();
-  updateMineCount();
-  buildBoard();
-  fitScreen();
-}
-
-// ══════════════════════════════════════════════════════════════
-// TIMER
-// ══════════════════════════════════════════════════════════════
-function startTimerIfNeeded() {
-  if (timerStarted) return;
-  timerStarted = true;
-  timerIv = setInterval(() => { timerSecs++; updateTimer(); }, 1000);
-}
-function stopTimer() { clearInterval(timerIv); timerIv = null; }
-
-function fmtTime(s) {
-  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-}
-function updateTimer()     { timerEl.textContent     = fmtTime(timerSecs); }
-function updateBest()      { bestEl.textContent      = bestTimes[diff] ? fmtTime(bestTimes[diff]) : '--:--'; }
-function updateMineCount() { mineCountEl.textContent = String(Math.max(0, DIFFS[diff].mines - flagCount)).padStart(3, '0'); }
-
-// ══════════════════════════════════════════════════════════════
-// AUDIO  (Web Audio API — procedural, no external files)
-// ══════════════════════════════════════════════════════════════
-let _ac = null;
-function getAC() {
-  if (!_ac) _ac = new (window.AudioContext || window.webkitAudioContext)();
-  if (_ac.state === 'suspended') _ac.resume();
-  return _ac;
-}
-
-function playReveal() {
-  try {
-    const a = getAC();
-    const n = Math.floor(a.sampleRate * 0.05);
-    const b = a.createBuffer(1, n, a.sampleRate);
-    const d = b.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/n, 1.8);
-    const src = a.createBufferSource(); src.buffer = b;
-    const flt = a.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 1200; flt.Q.value = 0.6;
-    const g   = a.createGain(); g.gain.value = 0.045;
-    src.connect(flt); flt.connect(g); g.connect(a.destination);
-    src.start();
-  } catch(_){}
-}
-
-function playCascade() {
-  try {
-    const a = getAC();
-    const n = Math.floor(a.sampleRate * 0.18);
-    const b = a.createBuffer(1, n, a.sampleRate);
-    const d = b.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/n, 1.1);
-    const src = a.createBufferSource(); src.buffer = b;
-    const flt = a.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 550;
-    const g   = a.createGain(); g.gain.value = 0.06;
-    src.connect(flt); flt.connect(g); g.connect(a.destination);
-    src.start();
-  } catch(_){}
-}
-
-function playFlagPlace() {
-  try {
-    const a   = getAC();
-    const osc = a.createOscillator();
-    const g   = a.createGain();
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(400, a.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(650, a.currentTime + 0.06);
-    g.gain.setValueAtTime(0.05, a.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.10);
-    osc.connect(g); g.connect(a.destination);
-    osc.start(); osc.stop(a.currentTime + 0.11);
-  } catch(_){}
-}
-
-function playFlagRemove() {
-  try {
-    const a   = getAC();
-    const osc = a.createOscillator();
-    const g   = a.createGain();
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(650, a.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(280, a.currentTime + 0.09);
-    g.gain.setValueAtTime(0.04, a.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.11);
-    osc.connect(g); g.connect(a.destination);
-    osc.start(); osc.stop(a.currentTime + 0.12);
-  } catch(_){}
-}
-
-function playExplosion() {
-  try {
-    const a = getAC();
-    // Noise boom
-    const n = Math.floor(a.sampleRate * 0.55);
-    const b = a.createBuffer(1, n, a.sampleRate);
-    const d = b.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/n, 0.65);
-    const src = a.createBufferSource(); src.buffer = b;
-    const flt = a.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 220;
-    const g   = a.createGain(); g.gain.value = 0.38;
-    src.connect(flt); flt.connect(g); g.connect(a.destination);
-    src.start();
-    // Sine sub-punch
-    const osc = a.createOscillator();
-    const og  = a.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(80, a.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(28, a.currentTime + 0.45);
-    og.gain.setValueAtTime(0.28, a.currentTime);
-    og.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.5);
-    osc.connect(og); og.connect(a.destination);
-    osc.start(); osc.stop(a.currentTime + 0.55);
-  } catch(_){}
-}
-
-function playWin() {
-  try {
-    const a = getAC();
-    [440, 554, 659, 784, 880].forEach((freq, i) => {
-      const osc = a.createOscillator();
-      const g   = a.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      const t = a.currentTime + i * 0.12;
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(0.12, t + 0.05);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
-      osc.connect(g); g.connect(a.destination);
-      osc.start(t); osc.stop(t + 0.6);
-    });
-  } catch(_){}
-}
-
-// ══════════════════════════════════════════════════════════════
-// CANVAS SPLAT  (identical algorithm to 2048 / Sudoku)
-// ══════════════════════════════════════════════════════════════
-let _st1 = null, _st2 = null;
-
-function clearSplatTimers() {
-  clearTimeout(_st1); clearTimeout(_st2);
-  _st1 = _st2 = null;
-}
-
-function startSplat() {
-  clearSplatTimers();
-  ctx.clearRect(0, 0, getBW(), getBH());
-  canvas.style.transition = 'none';
-  canvas.style.opacity    = '1';
-}
-
-function drawSplat(cx, cy, [ca, cb, cg], cellSz) {
-  const sz = cellSz || 52;
-  const blobCount = 9 + Math.floor(Math.random() * 8);
-  const grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, sz * 0.54);
-  grd.addColorStop(0, cg + 'cc');
-  grd.addColorStop(1, cg + '00');
-  ctx.save();
-  ctx.globalAlpha = 0.55;
-  ctx.fillStyle   = grd;
-  ctx.beginPath();
-  ctx.arc(cx, cy, sz * 0.54, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  for (let i = 0; i < blobCount; i++) {
-    const baseAngle = (Math.PI * 2 / blobCount) * i;
-    const angle     = baseAngle + (Math.random() - 0.5) * 0.9;
-    const dist      = 16 + Math.random() * 120;
-    const bsz       = 6 + Math.random() * 22;
-    const bx        = cx + Math.cos(angle) * dist;
-    const by        = cy + Math.sin(angle) * dist;
-    const col       = dist < 62 ? ca : cb;
-    ctx.save();
-    ctx.globalAlpha = 0.62 + Math.random() * 0.38;
-    ctx.fillStyle   = col;
-    ctx.translate(bx, by);
-    ctx.rotate(angle + Math.PI / 2 + (Math.random() - 0.5) * 0.5);
-    ctx.scale(0.65 + Math.random() * 0.75, 1);
-    ctx.beginPath();
-    ctx.moveTo(0, -bsz * 0.65);
-    ctx.bezierCurveTo( bsz*0.55, -bsz*0.40,  bsz*0.62,  bsz*0.25, 0,  bsz*0.65);
-    ctx.bezierCurveTo(-bsz*0.62,  bsz*0.25, -bsz*0.55, -bsz*0.40, 0, -bsz*0.65);
-    ctx.fill();
-    if (Math.random() > 0.42) {
-      const sd = bsz * (0.85 + Math.random() * 0.9);
-      const sa = angle + (Math.random() - 0.5) * 1.5;
-      ctx.beginPath();
-      ctx.arc(Math.cos(sa)*sd, Math.sin(sa)*sd, bsz*0.22, 0, Math.PI*2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-}
-
-function endSplat() {
-  _st1 = setTimeout(() => {
-    canvas.style.transition = 'opacity 760ms ease-out';
-    canvas.style.opacity    = '0';
-    _st2 = setTimeout(() => {
-      ctx.clearRect(0, 0, getBW(), getBH());
-      canvas.style.transition = 'none';
-      canvas.style.opacity    = '1';
-    }, 790);
-  }, 160);
-}
-
-// ══════════════════════════════════════════════════════════════
-// EVENT LISTENERS
-// ══════════════════════════════════════════════════════════════
-document.querySelectorAll('.diff-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    diff = btn.dataset.diff;
-    document.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b === btn));
-    newGame();
+const splash = (i, c) => drawSplat(8 + (i % n + 0.5) * CELL_SZ, 8 + (Math.floor(i / n) + 0.5) * CELL_SZ, c);
+function boom(i) {
+  sq[i].el.className = 'sq open bomb hit';
+  sq[i].el.textContent = '💣';
+  // The Daily can be tried again, so its other mines stay hidden
+  if (!daily) sq.forEach((s, j) => {
+    if (s.mine && !s.flag && j !== i) { s.el.className = 'sq open bomb'; s.el.textContent = '💣'; }
+    if (s.flag && !s.mine) { s.el.className = 'sq wrong'; s.el.textContent = '✕'; }
   });
-});
-
-smileyBtn.addEventListener('click', newGame);
-document.getElementById('ov-newgame').addEventListener('click', newGame);
-
-let isDayMode = false;
-document.getElementById('theme-toggle').addEventListener('click', () => {
-  isDayMode = !isDayMode;
-  document.body.classList.toggle('day', isDayMode);
-  document.getElementById('theme-toggle').textContent = isDayMode ? '🌙' : '☀️';
-});
-
-// Suppress native context menu on the whole board
-boardEl.addEventListener('contextmenu', e => e.preventDefault());
-
-// ══════════════════════════════════════════════════════════════
-// RESPONSIVE SCALE  (identical formula to Sudoku / 2048)
-// ══════════════════════════════════════════════════════════════
-function fitScreen() {
-  const bw = getBW(), bh = getBH();
-  const s = Math.min(1,
-    (window.innerWidth  - 16) / (bw + 20),
-    (window.innerHeight - 20) / (bh + 220));
-  document.getElementById('container').style.transform = 'scale(' + s + ')';
+  startSplat();
+  SPLASH.slice(0, 3).forEach(c => splash(i, c));
+  endSplat();
+  noise(0.55, 'lowpass', 220, 0.38, 0.65);
+  note(80, 0, 0.5, 0.28, 'sine', 28);
+  buzz(250);
+  endGame(null, 900);
 }
-window.addEventListener('resize', fitScreen);
+function win() {
+  sq.forEach(s => { if (s.mine && !s.flag) { s.flag = true; s.el.classList.add('flag'); s.el.textContent = '🚩'; } });
+  left();
+  startSplat();
+  SPLASH.forEach((c, k) => splash(Math.floor((0.2 + 0.6 * (k % 3) / 2) * n) + n * Math.floor((k < 3 ? 0.25 : 0.75) * n), c));
+  endSplat();
+  endGame({ value: Math.max(1, timerSecs), win: true }, 700);
+}
 
-// ══════════════════════════════════════════════════════════════
-// START
-// ══════════════════════════════════════════════════════════════
-newGame();
+function setFlagMode(on) { flagMode = on; flagBtn.setAttribute('aria-pressed', String(on)); }
+flagBtn.addEventListener('click', () => setFlagMode(!flagMode));
+
+// Touch: the square under the finger is lit and magnified; slide to correct, lift to play, hold to plant a flag, leave the grid to cancel.
+let press = null;   // { i, timer, touch }
+const at = e => { const s = document.elementFromPoint(e.clientX, e.clientY)?.closest('.sq'); return s ? +s.dataset.i : null; };
+function aim(i) {
+  if (press.i !== null) sq[press.i]?.el.classList.remove('press');
+  clearTimeout(press.timer);
+  press.i = i;
+  lens.hidden = !press.touch || i === null || n < 12;
+  if (i === null) return;
+  const s = sq[i];
+  if (!s.open) s.el.classList.add('press');
+  if (!lens.hidden) {
+    const r = Math.floor(i / n), y = 8 + (r + 0.5) * CELL_SZ;
+    lens.style.left = Math.min(437, Math.max(43, 8 + (i % n + 0.5) * CELL_SZ)) / 4.8 + '%';
+    lens.style.top = (y > 110 ? y - 82 : y + 92) / 4.8 + '%';
+    lens.textContent = s.open ? s.near || '' : s.flag ? '🚩' : flagMode ? '🚩' : '?';
+  }
+  if (!s.open) press.timer = setTimeout(() => { const j = press.i; drop(); act(j, true); }, 420);
+}
+function drop() {
+  if (!press) return;
+  clearTimeout(press.timer);
+  if (press.i !== null) sq[press.i]?.el.classList.remove('press');
+  lens.hidden = true;
+  press = null;
+}
+boardEl.addEventListener('pointerdown', e => {
+  if (e.button || over || paused || press) return;
+  const i = at(e);
+  if (i === null) return;
+  cur?.el.classList.remove('cur'); cur = null;
+  press = { i: null, touch: e.pointerType !== 'mouse' };
+  aim(i);
+});
+document.addEventListener('pointermove', e => { if (press) { const i = at(e); if (i !== press.i) aim(i); } });
+document.addEventListener('pointerup', () => { if (!press) return; const { i } = press; drop(); if (i !== null) act(i, flagMode); });
+document.addEventListener('pointercancel', drop);
+boardEl.addEventListener('contextmenu', e => { e.preventDefault(); const i = at(e); if (i !== null && !press && e.pointerType !== 'touch') act(i, true); });
+
+// Keyboard: arrows, Enter or Space to open, F for a flag
+document.addEventListener('keydown', e => {
+  if (busyScreen() || over || paused || e.ctrlKey || e.metaKey || e.altKey) return;
+  const step = { ArrowUp: -n, ArrowDown: n, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (step) {
+    e.preventDefault();
+    const i = cur ? +cur.el.dataset.i : Math.floor(n / 2) * n + Math.floor(n / 2), j = i + step;
+    const ok = !cur || (j >= 0 && j < n * n && (Math.abs(step) > 1 || Math.floor(i / n) === Math.floor(j / n)));
+    cur?.el.classList.remove('cur');
+    cur = sq[cur && ok ? j : i];
+    cur.el.classList.add('cur');
+  } else if (e.key.toLowerCase() === 'f') { if (cur) act(+cur.el.dataset.i, true); else setFlagMode(!flagMode); }
+  else if ((e.key === 'Enter' || e.key === ' ') && cur && !document.activeElement.closest('button, a')) { e.preventDefault(); act(+cur.el.dataset.i, false); }
+});
+
+const middle = () => Math.floor(n / 2) * n + Math.floor(n / 2);
+startKit({
+  begin(seed, isDaily) {
+    build(isDaily);
+    if (isDaily) { lay(middle(), mulberry32(seed)); flood(middle()); }   // same mines and same opening for everybody
+  },
+  save: () => placed ? { mines: sq.map(s => +!!s.mine).join(''), open: sq.map(s => +!!s.open).join(''), flags: sq.map(s => +!!s.flag).join('') } : null,
+  restore(s, seed, isDaily) {
+    build(isDaily);
+    const ok = v => typeof v === 'string' && v.length === n * n && /^[01]+$/.test(v);
+    if (!s || !ok(s.mines) || !ok(s.open) || !ok(s.flags) || s.mines.split('1').length - 1 !== total) return false;
+    for (let i = 0; i < n * n; i++) { sq[i].mine = s.mines[i] === '1'; if (sq[i].mine && s.open[i] === '1') return false; }
+    count();
+    sq.forEach((q, i) => {
+      if (s.open[i] === '1') reveal(i);
+      else if (s.flags[i] === '1') { q.flag = true; q.el.classList.add('flag'); q.el.textContent = '🚩'; }
+    });
+    left();
+    return true;
+  },
+});
 </script>
 </body>
 </html>

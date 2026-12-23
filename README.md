@@ -269,3 +269,10 @@ Requirements: Node 22+, **Java 11+** (the Firestore emulator), Google Chrome (se
 * **Firebase SDK version:** bump the `SDK` URL constant at the top of `online.js`, run the tests.
 * **Privacy:** the only data stored is the chosen nickname, an anonymous ID and the scores. There are no emails or tracking cookies from this feature. To honour a deletion request, remove the player's documents in `scores` and `players` (and the user under Authentication → Users).
 * **Keep secrets out of the site:** service-account keys and Admin credentials must never be placed in this repository.
+
+## 2048 and Minesweeper
+
+`2048.html` and `minesweeper.html` hold only their own rules. Everything they share with Sudoku (header, languages, scores and
+nickname, Daily Challenge, calendar, sharing, fit to screen) is in `games.js` and `games.css`, copied from `sudoku.html`.
+After changing one of these two files, raise the `?v=` number in both pages. Scores stay on the player's device
+(`g2048-*`, `mines-*`; the older records `2048-best-v3` and `ms-best-*` are still used). Never rename or delete these keys.
