@@ -79,6 +79,13 @@ const I18N = {
     shareMsMissing: "Couldn't open Messenger. Link copied.",
     inviteBravo: "🏆 Well done!",
     inviteText: "Challenge your friends!",
+    tabLocal: "This device",
+    tabWorld: "Worldwide",
+    refresh: "Refresh",
+    olLoading: "Loading the worldwide ranking…",
+    olEmpty: "No online scores yet.<br>Be the first!",
+    olOffline: "You are offline — the worldwide ranking is unavailable. The game itself still works.",
+    olError: "The online ranking is unavailable right now. Try again in a moment.",
     olPlaying: n => 'Playing as ' + n + '  ✎',
     olNoNick: "Choose a nickname  ✎",
     nickTitle: "Your nickname",
@@ -146,6 +153,13 @@ const I18N = {
     shareMsMissing: "Impossible d'ouvrir Messenger. Lien copié.",
     inviteBravo: "🏆 Bravo\u00a0!",
     inviteText: "Défie tes amis\u00a0!",
+    tabLocal: "Cet appareil",
+    tabWorld: "Monde",
+    refresh: "Actualiser",
+    olLoading: "Chargement du classement mondial…",
+    olEmpty: "Aucun score en ligne pour l’instant.<br>Soyez le premier\u00a0!",
+    olOffline: "Vous êtes hors ligne — le classement mondial est indisponible. Le jeu reste jouable.",
+    olError: "Le classement en ligne est indisponible pour le moment. Réessayez dans un instant.",
     olPlaying: n => 'Pseudo' + NBSP + ': ' + n + '  ✎',
     olNoNick: "Choisir un pseudo  ✎",
     nickTitle: "Votre pseudo",
@@ -213,6 +227,13 @@ const I18N = {
     shareMsMissing: "Nie udało się otworzyć Messengera. Link skopiowany.",
     inviteBravo: "🏆 Brawo!",
     inviteText: "Rzuć wyzwanie znajomym!",
+    tabLocal: "To urządzenie",
+    tabWorld: "Świat",
+    refresh: "Odśwież",
+    olLoading: "Ładowanie rankingu światowego…",
+    olEmpty: "Nie ma jeszcze wyników online.<br>Bądź pierwszy!",
+    olOffline: "Jesteś offline — ranking światowy jest niedostępny. Gra nadal działa.",
+    olError: "Ranking online jest teraz niedostępny. Spróbuj ponownie za chwilę.",
     olPlaying: n => 'Gracz: ' + n + '  ✎',
     olNoNick: "Wybierz pseudonim  ✎",
     nickTitle: "Twój pseudonim",
@@ -378,6 +399,10 @@ document.body.insertAdjacentHTML('afterbegin', `
   <aside id="scoreboard" role="dialog" aria-modal="true" aria-labelledby="sb-title" tabindex="-1">
     <button type="button" id="lb-close" data-i18n-aria="close" data-i18n-title="close">&#10005;</button>
     <div id="sb-title" data-i18n="sbTitle"></div>
+    <div id="sb-tabs" role="tablist" hidden>
+      <button type="button" role="tab" data-tab="local" data-i18n="tabLocal"></button>
+      <button type="button" role="tab" data-tab="world" data-i18n="tabWorld"></button>
+    </div>
     <div id="sb-levels" role="tablist" data-i18n-aria="lbLevels">${[...LEVELS, ...(HAS_DAILY ? ['daily'] : [])].map(l => `<button type="button" role="tab" class="lb-lvl${l === 'daily' ? ' daily-lvl' : ''}" data-level="${l}" data-i18n="${l}"></button>`).join('')}</div>
     <div id="sb-mode"><div id="sb-sub" data-i18n="subWorld"></div><div id="sb-date"></div></div>
     <dl id="sb-stats" hidden></dl>
@@ -387,7 +412,10 @@ document.body.insertAdjacentHTML('afterbegin', `
       <ol id="sb-list"></ol>
       <div id="sb-empty"></div>
     </div>
-    <button type="button" id="ol-nick" class="ol-link"></button>
+    <div id="ol-foot">
+      <button type="button" id="ol-nick" class="ol-link"></button>
+      <button type="button" id="ol-refresh" class="ol-link" data-i18n="refresh" hidden></button>
+    </div>
   </aside>
 </div>
 <div id="share-modal" class="modal" hidden>
@@ -692,7 +720,7 @@ function renderOverlay() {
   byId('ov-form').classList.toggle('on', end && !!pendingScore);
   const saved = byId('ov-saved');
   saved.classList.toggle('on', !!ovInfo.rank || !!ovInfo.failed);
-  saved.textContent = ovInfo.failed ? t('scoreSaveError') : ovInfo.rank ? t(ovInfo.rank <= SCORE_SHOW ? 'savedTop' : 'savedRank')(ovInfo.rank) : '';
+  saved.textContent = ovInfo.failed ? t('scoreSaveError') : ovInfo.rank ? t(ovInfo.rank <= SCORE_SHOW ? 'savedTop' : 'savedRank')(ovInfo.rank) + (ovInfo.world ? '  ·  🌍 #' + ovInfo.world : '') : '';
   byId('ov-scores').hidden = kind === 'reached';
   byId('ov-finish').hidden = kind !== 'reached';
   byId('ov-newgame').textContent = t(kind === 'reached' ? 'keepGoing' : kind === 'lose' && (dailyMode || lateDay) ? 'retry' : 'newGame');
@@ -709,10 +737,19 @@ byId('ov-form').addEventListener('submit', e => {
     pendingScore = null;
     ovInfo.rank = hit.rank;
     sbHighlight = hit.id;
+    if (online) sendBest().then(showWorldRank);
   }
   ovName.blur();
   renderOverlay();
 });
+// Under the win message: the place in the worldwide ranking
+async function showWorldRank() {
+  const info = ovInfo;
+  try {
+    const list = bestPerPlayer(await online.top(boardOf(info.level, info.day))), i = list.findIndex(s => who(s) === nickname().toLowerCase());
+    if (i >= 0 && ovInfo === info) { info.world = i + 1; renderOverlay(); }
+  } catch (_) { /* the rank is a bonus */ }
+}
 byId('ov-newgame').addEventListener('click', () => {
   if (ovInfo && ovInfo.kind === 'reached') { overlay.classList.remove('on', 'win'); ovInfo = null; return; }
   if (ovInfo && ovInfo.kind === 'lose' && dailyMode) startDaily();
@@ -739,13 +776,18 @@ function scoreRow(rank, s, me) {
   return li;
 }
 function renderScores() {
-  const l = lbLevelNow(), all = loadScores(scoreKey(l, lbDay())), list = bestPerPlayer(all).slice(0, SCORE_SHOW), last = all.find(s => s.id === sbHighlight);
+  const l = lbLevelNow(), world = worldShown(), seen = world ? worldLists[boardOf(l, lbDay())] : null;
+  const all = world ? seen?.list || [] : loadScores(scoreKey(l, lbDay())), list = bestPerPlayer(all).slice(0, world ? 20 : SCORE_SHOW);
+  const last = world ? { name: nickname() } : all.find(s => s.id === sbHighlight);
+  byId('sb-tabs').hidden = !online;
+  byId('ol-refresh').hidden = !world;
+  document.querySelectorAll('#sb-tabs button').forEach(b => { const on = b.dataset.tab === (world ? 'world' : 'local'); b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
   document.querySelectorAll('#sb-levels button').forEach(b => { const on = b.dataset.level === l; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
   byId('sb-date').textContent = l !== 'daily' ? '' : lbPastDay
     ? new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(lbPastDay + 'T00:00:00Z'))
     : lbDay() + ' (UTC)';
   byId('sb-past').hidden = !lbPastDay;
-  const x = lbPastDay ? null : loadStats()[l], stats = byId('sb-stats');
+  const x = lbPastDay || world ? null : loadStats()[l], stats = byId('sb-stats');
   stats.hidden = !x;
   stats.textContent = '';
   if (x) for (const [label, v] of [[GAME.timed ? 'statWon' : 'games', x.n], ['statAvg', fmtValue(Math.round(x.sum / x.n))], ['statBest', fmtValue(l === 'daily' ? x.best : +read(levelBestKey(l)) || x.best)]]) {
@@ -754,7 +796,7 @@ function renderScores() {
     stats.append(box);
   }
   const empty = byId('sb-empty');
-  empty.innerHTML = t(lbPastDay ? 'dayEmpty' : 'sbEmpty');   // fixed translated string
+  empty.innerHTML = t(world && !navigator.onLine ? 'olOffline' : world && seen?.failed ? 'olError' : world && !seen?.at ? 'olLoading' : lbPastDay ? 'dayEmpty' : world ? 'olEmpty' : 'sbEmpty');   // fixed translated string
   empty.hidden = list.length > 0;
   byId('sb-list').replaceChildren(...list.map((s, i) => scoreRow(i + 1, s, !!last && who(s) === who(last))));
   renderNick();
@@ -764,10 +806,55 @@ function openLb(l) {
   if (l) lbLevel = l;
   renderScores();
   showPopup(lbModal, byId('scoreboard'));
+  loadWorld();
   byId('lb-scroll').scrollTop = 0;
 }
 function openPastDay(day) { lbPastDay = day; openLb(); }
 function closeLb() { if (lbModal.hidden) return; hidePopup(lbModal); lbPastDay = null; }
+
+// ── worldwide ranking (games-online.js; absent, offline or closed: only the ranking of this device is shown) ──
+let online = null;                 // the module, once it is known that the rankings are open
+const worldLists = {};             // board → { list, at, failed }
+const boardOf = (l, day) => GAME.id + '-' + (l === 'daily' ? 'daily-' + day : l);
+const worldShown = () => !!online && read('games-sb-tab') !== 'local';
+const nickname = () => online ? online.cleanNickname(read('sudoku-player-name')) : '';
+async function loadWorld(force) {
+  if (!worldShown() || lbModal.hidden || !navigator.onLine) return;
+  const board = boardOf(lbLevelNow(), lbDay()), was = worldLists[board] ||= { list: [], at: 0 };
+  if (!force && Date.now() - was.at < 15000) return;
+  try { await sendBest(); worldLists[board] = { list: await online.top(board), at: Date.now() }; }
+  catch (_) { was.failed = true; }
+  if (!lbModal.hidden) renderScores();
+}
+// Posts this player's best results: each level, today's and yesterday's Daily Challenge. What was sent is remembered, so results
+// made offline simply leave the next time. Only results saved under the current nickname
+let sending = null;
+function sendBest() { return sending ||= sendAll().catch(() => {}).finally(() => { sending = null; }); }
+async function sendAll() {
+  const name = nickname();
+  if (!name || !navigator.onLine) return;
+  const today = getDailyDateStr(), before = new Date(Date.parse(today) - 86400000).toISOString().slice(0, 10);
+  let sent = {};
+  try { sent = JSON.parse(read(PRE + 'sent')) || {}; } catch (_) { /* unreadable: send again, the server keeps the best */ }
+  for (const [l, day] of [...LEVELS.map(l => [l]), ...(HAS_DAILY ? [['daily', today], ['daily', before]] : [])]) {
+    const best = loadScores(scoreKey(l, day)).filter(s => s.value > 0 && who({ name: online.cleanNickname(s.name) }) === who({ name })).sort(cmpScore)[0];
+    const board = boardOf(l, day), mark = board + '|' + name.toLowerCase();
+    if (!best || (sent[mark] && !better(best.value, sent[mark]))) continue;
+    await online.post(board, { name, value: best.value, extra: best.extra, timed: GAME.timed });
+    sent[mark] = best.value;
+    for (const k in sent) if (k.includes('-daily-') && !k.includes(today) && !k.includes(before)) delete sent[k];
+    write(PRE + 'sent', JSON.stringify(sent));
+    if (worldLists[board]) worldLists[board].at = 0;
+  }
+}
+import('./games-online.js?v=1').then(async m => {
+  if (!await m.open(boardOf(LEVELS[0]))) return;
+  online = m;
+  sendBest();
+  renderScores();
+  loadWorld();
+}).catch(() => { /* the ranking of this device is enough */ });
+addEventListener('online', () => { if (online) sendBest(); });
 
 // ── nickname ──
 function renderNick() { const n = read('sudoku-player-name'); byId('ol-nick').textContent = n ? t('olPlaying')(n) : t('olNoNick'); }
@@ -785,7 +872,7 @@ const lbModal = byId('lb-modal'), shareModal = byId('share-modal'), calModal = b
 const popups = [[lbModal, () => closeLb()], [shareModal, () => closeShare()], [calModal, () => closeHome()]];   // [popup, how to close it], the topmost first
 const popupOpeners = new Map();   // popup → the element that had the focus (gets it back when the popup closes)
 let backEntry = false, removingEntry = false;   // the phone's Back button closes the open popup instead of leaving the game
-const POPUP_KEEP_OPEN = 'button, a, input, select, textarea, label, [role="tab"], [role="tablist"], #share-btns, #home-cal';
+const POPUP_KEEP_OPEN = 'button, a, input, select, textarea, label, [role="tab"], [role="tablist"], #ol-foot, #share-btns, #home-cal';
 function showPopup(modal, card) {
   popupOpeners.set(modal, document.activeElement);
   modal.hidden = false;
@@ -842,7 +929,9 @@ bindPopupClose(lbModal, byId('scoreboard'), closeLb, byId('lb-scroll'));
 bindPopupClose(shareModal, byId('share-card'), () => closeShare(), byId('share-card'));
 byId('lb-open').addEventListener('click', () => { lbLevel = null; openLb(); });
 byId('lb-close').addEventListener('click', closeLb);
-document.querySelectorAll('#sb-levels button').forEach(b => b.addEventListener('click', () => { lbPastDay = null; lbLevel = b.dataset.level; renderScores(); }));
+document.querySelectorAll('#sb-levels button').forEach(b => b.addEventListener('click', () => { lbPastDay = null; lbLevel = b.dataset.level; renderScores(); loadWorld(); }));
+document.querySelectorAll('#sb-tabs button').forEach(b => b.addEventListener('click', () => { write('games-sb-tab', b.dataset.tab); renderScores(); loadWorld(); }));
+byId('ol-refresh').addEventListener('click', () => loadWorld(true));
 byId('sb-play-past').addEventListener('click', () => { const day = lbPastDay; closeLb(); newGame(day); closeHome(); });
 byId('ol-nick').addEventListener('click', openNick);
 byId('nick-form').addEventListener('submit', e => {

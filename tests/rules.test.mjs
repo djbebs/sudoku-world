@@ -234,3 +234,32 @@ test('visitor totals only go up by one, today, and cannot be read or deleted', a
     if (d.visitors !== 2 || d.returning !== 1 || d.players !== 1) throw new Error(JSON.stringify(d));
   });
 });
+
+// ── the other games ─────────────────────────────────────────────────────────
+test('rankings of the other games: own results, plausible, only better ones', async () => {
+  const play = (uid, board, value, over = {}, id = uid + '_alice') => setDoc(doc(dbOf(uid), 'games', board, 'scores', id), {
+    uid, board, nickname: 'Alice', value, sort: /^(g2048|ttt)/.test(board) ? -value : value, extra: board.startsWith('g2048') ? 128 : 0, ts: serverTimestamp(), ...over });
+  await assertSucceeds(play('a', 'g2048-daily-' + utc(), 1204));
+  await assertSucceeds(play('a', 'g2048-daily-' + utc(-1), 1204));
+  await assertSucceeds(play('a', 'g2048-free', 1204));
+  await assertSucceeds(play('a', 'mines-hard', 90));
+  await assertSucceeds(play('a', 'flux-daily-' + utc(), 90));
+  await assertSucceeds(play('a', 'ttt-easy', 9));
+  await assertSucceeds(play('a', 'ttt-easy', 9, { nickname: 'Lili (*＞∇＜)ﾉ' }, 'a_lili%20(*'));
+  await assertFails(play('b', 'g2048-daily-' + utc(-2), 1204));
+  await assertFails(play('b', 'ttt-daily-' + utc(), 4));
+  await assertFails(play('b', 'chess-free', 4));
+  await assertFails(play('b', 'g2048-free', 1203));
+  await assertFails(play('b', 'g2048-free', 1204, { sort: -9999 }));
+  await assertFails(play('b', 'mines-easy', 0));
+  await assertFails(play('b', 'mines-easy', 20, { uid: 'a' }));
+  await assertFails(play('b', 'mines-easy', 20, {}, 'a_alice'));
+  await assertFails(play('b', 'mines-easy', 20, { nickname: '<b>' }));
+  await assertFails(play('a', 'g2048-free', 1300));            // too soon
+  await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'games/mines-easy/scores/c_alice'), { uid: 'c', board: 'mines-easy', nickname: 'Alice', value: 50, sort: 50, extra: 0, ts: hourAgo() }));
+  await assertFails(play('c', 'mines-easy', 60));
+  await assertFails(play('d', 'mines-easy', 40, {}, 'c_alice'));
+  await assertSucceeds(play('c', 'mines-easy', 40));
+  await assertSucceeds(getDocs(query(collection(anon(), 'games', 'mines-easy', 'scores'), orderBy('sort'), limit(40))));
+  await assertFails(deleteDoc(doc(dbOf('c'), 'games', 'mines-easy', 'scores', 'c_alice')));
+});
