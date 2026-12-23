@@ -1,5 +1,6 @@
-// splash: when a page is opened (not just after another page of the site), its icon stays for a moment with a loading bar. The bar is only
+// splash: each time a game is opened, its icon stays for a moment with a loading bar. The bar is only
 // decoration: nothing waits for it, no clock runs under it, and a tap skips it.
+// The landing page has it too, except when the player comes back to it from a game.
 let splashAgain = false;   // true when the page loads a newer version of itself
 const splashTime = (() => {
   const script = document.currentScript;
@@ -8,7 +9,7 @@ const splashTime = (() => {
   let left = 0;
   try { left = +localStorage.getItem('page-left') || 0; localStorage.removeItem('page-left'); } catch (_) { /* storage blocked */ }
   addEventListener('pagehide', () => { try { if (!splashAgain) localStorage.setItem('page-left', Date.now()); } catch (_) { /* storage blocked */ } });
-  if (Math.abs(Date.now() - left) < 700 || new URLSearchParams(location.search).has('emulator')) return 0;
+  if ((script.dataset.hub !== undefined && Math.abs(Date.now() - left) < 700) || new URLSearchParams(location.search).has('emulator')) return 0;
   const time = 1900, icon = script.dataset.icon, box = document.createElement('div');
   box.id = 'splash';
   box.setAttribute('aria-hidden', 'true');
