@@ -22,9 +22,9 @@ body .tile{--edge:linear-gradient(140deg,var(--c),rgba(255,255,255,.25) 45%,var(
 .sky i:nth-child(3){left:0;top:8vmax;width:64vmax;height:64vmax;background:radial-gradient(closest-side,var(--k3),transparent);animation-duration:27s;animation-delay:-14s}
 @keyframes drift{to{transform:translate(9vmax,7vmax) scale(1.12)}}
 main{flex:1;min-height:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:12px;padding:14px 14px max(14px,env(safe-area-inset-bottom));width:100%;max-width:1120px;margin:auto}
-.brand{display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.6vh,28px);padding:2px 4px}
-h1{margin:0;font-size:clamp(25px,min(8.2vw,4.7vh),50px);line-height:.98;font-weight:700;letter-spacing:-.01em}
-.blob{width:clamp(44px,10.5vh,120px);aspect-ratio:1;padding:0;border-radius:58% 42% 55% 45%/52% 56% 44% 48%;background:radial-gradient(circle at 32% 26%,#fff 0 9%,transparent 11%),radial-gradient(circle at 40% 30%,#ff9fd0,#ff2f92 60%,#c4006a);animation:wob 3.4s ease-in-out infinite;position:relative}
+.brand{display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1.6vh,28px);padding:2px 4px}
+h1 span{white-space:nowrap}h1{margin:0;font-size:clamp(20px,min(7.1vw,4.7vh),50px);line-height:.98;font-weight:700;letter-spacing:-.01em}
+.blob{width:clamp(44px,9.6vh,120px);aspect-ratio:1;padding:0;border-radius:58% 42% 55% 45%/52% 56% 44% 48%;background:radial-gradient(circle at 32% 26%,#fff 0 9%,transparent 11%),radial-gradient(circle at 40% 30%,#ff9fd0,#ff2f92 60%,#c4006a);animation:wob 3.4s ease-in-out infinite;position:relative}
 .blob::after{content:'';position:absolute;left:32%;top:46%;width:36%;height:20%;background:radial-gradient(circle at 14% 40%,#2a0020 0 17%,transparent 19%),radial-gradient(circle at 86% 40%,#2a0020 0 17%,transparent 19%)}
 @keyframes wob{0%,100%{border-radius:58% 42% 55% 45%/52% 56% 44% 48%;transform:scale(1.03,.97)}50%{border-radius:44% 56% 43% 57%/56% 46% 54% 44%;transform:scale(.97,1.04)}}
 .blob.sq{animation:sq .6s ease-out}@keyframes sq{20%{transform:scale(1.35,.62)}45%{transform:scale(.8,1.25)}70%{transform:scale(1.1,.9)}}
@@ -61,7 +61,7 @@ text{font-family:Fredoka,sans-serif;font-weight:700;text-anchor:middle;fill:var(
 </style></head><body>
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
 <main>
-<div class="brand"><button class="blob" id="blob" aria-label="Squish the blob"></button><h1>Wobble Brain Games</h1>
+<div class="brand"><button class="blob" id="blob" aria-label="Squish the blob"></button><h1>Wobble <span>Brain Games</span></h1>
 <div class="lang" id="lang" role="group" aria-label="Language"><i></i><button data-l="pl" lang="pl" aria-label="Polski">PL</button><button data-l="fr" lang="fr" aria-label="Français">FR</button><button data-l="en" lang="en" aria-label="English">EN</button></div></div>
 </main>
 <script>{
