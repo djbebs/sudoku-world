@@ -211,7 +211,10 @@ function ting(f,v=.11){if(!sound)return;try{ac=ac||new AudioContext;ac.resume();
 const buzz=p=>{try{sound&&navigator.vibrate&&navigator.vibrate(p)}catch{}};
 const timers=new Map;function play(t,ms=1500){scene(t,0);clearTimeout(timers.get(t));t.classList.remove('go');void t.offsetWidth;t.classList.add('go');timers.set(t,setTimeout(()=>t.classList.remove('go'),ms))}
 let busy=0,leaving=false;
-addEventListener('pageshow',()=>{leaving=false;$$('.tile').forEach(t=>{scene(t,0,false);t.classList.remove('go','live');for(const p of['--rx','--ry','--sc'])t.style.removeProperty(p)})});   // back from a game
+// Ready again after a game. In the installed app, a game opens in its own window and this page stays alive behind it: it never gets
+// 'pageshow' then, only 'visibilitychange'. And if nothing opened at all, the tiles must not stay blocked either.
+const ready=()=>{clearTimeout(waiting);leaving=false;$$('.tile').forEach(t=>{scene(t,0,false);t.classList.remove('go','live');for(const p of['--rx','--ry','--sc'])t.style.removeProperty(p)})};let waiting;
+addEventListener('pageshow',ready);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ready()});
 $$('.tile').forEach((t,i)=>{
  const lean=e=>{const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;t.classList.add('live');t.style.setProperty('--mx',x*100+'%');t.style.setProperty('--my',y*100+'%');t.style.setProperty('--ry',(x-.5)*26+'deg');t.style.setProperty('--rx',(.5-y)*22+'deg')};
  const rest=()=>{t.classList.remove('live');for(const p of['--rx','--ry','--sc'])t.style.removeProperty(p)};
@@ -219,7 +222,7 @@ $$('.tile').forEach((t,i)=>{
  t.addEventListener('pointerdown',e=>{lean(e);t.style.setProperty('--sc',.95);ting(G[i][4]);buzz(12);busy=Date.now()});
  t.addEventListener('pointermove',lean);
  for(const n of['pointerleave','pointercancel'])t.addEventListener(n,rest);t.addEventListener('pointerup',()=>t.style.removeProperty('--sc'));
- t.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||calm)return;e.preventDefault();if(leaving)return;leaving=true;const o=tap[t.dataset.a];scene(t,1);busy=Date.now();setTimeout(()=>{ting(t.dataset.a==='mines'?98:G[i][4]*1.5,t.dataset.a==='mines'?.2:.07);buzz([8,40,14])},o.hit);setTimeout(()=>location.href=t.href,o.leave)})});
+ t.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||calm)return;e.preventDefault();if(leaving)return;leaving=true;const o=tap[t.dataset.a];scene(t,1);busy=Date.now();setTimeout(()=>{ting(t.dataset.a==='mines'?98:G[i][4]*1.5,t.dataset.a==='mines'?.2:.07);buzz([8,40,14])},o.hit);setTimeout(()=>{location.href=t.href;waiting=setTimeout(ready,2500)},o.leave)})});
 // a poke: he flattens, springs up, closes his eyes and grins, then settles
 $('#blob').onclick=()=>{const q=c=>$('#blob '+c);ting(330);buzz(18);if(calm||!q('svg').animate)return;
  q('.jelly').animate([{transform:'none'},{transform:'scale(1.34,.56)',offset:.13},{transform:'translateY(-14px) scale(.87,1.16)',offset:.32},{transform:'scale(1.22,.74)',offset:.5},{transform:'scale(.9,1.13) skewX(-4deg)',offset:.66},{transform:'scale(1.07,.94) skewX(3deg)',offset:.82},{transform:'none'}],{duration:900,easing:'ease-out'});
