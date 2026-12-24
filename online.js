@@ -35,6 +35,12 @@ const available = configured && httpOrigin;
 const extras = available && !!core.weekBoardId && (useEmulator || config.onlineExtras === true);   // weekly boards + visitor count
 if (!available) console.info('[online] Worldwide leaderboard is off:', !httpOrigin ? 'open the page over http(s), not file://' : 'fill in firebase-config.js');
 
+// Four results sent by an automatic test on 24 December 2026, not by players: never shown nor counted (uid → board, time)
+const ROBOTS = new Map(['AxJnlOW2g1Q0NPGC8i7CtQpyWy92', 'GrQfJC9tENQzxM7nyUophoapJGy1', 'aCSzggAKgFdmdl2yFYdM1jCEOL63', 'rCCZ0aNroYQykWpNlVZzk2ELWsW2']
+  .map(uid => [uid, { board: 'daily-2026-12-24', time: 684 }]));
+const people = docs => docs.filter(d => !ROBOTS.has(d.data().uid));
+const robot = navigator.webdriver && !useEmulator;      // a test browser may look at the real ranking, never write there
+
 // ── errors → what the UI should say ───────────────────────────────────────────
 function classify(err) {
   const code = (err && err.code) || '';
@@ -123,6 +129,7 @@ async function setNickname(raw) {
   const nick = cleanNickname(raw);
   if (!nick) return { status: 'invalid' };
   localStorage.setItem(LS_NICK, nick);                              // the name is always kept locally first
+  if (robot) return { status: 'local', nickname: nick, reason: 'denied' };
   try {
     await syncNickname(nick, await ensureReady());
     return { status: 'synced', nickname: nick };
@@ -140,7 +147,7 @@ async function getMine(board) {
   const d = snap.data();
   // rank = 1 + number of players with a strictly faster time (ties are not broken here)
   const faster = await fs.getCountFromServer(fs.query(fs.collection(db, 'scores'), fs.where('board', '==', board), fs.where('time', '<', d.time)));
-  return { nickname: d.nickname, time: d.time, mistakes: d.mistakes, ts: d.ts ? d.ts.toMillis() : null, rank: faster.data().count + 1 };
+  return { nickname: d.nickname, time: d.time, mistakes: d.mistakes, ts: d.ts ? d.ts.toMillis() : null, rank: faster.data().count + 1 - [...ROBOTS.values()].filter(r => r.board === board && r.time < d.time).length };
 }
 
 async function writeScore(sub, S) {
@@ -179,6 +186,7 @@ async function submitOne(sub, withRank = true) {
   const bad = validateSubmission(entry);
   if (bad) return { status: 'invalid', reason: bad };
   localStorage.setItem(LS_NICK, nickname);
+  if (robot) return { status: 'denied', reason: 'denied' };
   try {
     const S = await ensureReady();
     const res = await writeScore(entry, S);
@@ -197,7 +205,7 @@ async function submitOne(sub, withRank = true) {
 // Sends the scores earned while offline. Called when the connection returns.
 let flushing = false;
 async function flushQueue() {
-  if (!available || flushing) return;
+  if (!available || flushing || robot) return;
   const queue = parseQueue(localStorage.getItem(LS_QUEUE));
   if (!queue.length) return;
   flushing = true;
@@ -233,7 +241,7 @@ function subscribe(board, cb) {
       fs.orderBy('time'), fs.orderBy('mistakes'), fs.orderBy('ts'), fs.limit(TOP_N));
     unsub = fs.onSnapshot(q, { includeMetadataChanges: true }, snap => {
       if (cancelled) return;
-      const entries = snap.docs.map((d, i) => {
+      const entries = people(snap.docs).map((d, i) => {
         const x = d.data({ serverTimestamps: 'estimate' });
         return { rank: i + 1, uid: x.uid, nickname: x.nickname, time: x.time, mistakes: x.mistakes, ts: x.ts ? x.ts.toMillis() : null, me: x.uid === uid };
       });
@@ -252,7 +260,7 @@ async function beaten(board) {
   const { db, fs, uid } = await ensureReady();
   const snap = await fs.getDocs(fs.query(fs.collection(db, 'scores'), fs.where('board', '==', board),
     fs.orderBy('time'), fs.orderBy('mistakes'), fs.orderBy('ts'), fs.limit(TOP_N)));
-  const entries = snap.docs.map(d => { const x = d.data({ serverTimestamps: 'estimate' }); return { uid: x.uid, nickname: x.nickname, time: x.time, mistakes: x.mistakes, ts: x.ts ? x.ts.toMillis() : 0, me: x.uid === uid }; });
+  const entries = people(snap.docs).map(d => { const x = d.data({ serverTimestamps: 'estimate' }); return { uid: x.uid, nickname: x.nickname, time: x.time, mistakes: x.mistakes, ts: x.ts ? x.ts.toMillis() : 0, me: x.uid === uid }; });
   let seen = {};
   try { seen = JSON.parse(localStorage.getItem(LS_AHEAD)) || {}; } catch (_) { /* unreadable: start again */ }
   const i = entries.findIndex(e => e.me);
@@ -271,7 +279,7 @@ async function beaten(board) {
 // Daily totals only, in visits/{UTC day}: how many devices opened the game, how many of them had been here before, how many
 // played. No identifier, no nickname, nothing about the visitor. One small request a day per device, without loading the SDK.
 async function countToday(field, more = []) {
-  if (!extras || navigator.webdriver && !useEmulator) return;
+  if (!extras || robot) return;
   const day = core.utcDateStr(), key = 'sudoku-count-' + field;
   try {
     if (localStorage.getItem(key) === day) return;
