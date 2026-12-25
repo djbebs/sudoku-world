@@ -1,0 +1,38 @@
+name: Someone beat you (notifications)
+# Every ten minutes or so (GitHub may run it later when it is busy): see scripts/beaten.mjs
+on:
+  schedule:
+    - cron: '4-59/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write        # only to keep this schedule alive: GitHub stops it after 60 days without a change
+concurrency:
+  group: beaten
+jobs:
+  look:
+    if: github.repository == 'djbebs/sudoku-world'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/cache/restore@v4
+        with:
+          path: beaten-state.json
+          key: beaten-${{ github.run_id }}
+          restore-keys: beaten-
+      - run: node scripts/beaten.mjs
+        env:
+          PUSH_KEY: ${{ secrets.PUSH_KEY }}
+      - uses: actions/cache/save@v4
+        if: hashFiles('beaten-state.json') != ''
+        with:
+          path: beaten-state.json
+          key: beaten-${{ github.run_id }}-${{ github.run_attempt }}
+      - run: '[ "$(date -u +%H)" != 03 ] || gh workflow enable beaten.yml'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

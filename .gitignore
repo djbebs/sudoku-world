@@ -68,6 +68,7 @@
 !/ttt.webmanifest
 !/piano.webmanifest
 !/assets/logo-piano.png
+!/assets/badge-96.png
 !/assets/songs/
 /assets/songs/*
 !/assets/songs/*.mp3
@@ -101,9 +102,18 @@
 !/firebase.json
 
 # Texts, titles and structured data of all the pages
+# Notifications: the small job that GitHub runs
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/beaten.yml
+!/.github/workflows/verify-ycoor-mo.yml
+
 !/scripts/
 /scripts/*
 !/scripts/about.mjs
+!/scripts/beaten.mjs
 
 # Tests (never node_modules)
 !/tests/

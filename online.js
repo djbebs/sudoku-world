@@ -275,6 +275,68 @@ async function beaten(board) {
   };
 }
 
+// ── phone notifications: "someone beat you" while the game is closed ──
+// The phone gives an address (Web Push). It is encrypted here for the messenger (scripts/beaten.mjs) and kept in push/{uid}.
+const LS_PUSH = 'sudoku-push', canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const raw = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function seal(data) {
+  const c = crypto.subtle, EC = { name: 'ECDH', namedCurve: 'P-256' }, enc = new TextEncoder();
+  const once = await c.generateKey(EC, true, ['deriveBits']), pub = new Uint8Array(await c.exportKey('raw', once.publicKey));
+  const secret = await c.deriveBits({ name: 'ECDH', public: await c.importKey('raw', raw(config.pushKeys.seal), EC, false, []) }, once.privateKey, 256);
+  const bits = new Uint8Array(await c.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: pub, info: enc.encode('wobble push address') }, await c.importKey('raw', secret, 'HKDF', false, ['deriveBits']), 352));
+  const text = new Uint8Array(await c.encrypt({ name: 'AES-GCM', iv: bits.slice(32) }, await c.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt']), enc.encode(JSON.stringify(data))));
+  const box = new Uint8Array(65 + text.length);
+  box.set(pub); box.set(text, 65);
+  return b64(box);
+}
+// 'hidden': not open yet, or this browser cannot. 'ios': an iPhone or iPad must have the icon on its Home Screen first
+async function pushState() {
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!available || !config.pushKeys || !(canPush || ios)) return 'hidden';
+  try {
+    if (!localStorage.getItem(LS_PUSH + '-open')) {               // one tiny request, until the Firestore rules know it
+      const res = await fetch(`${useEmulator ? 'http://127.0.0.1:8080' : 'https://firestore.googleapis.com'}/v1/projects/${cfg.projectId}/databases/(default)/documents/push?pageSize=1&mask.fieldPaths=at&key=${cfg.apiKey}`);
+      if (!res.ok) return 'hidden';
+      localStorage.setItem(LS_PUSH + '-open', '1');
+    }
+  } catch (_) { return 'hidden'; }
+  if (!canPush) return 'ios';
+  if (Notification.permission === 'denied') return 'denied';
+  return Notification.permission === 'granted' && localStorage.getItem(LS_PUSH) ? 'on' : 'off';
+}
+async function saveAddress(ask) {
+  const reg = await navigator.serviceWorker.ready, key = raw(config.pushKeys.sign);
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && sub.options.applicationServerKey && b64(sub.options.applicationServerKey) !== config.pushKeys.sign) { await sub.unsubscribe(); sub = null; }
+  sub ||= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  const S = await ensureReady(), lang = document.documentElement.lang, mark = [S.uid, lang, sub.endpoint].join('|');
+  if (!ask && localStorage.getItem(LS_PUSH) === mark) return;       // nothing new
+  const k = sub.toJSON().keys, box = await seal({ u: S.uid, e: sub.endpoint, p: k.p256dh, a: k.auth, l: lang, z: Intl.DateTimeFormat().resolvedOptions().timeZone });
+  await withTimeout(S.fs.setDoc(S.fs.doc(S.db, 'push', S.uid), { box, at: S.fs.serverTimestamp() }), WRITE_TIMEOUT_MS);
+  localStorage.setItem(LS_PUSH, mark);
+}
+async function pushOn() {
+  if (robot) return 'error';
+  try {
+    if (await Notification.requestPermission() !== 'granted') return Notification.permission === 'denied' ? 'denied' : 'off';
+    await saveAddress(true);
+    return 'on';
+  } catch (err) { console.warn('[online] notifications', err); return 'error'; }
+}
+async function pushOff() {
+  try {
+    const S = await ensureReady();
+    await withTimeout(S.fs.deleteDoc(S.fs.doc(S.db, 'push', S.uid)), WRITE_TIMEOUT_MS);
+    localStorage.removeItem(LS_PUSH);
+    const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+    if (sub) await sub.unsubscribe();
+    return 'off';
+  } catch (_) { return 'error'; }
+}
+// The browser may change the address, and the player the language: checked at each opening
+if (available && !robot && canPush && config.pushKeys) setTimeout(() => { if (localStorage.getItem(LS_PUSH) && Notification.permission === 'granted') saveAddress().catch(() => {}); }, 6000);
+
 // ── visitor count ─────────────────────────────────────────────────────────────
 // Daily totals only, in visits/{UTC day}: how many devices opened the game, how many of them had been here before, how many
 // played. No identifier, no nickname, nothing about the visitor. One small request a day per device, without loading the SDK.
@@ -302,6 +364,7 @@ window.SudokuOnline = {
   subscribe, submit, getMine, flushQueue, beaten,
   ...(extras ? { weekBoard: l => core.weekBoardId(l), weekStart: () => core.weekStartStr() } : {}),
   countPlayer: () => countToday('players'),
+  pushState, pushOn, pushOff,
   pendingCount: () => parseQueue(localStorage.getItem(LS_QUEUE)).length,
   userId: () => ensureReady().then(S => S.uid),
 };

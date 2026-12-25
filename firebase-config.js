@@ -25,3 +25,10 @@ export const appCheckSiteKey = '';
 // Weekly leaderboards + daily visitor count. They need the version of firestore.rules that knows them
 // (published on 2026-12-23). Set to false to switch them off.
 export const onlineExtras = true;
+
+// Phone notifications ("someone beat you"): the public halves of the two keys used by scripts/beaten.mjs. The private halves are only in
+// the GitHub secret PUSH_KEY. They need the version of firestore.rules that knows push/{uid}; until then the bell stays hidden.
+export const pushKeys = {
+  sign: 'BEyVS-9yEtMcbE17143rMYByZ81jZOFAUKY9Jge7Ks06j6YxJqDTIDs6gTmK0G-UiHtfDLXkpMLHmNnqYM5hX_E',
+  seal: 'BDRrh8o5gvKqf_gr_z9FqnvkAD1AZ4jrD9HyVhH4xbFt2iqrwefX9E7V-tl9ldBrUdTMil_6EgtRmCKLbSJMISg',
+};

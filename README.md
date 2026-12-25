@@ -40,6 +40,8 @@ Open `sudoku.html` from the extracted branch to try the game. For installation a
 * Weekly leaderboards and the visitor totals need the current `firestore.rules`. Publish the rules first, then set `onlineExtras` to `true` in `firebase-config.js`. Totals are in Firestore → `visits` → one document per UTC day (`visitors`, `returning`, `players`), with no identifier.
 * A past Daily opened from the calendar is played for fun: only `sudoku-late-<date>` is saved on the device.
 
+* **Notifications "someone beat you"** (🔔 in the ranking): `scripts/beaten.mjs`, run about every ten minutes by `.github/workflows/beaten.yml`, compares the Daily rankings of all games and sends a Web Push. It needs the current `firestore.rules` and the repository secret `PUSH_KEY` (its public halves are `pushKeys` in `firebase-config.js`). The addresses in `push/{uid}` are encrypted by the phone. Nothing is sent between 22:00 and 8:00 of the player's own time. Tests: `npm run test:push`.
+
 ## 1. Files
 
 | File | Role |

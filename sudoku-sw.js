@@ -1,7 +1,7 @@
 // Only handle the Sudoku shell, never the other games, Firebase or external requests.
 const base = self.registration.scope;
 const prefix = 'sudoku-world:' + base + ':';
-const version = prefix + '5';
+const version = prefix + '6';
 const files = [
   ...['snow', 'love', 'spring', 'easter', 'flowers', 'lake', 'beach', 'swiss', 'harvest', 'halloween', 'night', 'christmas'].map(name => 'assets/seasons/' + name + '.webp'),
   './', 'index.html', 'sudoku.html', 'sudoku.webmanifest',
@@ -19,6 +19,24 @@ self.addEventListener('activate', event => {
       if (name.startsWith(prefix) && name !== version) await caches.delete(name);
     }
     await self.clients.claim();
+  })());
+});
+// "Someone beat you": sent by scripts/beaten.mjs, shown even when the game is closed
+self.addEventListener('push', event => {
+  let m = {};
+  try { m = event.data.json(); } catch (_) { /* unreadable: the plain words below */ }
+  event.waitUntil(self.registration.showNotification(m.title || 'Wobble Brain Games', {
+    body: m.body || '', tag: m.tag || 'beaten', renotify: true, data: { url: m.url || 'sudoku.html' },
+    icon: new URL('assets/icon-wobble-192.png', base).href, badge: new URL('assets/badge-96.png', base).href,
+  }));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  let url = new URL(event.notification.data?.url || 'sudoku.html', base);
+  if (!url.href.startsWith(base)) url = new URL('sudoku.html', base);
+  event.waitUntil((async () => {
+    for (const w of await self.clients.matchAll({ type: 'window' })) if (w.frameType !== 'nested' && new URL(w.url).pathname === url.pathname) return w.focus();
+    return self.clients.openWindow(url.href);
   })());
 });
 self.addEventListener('fetch', event => {

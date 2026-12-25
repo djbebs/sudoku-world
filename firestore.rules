@@ -169,6 +169,23 @@ service cloud.firestore {
       }
     }
 
+    // ── push/{uid}: where to send "someone beat you" (scripts/beaten.mjs) ────
+    // The address is encrypted by the phone: only the messenger can open it. Everyone may see that it exists, nobody what it says.
+    match /push/{uid} {
+      allow read: if true;
+      allow create: if isOwner(uid) && pushOk(request.resource.data);
+      allow update: if isOwner(uid) && pushOk(request.resource.data)
+                    && request.time > resource.data.at + duration.value(5, 's');
+      allow delete: if isOwner(uid);                     // notifications switched off
+
+      function pushOk(d) {
+        return d.keys().hasOnly(['box', 'at']) && d.keys().hasAll(['box', 'at'])
+            && d.box is string && d.box.size() >= 100 && d.box.size() <= 2500
+            && d.box.matches('^[A-Za-z0-9_-]+$')
+            && d.at == request.time;
+      }
+    }
+
     // Everything else: closed.
     match /{document=**} {
       allow read, write: if false;

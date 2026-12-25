@@ -273,3 +273,15 @@ test('rankings of the other games: own results, plausible, only better ones', as
   await assertSucceeds(getDocs(query(collection(anon(), 'games', 'mines-easy', 'scores'), orderBy('sort'), limit(40))));
   await assertFails(deleteDoc(doc(dbOf('c'), 'games', 'mines-easy', 'scores', 'c_alice')));
 });
+
+test('push: only the player keeps, changes or removes the encrypted address', async () => {
+  const good = { box: 'A'.repeat(400), at: serverTimestamp() }, at = (db, id = 'bob') => doc(db, 'push', id);
+  await assertSucceeds(setDoc(at(dbOf('bob')), good));
+  await assertSucceeds(getDoc(at(anon())));
+  await assertFails(setDoc(at(dbOf('eve')), good));
+  await assertFails(deleteDoc(at(dbOf('eve'))));
+  await assertFails(setDoc(at(dbOf('eve'), 'eve'), { ...good, box: 'https://example.com/' + 'a'.repeat(200) }));
+  await assertFails(setDoc(at(dbOf('eve'), 'eve'), { ...good, more: 1 }));
+  await assertFails(setDoc(at(dbOf('eve'), 'eve'), { ...good, box: 'A'.repeat(3000) }));
+  await assertSucceeds(deleteDoc(at(dbOf('bob'))));
+});

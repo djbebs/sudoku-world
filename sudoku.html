@@ -1168,6 +1168,11 @@ body.day .home-arrow { color: #2c1f0e; }
 #beat #beat-x { flex: none; width: 34px; height: 40px; font-size: 1rem; opacity: 0.6; }
 body.day #beat { background: #fffaf0; color: #2c1f0e; box-shadow: 0 14px 40px rgba(80,50,10,0.3); }
 @media (prefers-reduced-motion: reduce) { #beat { animation: none; } }
+#ol-bell { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; margin-top: 12px; padding: 8px 12px; border: 1px solid rgba(255,184,0,0.5); border-radius: 14px; background: rgba(255,184,0,0.1); color: #ffd76a; font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+#ol-bell[aria-pressed=true] { border-color: rgba(0,220,130,0.55); background: rgba(0,220,130,0.12); color: #6ff0b4; }
+#ol-bell[disabled] { opacity: 0.55; } #ol-bell[hidden], #ol-bell-say:empty { display: none; }
+#ol-bell-say { margin-top: 8px; text-align: center; font-size: 0.74rem; line-height: 1.45; color: rgba(255,255,255,0.75); }
+body.day #ol-bell { color: #7a4a00; background: rgba(255,184,0,0.2); border-color: #b87a00; } body.day #ol-bell[aria-pressed=true] { color: #005c36; background: rgba(0,160,95,0.16); border-color: #00804c; } body.day #ol-bell-say { color: #4a3820; }
 #ol-note:empty { display: none; }
 #ol-note { margin-top: 12px; padding: 0 8px; text-align: center; font-size: 0.66rem; line-height: 1.5; color: rgba(255,255,255,0.38); }
 body.day #ol-note { color: rgba(44,31,14,0.5); }
@@ -1780,6 +1785,8 @@ body.tablet:not(.side-pad) .note:nth-child(n+6) .season-art, body.tablet:not(.si
         <div id="ol-status" role="status" aria-live="polite"></div>
         <ol id="ol-list"></ol>
         <p id="ol-note"></p>
+        <button type="button" id="ol-bell" aria-pressed="false" hidden></button>
+        <p id="ol-bell-say" role="status"></p>
         <div id="ol-foot">
           <button type="button" id="ol-nick" class="ol-link"></button>
           <button type="button" id="ol-refresh" class="ol-link" data-i18n="refresh">Refresh</button>
@@ -1975,6 +1982,7 @@ const I18N = {
     beatToday: n => `${n} beat you on today’s challenge!`,
     beatYesterday: n => `${n} beat you on yesterday’s challenge!`,
     beatTimes: (a, b) => `${a} against your ${b}`,
+    bell: {"off": "Tell me when someone beats me", "on": "Notifications on", "hello": "You will get a first message to confirm, usually within 30 minutes.", "denied": "Notifications are blocked. Allow them for this site in your browser settings.", "ios": "On iPhone and iPad, first add the game to the Home Screen, then open it from its icon.", "error": "That did not work. Check your connection and try again.", "stopped": "Turned off."},
     beatPlay: 'Play', beatRank: 'Ranking', beatClose: 'Close',
     olRandomNote: 'Different puzzles of the same difficulty — compare with care.',
     olPlaying: n => 'Playing as ' + n + '  ✎', olNoNick: 'Choose a nickname  ✎',
@@ -2048,6 +2056,7 @@ const I18N = {
     beatToday: n => `${n} a fait mieux que vous au défi du jour${NBSP}!`,
     beatYesterday: n => `${n} a fait mieux que vous au défi d’hier${NBSP}!`,
     beatTimes: (a, b) => `${a} contre ${b} pour vous`,
+    bell: {"off": "Me prévenir quand on me bat", "on": "Notifications activées", "hello": "Vous recevrez un premier message pour confirmer, en général dans les 30 minutes.", "denied": "Les notifications sont bloquées. Autorisez-les pour ce site dans les réglages du navigateur.", "ios": "Sur iPhone et iPad, ajoutez d’abord le jeu à l’écran d’accueil, puis ouvrez-le depuis son icône.", "error": "Cela n’a pas marché. Vérifiez la connexion et réessayez.", "stopped": "Désactivé."},
     beatPlay: 'Jouer', beatRank: 'Classement', beatClose: 'Fermer',
     olRandomNote: 'Grilles différentes pour une même difficulté — comparez avec prudence.',
     olPlaying: n => 'Pseudo' + NBSP + ': ' + n + '  ✎', olNoNick: 'Choisir un pseudo  ✎',
@@ -2121,6 +2130,7 @@ const I18N = {
     beatToday: n => `${n} ma lepszy wynik w dzisiejszym wyzwaniu!`,
     beatYesterday: n => `${n} ma lepszy wynik we wczorajszym wyzwaniu!`,
     beatTimes: (a, b) => `${a}, Twój czas: ${b}`,
+    bell: {"off": "Powiadom mnie, gdy ktoś mnie pobije", "on": "Powiadomienia włączone", "hello": "Otrzymasz pierwszą wiadomość jako potwierdzenie, zwykle w ciągu 30 minut.", "denied": "Powiadomienia są zablokowane. Zezwól na nie dla tej strony w ustawieniach przeglądarki.", "ios": "Na iPhonie i iPadzie najpierw dodaj grę do ekranu początkowego, a potem otwórz ją z ikony.", "error": "Nie udało się. Sprawdź połączenie i spróbuj ponownie.", "stopped": "Wyłączono."},
     beatPlay: 'Graj', beatRank: 'Ranking', beatClose: 'Zamknij',
     olRandomNote: 'Różne plansze tego samego poziomu — porównuj ostrożnie.',
     olPlaying: n => 'Gracz: ' + n + '  ✎', olNoNick: 'Wybierz pseudonim  ✎',
@@ -4216,6 +4226,7 @@ function renderOnline() {
   const nick = api.getNickname();
   olNickBtn.textContent = nick ? t('olPlaying')(nick) : t('olNoNick');
   olNickBtn.title = t('nickTitle');
+  renderBell();
   if (olEl.hidden) return;
 
   olNoteEl.textContent = lbLevelNow() === 'daily' ? '' : t('olRandomNote');
@@ -4311,6 +4322,32 @@ function renderBeat() {
   document.getElementById('beat-x').setAttribute('aria-label', t('beatClose'));
 }
 function beatPlays() { return beatNews.today || !isDailyDone(); }
+// The bell of the ranking: a notification on the phone when someone overtakes the player on a Daily Challenge
+const bellEl = document.getElementById('ol-bell'), bellSay = document.getElementById('ol-bell-say');
+let bellIs = 'hidden', bellMsg = '';
+function renderBell() {
+  bellEl.hidden = bellIs === 'hidden';
+  bellEl.setAttribute('aria-pressed', bellIs === 'on');
+  bellEl.textContent = '🔔 ' + t('bell')[bellIs === 'on' ? 'on' : 'off'] + (bellIs === 'on' ? ' ✓' : '');
+  bellSay.textContent = bellMsg ? t('bell')[bellMsg] : '';
+}
+async function lookBell() {
+  const api = onlineApi();
+  if (!api || !api.pushState || bellEl.disabled) return;
+  bellIs = await api.pushState();
+  bellMsg = '';
+  renderBell();
+}
+bellEl.addEventListener('click', async () => {
+  const api = onlineApi(), was = bellIs;
+  if (was === 'ios' || was === 'denied') { bellMsg = was; renderBell(); return; }
+  bellEl.disabled = true;
+  const now = await (was === 'on' ? api.pushOff() : api.pushOn());
+  bellEl.disabled = false;
+  if (now !== 'error') bellIs = now;
+  bellMsg = now === 'on' ? 'hello' : now === 'off' ? (was === 'on' ? 'stopped' : '') : now;
+  renderBell();
+});
 function closeBeat() { clearTimeout(beatTimer); beatEl.hidden = true; beatNews = null; }
 function beatRanking() { const { day } = beatNews; closeBeat(); openPastDay(day); }
 document.getElementById('beat-text').addEventListener('click', beatRanking);
@@ -4431,6 +4468,7 @@ function openLb(level) {
   showPopup(lbModal, scoreboardEl);
   renderScores(sbHighlight);   // fresh local list; also starts the live worldwide list, now that it is on screen
   lbScrollEl.scrollTop = 0;
+  lookBell();
 }
 
 // Calendar: a past day opens the Daily leaderboard of that day, worldwide first
