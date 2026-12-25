@@ -119,6 +119,7 @@
 !/tests/
 /tests/*
 !/tests/core.test.mjs
+!/tests/push.test.mjs
 !/tests/rules.test.mjs
 !/tests/share.test.mjs
 !/tests/e2e.mjs
