@@ -118,7 +118,7 @@ test('the game builds the Facebook / WhatsApp links from the public share pages 
   const g = read('sudoku.html');
   assert.ok(g.includes("en: 'https://djbebs.github.io/sudoku-world/en/'") && g.includes("fr: 'https://djbebs.github.io/sudoku-world/fr/'") && g.includes("pl: 'https://djbebs.github.io/sudoku-world/pl/'"));
   assert.ok(g.includes("'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url)"), 'Facebook: public link-share URL');
-  assert.ok(g.includes("'https://api.whatsapp.com/send?text=' + encodeURIComponent((result ? '🧩 ' + result + '\\n\\n' : t('shareWaMsg')) + url)"), 'WhatsApp: official send link (wa.me would turn the emoji into �)');
+  assert.ok(g.includes("'https://api.whatsapp.com/send?text=' + encodeURIComponent('🧩 ' + text + '\\n\\n' + url)"), 'WhatsApp: official send link (wa.me would turn the emoji into �)');
   // Messenger: the app's own share link on a phone, messenger.com on a computer — never Facebook's "Send dialog", which needs an app id
   assert.ok(g.includes("'fb-messenger://share/?link=' + encodeURIComponent(url)"), 'Messenger: app share link on a phone');
   assert.ok(g.includes("shareMsEl.href = 'https://www.messenger.com/'"), 'Messenger: messenger.com on a computer');
@@ -129,12 +129,12 @@ test('the game builds the Facebook / WhatsApp links from the public share pages 
     "shareSlogan: 'No ads. Just Sudoku.'", "shareDesc: 'Free Sudoku. Daily challenges. Global leaderboard.'", "shareFb: 'Share on Facebook'", "shareWa: 'Share on WhatsApp'", "shareCopy: 'Copy link'", "shareCopied: 'Link copied!'",
     "shareSlogan: 'Zéro pub. Juste du Sudoku.'", "shareDesc: 'Sudoku gratuit. Défis quotidiens. Classement mondial.'", "shareFb: 'Partager sur Facebook'", "shareWa: 'Partager sur WhatsApp'", "shareCopy: 'Copier le lien'", "shareCopied: 'Lien copié' + NBSP + '!'",
     "inviteBravo: '🏆 Well done!'", "inviteText: 'Challenge your friends!'", "inviteBravo: '🏆 Bravo' + NBSP + '!'", "inviteText: 'Défie tes amis' + NBSP + '!'",
-    'shareWaMsg: \'🧩 No ads. Just Sudoku.\\n\\nPlay for free and challenge me on the global leaderboard!\\n\\n\'',
-    'shareWaMsg: \'🧩 Zéro pub. Juste du Sudoku.\\n\\nJoue gratuitement et défie-moi au classement mondial !\\n\\n\'',
+    "shareWaMsg: ['Come and lose, it’s free.', 'There’s one spot left on the leaderboard: yours.']",
+    "shareWaMsg: ['Viens perdre, c’est gratuit.', 'Il reste une place dans le classement : la tienne.']",
     "shareMs: 'Udostępnij w Messengerze'", "shareMsCopied: 'Link skopiowany. Wklej go w Messengerze.'", "shareMsMissing: 'Nie udało się otworzyć Messengera. Link skopiowany.'",
     "shareSlogan: 'Bez reklam. Tylko Sudoku.'", "shareDesc: 'Darmowe Sudoku. Codzienne wyzwania. Światowy ranking.'", "shareFb: 'Udostępnij na Facebooku'", "shareWa: 'Udostępnij na WhatsAppie'", "shareCopy: 'Kopiuj link'", "shareCopied: 'Link skopiowany!'",
     "inviteBravo: '🏆 Brawo!'", "inviteText: 'Rzuć wyzwanie znajomym!'",
-    'shareWaMsg: \'🧩 Bez reklam. Tylko Sudoku.\\n\\nGraj za darmo i zmierz się ze mną w światowym rankingu!\\n\\n\'',
+    "shareWaMsg: ['Chodź przegrać, to nic nie kosztuje.', 'Zostało jedno miejsce w rankingu: Twoje.']",
   ]) assert.ok(g.includes(s), `missing: ${s}`);
 });
 

@@ -1,7 +1,7 @@
 // Only handle the Sudoku shell, never the other games, Firebase or external requests.
 const base = self.registration.scope;
 const prefix = 'sudoku-world:' + base + ':';
-const version = prefix + '7';
+const version = prefix + '8';
 const files = [
   ...['snow', 'love', 'spring', 'easter', 'flowers', 'lake', 'beach', 'swiss', 'harvest', 'halloween', 'night', 'christmas'].map(name => 'assets/seasons/' + name + '.webp'),
   './', 'index.html', 'sudoku.html', 'sudoku.webmanifest',

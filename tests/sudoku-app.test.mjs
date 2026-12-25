@@ -476,5 +476,5 @@ test('pause covers the grid, stops the clock and blocks input; sound choice is r
   js('openShare(ovInfo)');
   assert.match(decodeURIComponent(decodeURIComponent(find('#share-wa').href)),/I solved a Sudoku \(Medium\) in 6:42\. Can you beat me/);
   js('window.removeEventListener=()=>{}; closeShare(); openShare()');
-  assert.match(decodeURIComponent(decodeURIComponent(find('#share-wa').href)),/No ads\. Just Sudoku\./);
+  assert.match(decodeURIComponent(decodeURIComponent(find('#share-wa').href)),/Come and lose|one spot left on the leaderboard/);
 });

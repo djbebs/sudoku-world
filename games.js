@@ -249,7 +249,7 @@ const OWN = {
     overMsg: (v, tile) => 'Score: ' + v + '  ·  Top tile: ' + tile, reached: 'You reached 2048!', winTime: time => 'Time: ' + time,
     boom: 'You hit a mine.', playPast: 'Play this day', nickHelp: 'Shown in the rankings (14 characters max). It is the same nickname in Sudoku and in the other games.',
     tag: { g2048: '2048 · Daily challenge', mines: 'Minesweeper · Daily challenge', flux: 'Spectrum Flux · Daily challenge', piano: 'Piano · Daily challenge', ttt: 'Tic-Tac-Toe' }, name: { g2048: '2048', mines: 'MINES', flux: 'SPECTRUM', ttt: 'TIC-TAC\nTOE', piano: 'PIANO' }, full: { g2048: '2048', mines: 'Minesweeper', flux: 'Spectrum Flux', ttt: 'Tic-Tac-Toe', piano: 'Piano' },
-    shareSlogan: 'No ads. Just the game.', shareDesc: 'Free. A new Daily Challenge every day.', shareWaMsg: 'No ads. Just the game. Play for free:\n\n',
+    shareSlogan: 'No ads. Just the game.', shareDesc: 'Free. A new Daily Challenge every day.', shareWaMsg: ['Come and lose, it’s free.', 'There’s one spot left on the leaderboard: yours.'],
     winsMsg: n => n + (n === 1 ? ' win' : ' wins') + ' in a row', shareWins: (v, what) => 'I won ' + v + ' in a row at Tic-Tac-Toe (' + what + '). Can you beat me?',
     shareScore: (v, day) => 'I scored ' + v + ' in 2048' + (day ? ' (Daily Challenge, ' + day + ')' : '') + '. Can you beat me?',
     shareTime: (v, what) => 'I solved ' + mine('full') + ' (' + what + ') in ' + v + '. Can you beat me?',
@@ -262,7 +262,7 @@ const OWN = {
     overMsg: (v, tile) => 'Score' + NBSP + ': ' + v + '  ·  Tuile max' + NBSP + ': ' + tile, reached: 'Vous avez atteint 2048' + NBSP + '!', winTime: time => 'Temps' + NBSP + ': ' + time,
     boom: 'Vous avez touché une mine.', playPast: 'Jouer ce jour', nickHelp: 'Affiché dans les classements (14 caractères max). C’est le même pseudo dans Sudoku et dans les autres jeux.',
     tag: { g2048: '2048 · Défi du jour', mines: 'Démineur · Défi du jour', flux: 'Spectrum Flux · Défi du jour', piano: 'Piano · Défi du jour', ttt: 'Morpion' }, name: { g2048: '2048', mines: 'DÉMINEUR', flux: 'SPECTRUM', ttt: 'MORPION', piano: 'PIANO' }, full: { g2048: '2048', mines: 'Démineur', flux: 'Spectrum Flux', ttt: 'Morpion', piano: 'Piano' },
-    shareSlogan: 'Zéro pub. Juste le jeu.', shareDesc: 'Gratuit. Un nouveau défi chaque jour.', shareWaMsg: 'Zéro pub. Juste le jeu. Joue gratuitement :\n\n',
+    shareSlogan: 'Zéro pub. Juste le jeu.', shareDesc: 'Gratuit. Un nouveau défi chaque jour.', shareWaMsg: ['Viens perdre, c’est gratuit.', 'Il reste une place dans le classement : la tienne.'],
     winsMsg: n => n + (n > 1 ? ' victoires' : ' victoire') + ' de suite', shareWins: (v, what) => 'J’ai gagné ' + v + ' fois de suite au Morpion (' + what + '). Tu fais mieux' + NBSP + '?',
     shareScore: (v, day) => 'J’ai fait ' + v + ' points à 2048' + (day ? ' (Défi du jour, ' + day + ')' : '') + '. Tu fais mieux' + NBSP + '?',
     shareTime: (v, what) => 'J’ai terminé ' + (GAME.id === 'mines' ? 'le ' : '') + mine('full') + ' (' + what + ') en ' + v + '. Tu fais mieux' + NBSP + '?',
@@ -275,7 +275,7 @@ const OWN = {
     overMsg: (v, tile) => 'Wynik: ' + v + '  ·  Maks. kafelek: ' + tile, reached: 'Masz 2048!', winTime: time => 'Czas: ' + time,
     boom: 'Trafiono na minę.', playPast: 'Zagraj w ten dzień', nickHelp: 'Wyświetlany w rankingach (maks. 14 znaków). To ten sam pseudonim co w Sudoku i w innych grach.',
     tag: { g2048: '2048 · Wyzwanie dnia', mines: 'Saper · Wyzwanie dnia', flux: 'Spectrum Flux · Wyzwanie dnia', piano: 'Pianino · Wyzwanie dnia', ttt: 'Kółko i krzyżyk' }, name: { g2048: '2048', mines: 'SAPER', flux: 'SPECTRUM', ttt: 'KÓŁKO I\nKRZYŻYK', piano: 'PIANINO' }, full: { g2048: '2048', mines: 'Saper', flux: 'Spectrum Flux', ttt: 'Kółko i krzyżyk', piano: 'Pianino' },
-    shareSlogan: 'Bez reklam. Tylko gra.', shareDesc: 'Za darmo. Codziennie nowe wyzwanie.', shareWaMsg: 'Bez reklam. Tylko gra. Zagraj za darmo:\n\n',
+    shareSlogan: 'Bez reklam. Tylko gra.', shareDesc: 'Za darmo. Codziennie nowe wyzwanie.', shareWaMsg: ['Chodź przegrać, to nic nie kosztuje.', 'Zostało jedno miejsce w rankingu: Twoje.'],
     winsMsg: n => 'Wygrane z rzędu: ' + n, shareWins: (v, what) => 'Kółko i krzyżyk (' + what + '): wygrane z rzędu: ' + v + '. Dasz radę więcej?',
     shareScore: (v, day) => 'Mój wynik w 2048' + (day ? ' (Wyzwanie dnia, ' + day + ')' : '') + ' to ' + v + '. Dasz radę więcej?',
     shareTime: (v, what) => mine('full') + ' (' + what + '): mój czas to ' + v + '. Dasz radę szybciej?',
@@ -1235,7 +1235,7 @@ setInterval(() => {                 // a new day (UTC): the running game is neve
 // One share page per language: its preview (picture, title) is read as it is by WhatsApp, Facebook…, then it opens the game
 const shareUrl = () => 'https://djbebs.github.io/sudoku-world/' + lang + '/' + GAME.page;
 const shareCard = byId('share-card'), shareFbEl = byId('share-fb'), shareMsEl = byId('share-ms'), shareWaEl = byId('share-wa'), shareCopyBtn = byId('share-copy'), shareStatusEl = byId('share-status'), shareManualEl = byId('share-manual');
-let shareStatusTimer = null, shareInfo = null, messengerTimer = null;
+let shareTurn = Math.random() * 2 | 0, shareStatusTimer = null, shareInfo = null, messengerTimer = null;
 function shareMessage() {
   if (!shareInfo) return '';
   const day = shareInfo.day && fmtDay(shareInfo.day);
@@ -1247,14 +1247,15 @@ function renderShare() {
   const url = shareUrl();
   const result = shareMessage();
   const desc = document.getElementById('share-desc');
-  desc.textContent = result ? '“' + result + '”' : t('shareDesc');
-  desc.classList.toggle('result', !!result);
+  const text = result || t('shareWaMsg')[shareTurn % 2];   // no win to tell: one of the two invitations, in turn
+  desc.textContent = '“' + text + '”';
+  desc.classList.add('result');
   // Facebook's public link-share URL (no app id, no login SDK). Only the link is passed: the text of the post is the
   // visitor's own, and the title / description / image come from the page's Open Graph tags.
   shareFbEl.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
   // WhatsApp's official "send" link: opens the app on a phone and WhatsApp Web / Desktop on a computer.
   // (Not wa.me: its redirect replaces every emoji — the 🧩 of the message — by "�", api.whatsapp.com keeps them.)
-  shareWaEl.href = 'https://api.whatsapp.com/send?text=' + encodeURIComponent((result ? GAME.emoji + result + '\n\n' : t('shareWaMsg')) + url);
+  shareWaEl.href = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(GAME.emoji + text + '\n\n' + url);
   // Messenger has no public web share URL without a Facebook app id (and so a developer account), which this project avoids.
   // On a phone its own link opens the app on the share screen; on a computer the button opens messenger.com and copies the link.
   if (onPhone()) { shareMsEl.href = 'fb-messenger://share/?link=' + encodeURIComponent(url); shareMsEl.removeAttribute('target'); }
@@ -1302,6 +1303,7 @@ async function copyShareLink(done = t('shareCopied'), from = shareCopyBtn, keep 
 function openShare(info = null) {
   if (!shareModal.hidden) return;
   shareInfo = info;
+  shareTurn++;
   shareSay('');
   shareManualEl.classList.remove('on');
   renderShare();

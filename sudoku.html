@@ -1985,7 +1985,7 @@ const I18N = {
     shareCopied: 'Link copied!', shareManual: 'Copy the link below',
     shareMsCopied: 'Link copied. Paste it in Messenger.', shareMsMissing: "Couldn't open Messenger. Link copied.",
     inviteBravo: '🏆 Well done!', inviteText: 'Challenge your friends!',
-    shareWaMsg: '🧩 No ads. Just Sudoku.\n\nPlay for free and challenge me on the global leaderboard!\n\n',
+    shareWaMsg: ['Come and lose, it’s free.', 'There’s one spot left on the leaderboard: yours.'],
     olLoading: 'Loading the worldwide ranking…',
     olEmpty: 'No online scores yet.<br>Be the first!',
     olOffline: 'You are offline — the worldwide ranking is unavailable. The game itself still works.',
@@ -2059,7 +2059,7 @@ const I18N = {
     shareCopied: 'Lien copié' + NBSP + '!', shareManual: 'Copiez le lien ci-dessous',
     shareMsCopied: 'Lien copié. Colle-le dans Messenger.', shareMsMissing: "Impossible d'ouvrir Messenger. Lien copié.",
     inviteBravo: '🏆 Bravo' + NBSP + '!', inviteText: 'Défie tes amis' + NBSP + '!',
-    shareWaMsg: '🧩 Zéro pub. Juste du Sudoku.\n\nJoue gratuitement et défie-moi au classement mondial !\n\n',
+    shareWaMsg: ['Viens perdre, c’est gratuit.', 'Il reste une place dans le classement : la tienne.'],
     olLoading: 'Chargement du classement mondial…',
     olEmpty: 'Aucun score en ligne pour l’instant.<br>Soyez le premier' + NBSP + '!',
     olOffline: 'Vous êtes hors ligne — le classement mondial est indisponible. Le jeu reste jouable.',
@@ -2133,7 +2133,7 @@ const I18N = {
     shareCopied: 'Link skopiowany!', shareManual: 'Skopiuj poniższy link',
     shareMsCopied: 'Link skopiowany. Wklej go w Messengerze.', shareMsMissing: 'Nie udało się otworzyć Messengera. Link skopiowany.',
     inviteBravo: '🏆 Brawo!', inviteText: 'Rzuć wyzwanie znajomym!',
-    shareWaMsg: '🧩 Bez reklam. Tylko Sudoku.\n\nGraj za darmo i zmierz się ze mną w światowym rankingu!\n\n',
+    shareWaMsg: ['Chodź przegrać, to nic nie kosztuje.', 'Zostało jedno miejsce w rankingu: Twoje.'],
     olLoading: 'Ładowanie rankingu światowego…',
     olEmpty: 'Nie ma jeszcze wyników online.<br>Bądź pierwszy!',
     olOffline: 'Jesteś offline — ranking światowy jest niedostępny. Gra nadal działa.',
@@ -4520,6 +4520,7 @@ document.querySelectorAll('#sb-levels button').forEach(b => b.addEventListener('
 // page that is shared. So each language has its own static page (en/, fr/, pl/index.html) and that is the link we share.
 const SHARE_URL = { en: 'https://djbebs.github.io/sudoku-world/en/', fr: 'https://djbebs.github.io/sudoku-world/fr/', pl: 'https://djbebs.github.io/sudoku-world/pl/' };
 let shareStatusTimer = null;
+let shareTurn = Math.random() * 2 | 0;
 let shareInfo = null;     // the win being shared (null: the game in general)
 function shareMessage() {
   if (!shareInfo || !shareInfo.share) return '';
@@ -4531,14 +4532,15 @@ function renderShare() {
   const url = SHARE_URL[lang];
   const result = shareMessage();
   const desc = document.getElementById('share-desc');
-  desc.textContent = result ? '“' + result + '”' : t('shareDesc');
-  desc.classList.toggle('result', !!result);
+  const text = result || t('shareWaMsg')[shareTurn % 2];   // no win to tell: one of the two invitations, in turn
+  desc.textContent = '“' + text + '”';
+  desc.classList.add('result');
   // Facebook's public link-share URL (no app id, no login SDK). Only the link is passed: the text of the post is the
   // visitor's own, and the title / description / image come from the page's Open Graph tags.
   shareFbEl.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
   // WhatsApp's official "send" link: opens the app on a phone and WhatsApp Web / Desktop on a computer.
   // (Not wa.me: its redirect replaces every emoji — the 🧩 of the message — by "�", api.whatsapp.com keeps them.)
-  shareWaEl.href = 'https://api.whatsapp.com/send?text=' + encodeURIComponent((result ? '🧩 ' + result + '\n\n' : t('shareWaMsg')) + url);
+  shareWaEl.href = 'https://api.whatsapp.com/send?text=' + encodeURIComponent('🧩 ' + text + '\n\n' + url);
   // Messenger has no public web share URL without a Facebook app id (and so a developer account), which this project avoids.
   // On a phone its own link opens the app on the share screen; on a computer the button opens messenger.com and copies the link.
   if (onPhone()) { shareMsEl.href = 'fb-messenger://share/?link=' + encodeURIComponent(url); shareMsEl.removeAttribute('target'); }
@@ -4593,6 +4595,7 @@ async function copyShareLink(done = t('shareCopied'), from = shareCopyBtn, keep 
 function openShare(info = null) {
   if (!shareModal.hidden) return;
   shareInfo = info;
+  shareTurn++;
   shareSay('');
   shareManualEl.classList.remove('on');
   renderShare();

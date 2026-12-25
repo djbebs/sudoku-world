@@ -251,9 +251,9 @@ function setLang(l,move){
 }
 setLang(lang);
 // Share: the phone's own list of apps; on a computer without one, the text and the link are copied
-const SHARE={en:['Six little brain games, no ads. Beat me if you can! 😄','Copied! Paste it in a message.'],fr:['Six petits jeux pour le cerveau, sans pub. Bats-moi si tu peux ! 😄','Copié ! Collez-le dans un message.'],pl:['Sześć małych gier dla mózgu, bez reklam. Pokonaj mnie, jeśli potrafisz! 😄','Skopiowano! Wklej w wiadomości.']};
+let turn=Math.random()*2|0;const SHARE={en:['Copied! Paste it in a message.','Come and lose, it’s free.','There’s one spot left on the leaderboard: yours.'],fr:['Copié ! Collez-le dans un message.','Viens perdre, c’est gratuit.','Il reste une place dans le classement : la tienne.'],pl:['Skopiowano! Wklej w wiadomości.','Chodź przegrać, to nic nie kosztuje.','Zostało jedno miejsce w rankingu: Twoje.']};
 $('#share').addEventListener('click',async()=>{
- const [text,said]=SHARE[lang],url=new URL('landing.html',location).href.split(/[?#]/)[0];buzz(10);
+ const said=SHARE[lang][0],text=SHARE[lang][1+turn++%2],url=new URL('landing.html',location).href.split(/[?#]/)[0];buzz(10);
  if(navigator.share){try{await navigator.share({title:'Wobble Brain Games',text,url})}catch(e){if(e.name!=='AbortError')copy()}return}
  copy();
  async function copy(){try{await navigator.clipboard.writeText(text+'\n'+url);$('#said').textContent=said;setTimeout(()=>$('#said').textContent='',2600)}catch{prompt('',url)}}
