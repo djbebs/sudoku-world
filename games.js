@@ -244,7 +244,7 @@ const I18N = {
 const OWN = {
   en: {
     stars: 'Stars', bravo: 'Bravo!', sharePiano: (v, song, what) => 'I scored ' + v + ' out of 10,000 on ' + song + ' (' + what + ') on the piano. Can you beat me?',
-    score: 'Score', topTile: 'Top tile', minesLeft: 'Mines', targets: 'Targets', streakNow: 'Streak', free: 'Free play', flags: 'Flags', keepGoing: 'Keep going', finish: 'Finish', retry: 'Try again',
+    score: 'Score', topTile: 'Best tile', goal: 'Goal', goalDone: n => `Daily Challenge complete: you reached ${n}! Keep going for a better score.`, goalMissed: n => `The goal was ${n}. Try again!`, goalAim: n => `Reach ${n} to win today’s star`, minesLeft: 'Mines', targets: 'Targets', streakNow: 'Streak', free: 'Free play', flags: 'Flags', keepGoing: 'Keep going', finish: 'Finish', retry: 'Try again',
     sbEmpty: 'No scores yet.<br>Finish a game to get on the board!', games: 'Games', newRecord: 'New record!', over: 'Game over',
     overMsg: (v, tile) => 'Score: ' + v + '  ·  Top tile: ' + tile, reached: 'You reached 2048!', winTime: time => 'Time: ' + time,
     boom: 'You hit a mine.', playPast: 'Play this day', nickHelp: 'Shown in the rankings (14 characters max). It is the same nickname in Sudoku and in the other games.',
@@ -257,7 +257,7 @@ const OWN = {
   },
   fr: {
     stars: 'Étoiles', bravo: 'Bravo' + NBSP + '!', sharePiano: (v, song, what) => 'J’ai fait ' + v + ' sur 10 000 au piano avec ' + song + ' (' + what + '). Tu fais mieux' + NBSP + '?',
-    score: 'Score', topTile: 'Tuile max', minesLeft: 'Mines', targets: 'Cibles', streakNow: 'Série', free: 'Partie libre', flags: 'Drapeaux', keepGoing: 'Continuer', finish: 'Terminer', retry: 'Réessayer',
+    score: 'Score', topTile: 'Tuile record', goal: 'Objectif', goalDone: n => `Défi du jour réussi${NBSP}: vous avez atteint ${n}${NBSP}! Continuez pour un meilleur score.`, goalMissed: n => `L’objectif était ${n}. Réessayez${NBSP}!`, goalAim: n => `Atteignez ${n} pour gagner l’étoile du jour`, minesLeft: 'Mines', targets: 'Cibles', streakNow: 'Série', free: 'Partie libre', flags: 'Drapeaux', keepGoing: 'Continuer', finish: 'Terminer', retry: 'Réessayer',
     sbEmpty: 'Aucun score pour l’instant.<br>Terminez une partie pour entrer au classement' + NBSP + '!', games: 'Parties', newRecord: 'Nouveau record' + NBSP + '!', over: 'Partie terminée',
     overMsg: (v, tile) => 'Score' + NBSP + ': ' + v + '  ·  Tuile max' + NBSP + ': ' + tile, reached: 'Vous avez atteint 2048' + NBSP + '!', winTime: time => 'Temps' + NBSP + ': ' + time,
     boom: 'Vous avez touché une mine.', playPast: 'Jouer ce jour', nickHelp: 'Affiché dans les classements (14 caractères max). C’est le même pseudo dans Sudoku et dans les autres jeux.',
@@ -270,7 +270,7 @@ const OWN = {
   },
   pl: {
     stars: 'Gwiazdki', bravo: 'Brawo!', sharePiano: (v, song, what) => 'Mój wynik na pianinie: ' + v + ' na 10 000, ' + song + ' (' + what + '). Dasz radę więcej?',
-    score: 'Wynik', topTile: 'Maks.', minesLeft: 'Miny', targets: 'Cele', streakNow: 'Seria', free: 'Gra dowolna', flags: 'Flagi', keepGoing: 'Graj dalej', finish: 'Zakończ', retry: 'Spróbuj ponownie',
+    score: 'Wynik', topTile: 'Rekord kafelka', goal: 'Cel', goalDone: n => `Wyzwanie dnia ukończone: masz ${n}! Graj dalej po lepszy wynik.`, goalMissed: n => `Celem było ${n}. Spróbuj ponownie!`, goalAim: n => `Zdobądź ${n}, aby wygrać gwiazdkę dnia`, minesLeft: 'Miny', targets: 'Cele', streakNow: 'Seria', free: 'Gra dowolna', flags: 'Flagi', keepGoing: 'Graj dalej', finish: 'Zakończ', retry: 'Spróbuj ponownie',
     sbEmpty: 'Brak wyników.<br>Ukończ grę, aby trafić do rankingu!', games: 'Gry', newRecord: 'Nowy rekord!', over: 'Koniec gry',
     overMsg: (v, tile) => 'Wynik: ' + v + '  ·  Maks. kafelek: ' + tile, reached: 'Masz 2048!', winTime: time => 'Czas: ' + time,
     boom: 'Trafiono na minę.', playPast: 'Zagraj w ten dzień', nickHelp: 'Wyświetlany w rankingach (maks. 14 znaków). To ten sam pseudonim co w Sudoku i w innych grach.',
@@ -303,6 +303,7 @@ document.body.insertAdjacentHTML('afterbegin', `
         <div class="hd-group">
           <button type="button" id="lb-open" class="icon-btn lb-btn" aria-haspopup="dialog" data-i18n-aria="sbTitle"><span class="lb-ico" aria-hidden="true">🏆</span> <span class="lb-text" data-i18n="sbTitle"></span></button>
           <button type="button" id="share-open" class="icon-btn lb-btn" aria-haspopup="dialog" data-i18n-aria="share">${SHARE_ICON} <span class="lb-text" data-i18n="share"></span></button>
+          <button type="button" id="add-icon" class="icon-btn lb-btn" aria-label="Add the icon to your phone" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2.5H8a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V13M10.5 18.5h3M19 3v7M15.5 6.5h7"/></svg></button>
         </div>
         <div class="hd-group">
           <div class="lang-toggle" role="group" data-i18n-aria="language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="fr">FR</button><button type="button" data-lang="pl">PL</button></div>
@@ -664,6 +665,13 @@ function keepBest(value) {
   return true;
 }
 function updateBest() {
+  // a Daily with a goal (2048): the box shows what to reach
+  const day = GAME.goal && (lateDay || (dailyMode && dailyDate));
+  if (day) {
+    byId('best-label').textContent = t('goal') + (lateDay ? ' ' + fmtDay(lateDay, 'short') : '');
+    bestEl.textContent = GAME.goal(day) + (read(lateDay ? bestKeyNow() : dailyKey(day, 'done')) ? ' ✓' : '');
+    return;
+  }
   byId('best-label').textContent = lateDay ? fmtDay(lateDay, 'short') : t('best');
   const best = +read(bestKeyNow()) || 0;
   bestEl.textContent = best ? fmtValue(best) : GAME.timed ? '--:--' : '0';
@@ -678,13 +686,13 @@ function endGame(res, delay = 350) {
   clearProgress();
   if (!res) ovInfo = { kind: 'lose' };
   else {
-    const beaten = lateDay ? keepBest(res.value) : record(res.value);       // 2048 keeps its record during the game: res.newBest says so
+    const beaten = lateDay ? !res.missed && keepBest(res.value) : record(res.value);       // 2048 keeps its record during the game: res.newBest says so
     const newBest = !lateDay && (beaten || !!res.newBest);
     if (!lateDay) pendingScore = { key: scoreKey(modeNow(), dailyDate), value: res.value, extra: res.extra };
     ovInfo = { kind: 'end', ...res, newBest, late: !!lateDay, level: modeNow(), day: dailyMode ? dailyDate : lateDay };
   }
   if (pendingScore && knownName()) saveResult(knownName());
-  const star = res && dailyMode && markDone();
+  const star = res && dailyMode && !res.missed && markDone();
   showEnd(delay, star);
 }
 // The day gets its star in the calendar. Returns true the first time
@@ -692,12 +700,13 @@ function markDone() {
   const first = !read(dailyKey(dailyDate, 'done'));
   write(dailyKey(dailyDate, 'done'), '1');
   updateDailyBtn();
+  updateBest();
   return first;
 }
-// 2048 reached: the player goes on, or stops there
-function milestone(delay = 250) {
-  ovInfo = { kind: 'reached' };
-  showEnd(delay, dailyMode && markDone());
+// 2048 reached, or the goal of the Daily: the player goes on, or stops there
+function milestone(delay = 250, goal = 0) {
+  ovInfo = { kind: 'reached', goal };
+  showEnd(delay, goal && dailyMode && markDone());
 }
 function showEnd(delay, star) {
   const info = ovInfo;
@@ -717,8 +726,9 @@ function showEnd(delay, star) {
 function renderOverlay() {
   if (!ovInfo) return;
   const { kind } = ovInfo, end = kind === 'end';
-  byId('ov-title').textContent = kind === 'reached' ? '2048' + (lang === 'fr' ? NBSP : '') + '!' : (end && GAME.title && GAME.title(ovInfo)) || t(kind === 'lose' ? 'lost' : ovInfo.win ? 'won' : 'over');
-  let html = end && GAME.msg ? GAME.msg(ovInfo) : kind === 'reached' ? t('reached') : kind === 'lose' ? t('boom') : GAME.timed ? t('winTime')(fmtTime(ovInfo.value)) : !GAME.tile ? t('winsMsg')(ovInfo.value) : t('overMsg')(fmtValue(ovInfo.value), ovInfo.extra);
+  byId('ov-title').textContent = kind === 'reached' ? (ovInfo.goal || '2048') + (lang === 'fr' ? NBSP : '') + '!' : (end && GAME.title && GAME.title(ovInfo)) || t(kind === 'lose' ? 'lost' : ovInfo.win ? 'won' : 'over');
+  let html = end && GAME.msg ? GAME.msg(ovInfo) : kind === 'reached' ? (ovInfo.goal ? t('goalDone')(ovInfo.goal) : t('reached')) : kind === 'lose' ? t('boom') : GAME.timed ? t('winTime')(fmtTime(ovInfo.value)) : !GAME.tile ? t('winsMsg')(ovInfo.value) : t('overMsg')(fmtValue(ovInfo.value), ovInfo.extra);
+  if (ovInfo.missed) html += '<br><b>' + t('goalMissed')(ovInfo.missed) + '</b>';
   if (ovInfo.newBest) html += '<br><span class="ov-record">★ ' + t('newRecord') + '</span>';
   if (ovInfo.late) html += '<br><small>' + t('latePuzzle') + '</small>';
   byId('ov-msg').innerHTML = html;   // numbers and fixed strings only, no user input
@@ -728,8 +738,8 @@ function renderOverlay() {
   saved.textContent = ovInfo.failed ? t('scoreSaveError') : ovInfo.rank ? t(ovInfo.rank <= SCORE_SHOW ? 'savedTop' : 'savedRank')(ovInfo.rank) + (ovInfo.world ? '  ·  🌍 #' + ovInfo.world : '') : '';
   byId('ov-scores').hidden = kind === 'reached';
   byId('ov-finish').hidden = kind !== 'reached';
-  byId('ov-newgame').textContent = t(kind === 'reached' ? 'keepGoing' : kind === 'lose' && (dailyMode || lateDay) ? 'retry' : 'newGame');
-  byId('ov-invite').hidden = !end;
+  byId('ov-newgame').textContent = t(kind === 'reached' ? 'keepGoing' : (kind === 'lose' || ovInfo.missed) && (dailyMode || lateDay) ? 'retry' : 'newGame');
+  byId('ov-invite').hidden = !end || !!ovInfo.missed;
 }
 // Once the nickname is known on this device, every result is saved under it straight away. It can be changed from the ranking (✎)
 function knownName() { const n = (read('sudoku-player-name') || '').trim(); return LANGS.some(l => I18N[l].anonymous === n) ? '' : n; }
@@ -761,8 +771,9 @@ async function showWorldRank() {
 }
 byId('ov-newgame').addEventListener('click', () => {
   if (ovInfo && ovInfo.kind === 'reached') { overlay.classList.remove('on', 'win'); ovInfo = null; return; }
-  if (ovInfo && ovInfo.kind === 'lose' && dailyMode) startDaily();
-  else if (ovInfo && ovInfo.kind === 'lose' && lateDay) newGame(lateDay);
+  const again = ovInfo && (ovInfo.kind === 'lose' || ovInfo.missed);
+  if (again && dailyMode) startDaily();
+  else if (again && lateDay) newGame(lateDay);
   else newGame();
 });
 byId('ov-finish').addEventListener('click', () => { const left = rules.left(); if (left) endGame({ ...left, win: true }, 0); });

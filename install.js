@@ -40,15 +40,15 @@ const splashTime = (() => {
 // install.js — "Add the icon" card of the landing page and of each game (Sudoku has its own, in sudoku.html).
 // It comes back each time a page is opened, until the icon is added. Where the browser gives no direct button (small window inside
 // another app, iPhone…), "Add" goes to Chrome, waits for the button, or explains the steps. The landing page (data-hub) is opened again after every game, so there the card
-// rests for 10 minutes once it was closed; its small button (#add-icon) brings it back at any time.
+// rests for 10 minutes once it was closed. The small button (#add-icon) of the landing page and of every game brings it at any time.
+// A game in the frame of the landing page cannot be installed from there: "Add" opens the game on its own page (?icon=1), which goes on.
 (() => {
-  if (inHub) return;
   const { name, hub } = document.currentScript.dataset, key = 'icon-' + name;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), phone = ios || /Android/i.test(navigator.userAgent);
   // Samsung Internet (since version 27), Firefox and the small windows inside other apps never give the direct button: Chrome does.
   // Chrome itself gives it only after one touch and about 30 seconds on the site.
   const android = phone && !ios, never = android && /SamsungBrowser|Firefox|; wv\)|FBAN|FBAV|Instagram/.test(navigator.userAgent);
-  const sent = new URLSearchParams(location.search).has('add'), inApp = document.referrer.startsWith('android-app:');
+  const sent = new URLSearchParams(location.search).has('add'), inApp = document.referrer.startsWith('android-app:'), carryOn = !inHub && new URLSearchParams(location.search).has('icon');
   const safari = ios && !/CriOS|FxiOS|EdgiOS|GSA|FBAN|FBAV|Instagram/.test(navigator.userAgent);
   const samsung = /SamsungBrowser/.test(navigator.userAgent);
   const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
@@ -63,9 +63,9 @@ const splashTime = (() => {
   const hide = () => { clearInterval(waiting); waiting = 0; card?.remove(); card = null; };
   const save = v => { try { if (v) localStorage.setItem(key, v); else localStorage.removeItem(key); } catch (_) { /* storage blocked */ } };
   // Opened from its own icon: this page is an app of its own. (Reached from another page of the site, it only runs inside that page's app.)
-  if (standalone && !document.referrer.startsWith(new URL('./', location).href)) save('added');
+  if (standalone && !inHub && !document.referrer.startsWith(new URL('./', location).href)) save('added');
   const added = () => read(key) === 'added';
-  const button = () => { const b = document.getElementById('add-icon'); if (b) b.hidden = !phone; };
+  const button = () => { const b = document.getElementById('add-icon'); if (b) { b.hidden = !phone; if (hub === undefined) b.setAttribute('aria-label', TEXT[lang()].ask); } };
   // closed by the player, whatever the way: later, OK, or a touch elsewhere
   const close = () => { hide(); if (hub !== undefined && !added()) save(String(Date.now())); };
 
@@ -105,15 +105,15 @@ const splashTime = (() => {
     const [yes, no] = card.querySelectorAll('button');
     yes.textContent = t.yes;
     no.textContent = t.no;
-    yes.onclick = () => prompt ? install() : !android ? steps(t) : (never || inApp) && !sent ? toChrome(t) : never ? steps(t) : wait(t);
+    yes.onclick = () => inHub ? top.location.assign(location.pathname + '?icon=1') : prompt ? install() : !android ? steps(t) : (never || inApp) && !sent ? toChrome(t) : never ? steps(t) : wait(t);
     no.onclick = close;
     document.body.append(card);
     if (added()) steps(t, t.done);
-    if (hub !== undefined && asked === true) {      // the small button of the landing page: the icons of the games too, each on its own page
+    if (asked === true && (hub !== undefined || added())) {      // the small button: the icons of the games too, each on its own page
       const row = document.createElement('div');
       row.style.cssText = 'display:flex;justify-content:space-between;width:100%;padding:' + (added() ? '0 4px 14px' : '4px 4px 0');
       row.innerHTML = [['sudoku', 'favicon-192', 'Sudoku'], ['2048', 'icon-2048-192', '2048'], ['minesweeper', 'icon-mines-192', 'Minesweeper'], ['spectrum-flux', 'icon-flux-192', 'Spectrum Flux'], ['tictactoe', 'icon-ttt-192', 'Tic-Tac-Toe'], ['piano', 'icon-piano-192', 'Piano']]
-        .map(([page, icon, label]) => `<a href="${page}.html" aria-label="${label}"><img src="assets/${icon}.png" alt="" width="46" height="46" style="display:block;border-radius:12px"></a>`).join('');
+        .map(([page, icon, label]) => `<a href="${page}.html?icon=1" target="_top" aria-label="${label}"><img src="assets/${icon}.png" alt="" width="46" height="46" style="display:block;border-radius:12px"></a>`).join('');
       card.style.flexWrap = 'wrap';
       if (added()) card.insertBefore(row, card.querySelector('button')); else card.append(row);
     }
@@ -127,14 +127,16 @@ const splashTime = (() => {
     ok.textContent = t.ok;
     ok.onclick = close;
   }
-  const begin = () => { button(); if (phone) setTimeout(() => show(sent && !added() ? 'sent' : undefined), Math.max(900, splashTime + 600 - performance.now())); };
+  // opened by "Add" in the frame, or by an icon of the row: no need to ask twice
+  const goOn = () => { show(true); if (!card || added()) return; if (ios) steps(TEXT[lang()]); else if (!never && !inApp && !prompt) wait(TEXT[lang()]); };
+  const begin = () => { button(); if (phone && !inHub) setTimeout(() => carryOn ? goOn() : show(sent && !added() ? 'sent' : undefined), Math.max(900, splashTime + 600 - performance.now())); };
   addEventListener('load', begin);
   addEventListener('pageshow', e => { if (e.persisted) begin(); });   // back to a page the browser kept
   addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
     prompt = e;
     if (read(key) === 'added') save('');   // the browser offers it again: the icon was removed from the phone
-    if (document.readyState === 'complete' && !document.getElementById('splash')) { button(); show(); }
+    if (document.readyState === 'complete' && !document.getElementById('splash')) { button(); if (!carryOn) show(); }
   });
   addEventListener('appinstalled', () => { save('added'); hide(); button(); });
   document.addEventListener('click', e => { if (e.target.closest('#add-icon')) show(true); });
@@ -142,16 +144,76 @@ const splashTime = (() => {
   addEventListener('pointerdown', e => { if (card && !card.contains(e.target) && !e.target.closest('#add-icon')) close(); }, true);
 })();
 
-// A browser may show a page it kept in memory for up to 10 minutes. If the site has a newer one, load it at once, before the player starts.
+// ── a newer version of the site ──
+// 1. A browser may show a page it kept in memory for up to 10 minutes: if the site has a newer one, it is loaded at once, before the player starts.
+// 2. A game can stay open for hours or days. When it comes back on screen, and every 5 minutes, its files are compared with the site's:
+//    if they changed, a small message offers "Update". The game saves itself when its page closes, so a grid in progress comes back.
 (async () => {
-  let touched = false;
+  if (new URLSearchParams(location.search).has('emulator') || !/^https?:$/.test(location.protocol)) return;
+  const WORDS = { en: ['A new version is ready', 'Update', 'Updating…', 'Close'], fr: ['Une nouvelle version est prête', 'Mettre à jour', 'Mise à jour…', 'Fermer'], pl: ['Nowa wersja jest gotowa', 'Aktualizuj', 'Aktualizuję…', 'Zamknij'] };
+  const words = () => { let l; try { l = localStorage.getItem('sudoku-lang'); } catch (_) { /* storage blocked */ } return WORDS[l] || WORDS[(navigator.language || '').slice(0, 2)] || WORDS.en; };
+  const files = w => [...new Set([w.location.pathname, ...w.performance.getEntriesByType('resource').map(r => new URL(r.name)).filter(u => u.origin === location.origin && /\.(js|css)$/.test(u.pathname)).map(u => u.pathname + u.search)])];
+  const stampOf = async () => { const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }); return r.ok ? Date.parse(r.headers.get('last-modified')) || 0 : 0; };
+  // the content itself: the site also gets a new date when nothing changed in this game
+  const print = async (list, cache) => {
+    const all = await Promise.all(list.map(async u => { const r = await fetch(u, { cache }); if (!r.ok) throw Error(r.status); return r.text(); }));
+    return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(all.join('\n'))))].join();
+  };
+  let touched = false, stamp = 0, mine = null, list = null, old = false, last = 0, bar = null;
   addEventListener('pointerdown', () => { touched = true; }, { once: true, capture: true });
+
+  function tell() {
+    if (bar) return;
+    // not over a tune of Piano, the loading screen or another message: a little later
+    const pn = document.getElementById('pn'), beat = document.getElementById('beat');
+    if (document.hidden || document.getElementById('splash') || (pn && !pn.hidden) || (beat && !beat.hidden) || document.body.classList.contains('playing')) { setTimeout(tell, 4000); return; }
+    const [text, go, going, close] = words();
+    bar = document.createElement('div');
+    bar.id = 'new-version';
+    bar.setAttribute('role', 'status');
+    bar.style.cssText = 'position:fixed;z-index:72;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));max-width:430px;margin:auto;display:flex;align-items:center;gap:10px;padding:10px 8px 10px 16px;border-radius:18px;background:#1d1a44;border:1px solid rgba(0,220,255,.6);color:#fff;font:700 15px/1.3 system-ui;box-shadow:0 14px 40px rgba(0,0,0,.55)';
+    bar.innerHTML = '<span style="flex:1;min-width:0"></span><button type="button" style="flex:none;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:linear-gradient(135deg,#7700ff,#ff00aa);color:#fff;font:800 15px system-ui;cursor:pointer"></button><button type="button" style="flex:none;width:40px;height:44px;border:0;background:none;color:inherit;font:16px system-ui;opacity:.75;cursor:pointer">✕</button>';
+    const [yes, no] = bar.querySelectorAll('button');
+    bar.firstChild.textContent = '✨ ' + text;
+    yes.textContent = go;
+    no.setAttribute('aria-label', close);
+    no.onclick = () => bar.remove();                           // until the next opening
+    yes.onclick = async () => {
+      yes.disabled = no.disabled = true; yes.textContent = going;
+      const all = inHub ? [...new Set([...files(window), ...files(parent)])] : files(window);
+      await Promise.race([Promise.allSettled(all.map(u => fetch(u, { cache: 'reload' }))), new Promise(f => setTimeout(f, 6000))]);   // the new files take the place of the old ones
+      splashAgain = true;
+      (inHub ? parent : window).location.reload();              // the landing page opens the same game again
+    };
+    document.body.append(bar);
+    bar.animate?.([{ transform: 'translateY(-130%)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3,.9,.25,1)' });
+  }
+  async function look() {
+    if (old || !mine || document.hidden || !navigator.onLine || Date.now() - last < 60000) return;
+    last = Date.now();
+    try {
+      const now = await stampOf();
+      if (!now || now === stamp) return;
+      if (await print(list, 'no-cache') !== mine) { old = true; tell(); } else stamp = now;
+    } catch (_) { /* offline: next time */ }
+  }
+
   try {
-    const answer = await fetch(location.pathname, { cache: 'no-cache' }), stamp = answer.headers.get('last-modified');
-    if (!answer.ok || !stamp || touched || Date.parse(stamp) <= Date.parse(document.lastModified) + 1000) return;
-    if (sessionStorage.getItem('fresh') === location.pathname + stamp) return;   // never twice for the same version
-    sessionStorage.setItem('fresh', location.pathname + stamp);
-    splashAgain = true;
-    location.reload();
-  } catch (_) { /* offline: the page in memory is fine */ }
+    const answer = await fetch(location.pathname, { cache: 'no-cache' }), date = answer.headers.get('last-modified');
+    if (!answer.ok || !date) return;
+    stamp = Date.parse(date);
+    if (stamp > Date.parse(document.lastModified) + 1000 && sessionStorage.getItem('fresh') !== location.pathname + date) {   // never twice for the same version
+      if (touched) { old = true; tell(); return; }
+      sessionStorage.setItem('fresh', location.pathname + date);
+      splashAgain = true;
+      location.reload();
+      return;
+    }
+    await new Promise(f => setTimeout(f, 5000));
+    list = files(window);
+    mine = await print(list, 'default');
+  } catch (_) { return; /* offline: the page in memory is fine */ }
+  document.addEventListener('visibilitychange', look);
+  addEventListener('pageshow', look);
+  setInterval(look, 300000);
 })();

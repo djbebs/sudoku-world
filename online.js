@@ -39,6 +39,15 @@ if (!available) console.info('[online] Worldwide leaderboard is off:', !httpOrig
 const ROBOTS = new Map(['AxJnlOW2g1Q0NPGC8i7CtQpyWy92', 'GrQfJC9tENQzxM7nyUophoapJGy1', 'aCSzggAKgFdmdl2yFYdM1jCEOL63', 'rCCZ0aNroYQykWpNlVZzk2ELWsW2']
   .map(uid => [uid, { board: 'daily-2026-12-24', time: 684 }]));
 const people = docs => docs.filter(d => !ROBOTS.has(d.data().uid));
+// One line per name: the same player on a phone and on a tablet has two identities, only the best result is shown (best first in, best first out)
+function onePerName(list) {
+  const seen = new Map();
+  for (const e of list) {
+    const name = e.nickname.trim().toLowerCase(), best = seen.get(name);
+    if (!best) seen.set(name, { ...e, rank: seen.size + 1 }); else if (e.me) best.me = true;
+  }
+  return [...seen.values()];
+}
 const robot = navigator.webdriver && !useEmulator;      // a test browser may look at the real ranking, never write there
 
 // ── errors → what the UI should say ───────────────────────────────────────────
@@ -241,11 +250,11 @@ function subscribe(board, cb) {
       fs.orderBy('time'), fs.orderBy('mistakes'), fs.orderBy('ts'), fs.limit(TOP_N));
     unsub = fs.onSnapshot(q, { includeMetadataChanges: true }, snap => {
       if (cancelled) return;
-      const entries = people(snap.docs).map((d, i) => {
+      const entries = people(snap.docs).map(d => {
         const x = d.data({ serverTimestamps: 'estimate' });
-        return { rank: i + 1, uid: x.uid, nickname: x.nickname, time: x.time, mistakes: x.mistakes, ts: x.ts ? x.ts.toMillis() : null, me: x.uid === uid };
+        return { uid: x.uid, nickname: x.nickname, time: x.time, mistakes: x.mistakes, ts: x.ts ? x.ts.toMillis() : null, me: x.uid === uid };
       });
-      cb({ state: 'ok', entries, fromCache: snap.metadata.fromCache });
+      cb({ state: 'ok', entries: onePerName(entries), fromCache: snap.metadata.fromCache });
     }, err => { if (!cancelled) cb({ state: classify(err) === 'offline' ? 'offline' : 'error', code: err.code }); });
   })();
   return () => { cancelled = true; if (unsub) unsub(); };

@@ -17,8 +17,8 @@
 <meta property="og:url" content="https://djbebs.github.io/sudoku-world/2048.html">
 <meta property="og:image" content="https://djbebs.github.io/sudoku-world/assets/og-2048.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<script src="install.js?v=11" data-name="2048" data-icon="assets/icon-2048-512.png"></script>
-<link rel="stylesheet" href="games.css?v=8">
+<script src="install.js?v=12" data-name="2048" data-icon="assets/icon-2048-512.png"></script>
+<link rel="stylesheet" href="games.css?v=9">
 <style>
 /* The board; everything else is in games.css */
 .g2048 #board { display: grid; grid-template: repeat(4, 1fr) / repeat(4, 1fr); gap: 2.5%; padding: 2.5%; background: #12122a; }
@@ -32,6 +32,9 @@
 .tile .new { animation: tpop 180ms cubic-bezier(.34,1.56,.64,1) both; }
 .tile .merged { animation: merged 240ms cubic-bezier(.34,1.56,.64,1); }
 @keyframes merged { 40% { transform: scale(1.2); } }
+#aim { position: absolute; z-index: 3; left: 0; right: 0; top: 50%; margin: auto; width: fit-content; max-width: 88%; transform: translateY(-50%); padding: 16px 24px; border-radius: 18px; background: #1d1a44; border: 2px solid #ffc800; color: #fff; font-size: 1.25rem; font-weight: 800; line-height: 1.35; text-align: center; pointer-events: none; transition: opacity .35s; animation: tpop .3s ease-out; }
+#aim.off { opacity: 0; }
+body.day #aim { background: #fffaf0; color: #2c1f0e; border-color: #b87a00; }
 body.day .g2048 #board { background: #cfc4b2; } body.day .g2048 #board div { background: rgba(255,255,255,0.4); }
 @media (prefers-reduced-motion: reduce) { .tile { transition-duration: 1ms; } .tile b { animation: none !important; } }
 </style>
@@ -45,9 +48,16 @@ body.day .g2048 #board { background: #cfc4b2; } body.day .g2048 #board div { bac
 </head>
 <body class="booting">
 <script>
-const GAME = { id: 'g2048', pre: 'g2048-', page: '2048.html', logo: 'assets/logo-2048.png', emoji: '🔢 ', levels: ['free'], third: 'topTile', timed: false, tile: true, oldBest: { free: '2048-best-v3' }, cell: 105 };
+const GAME = { id: 'g2048', pre: 'g2048-', page: '2048.html', logo: 'assets/logo-2048.png', emoji: '🔢 ', levels: ['free'], third: 'topTile', timed: false, tile: true, oldBest: { free: '2048-best-v3' }, cell: 105,
+  // The Daily asks for one tile, the same for everybody. Each week (from Monday) deals these seven goals in another order
+  goal(day) {
+    const n = Math.floor(Date.parse(day) / 86400000) + 3, week = Math.floor(n / 7), deck = [128, 256, 256, 512, 512, 512, 1024];
+    let s = week * 2654435761 >>> 0;
+    for (let i = 6; i > 0; i--) { s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 >>> 0; const j = (s >>> 8) % (i + 1); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    return deck[n % 7];
+  } };
 </script>
-<script src="games.js?v=10"></script>
+<script src="games.js?v=11"></script>
 <script>
 'use strict';
 // [gradient start, gradient end, glow]
@@ -63,10 +73,31 @@ boardEl.innerHTML = '<div></div>'.repeat(16);
 boardEl.insertAdjacentHTML('afterend', '<div id="tile-layer"></div>');
 const layer = byId('tile-layer'), scoreEl = byId('score-el');
 
-let grid, score, reached, beat, busy = false, next = null, run = 0;   // grid[r][c] = tile or null; run changes with each new game
+let grid, score, reached, goalDone, beat, busy = false, next = null, run = 0;   // grid[r][c] = tile or null; run changes with each new game
 let rnd, draws;                                  // the Daily deals the same tiles to everybody: tiles come from the seed, in order
 const draw = () => { draws++; return rnd(); };
 const tiles = () => grid.flat().filter(Boolean);
+// the best tile of all the games ever played on this device (at first: read from the results already kept here)
+const BEST_TILE = PRE + 'best-tile';
+let bestTile = +read(BEST_TILE) || 0;
+if (!bestTile) try {
+  for (const k of Object.keys(localStorage)) if (k.startsWith(PRE)) {
+    let list; try { list = JSON.parse(localStorage.getItem(k)); } catch (_) { continue; }
+    if (Array.isArray(list)) for (const s of list) if (s && Number.isInteger(Math.log2(s.extra)) && s.extra <= 131072) bestTile = Math.max(bestTile, s.extra);
+  }
+} catch (_) { /* storage blocked */ }
+const goalNow = () => dailyMode || lateDay ? GAME.goal(lateDay || dailyDate) : 0;
+// at the start of a Daily: what to reach. It goes away by itself, or at the first move
+let aim = null;
+const hideAim = () => { const a = aim; aim = null; if (a) { a.classList.add('off'); setTimeout(() => a.remove(), 400); } };
+function showAim() {
+  aim?.remove(); aim = null;
+  if (!goalNow() || goalDone) return;
+  const a = aim = el('div', '', lateDay ? t('goal') + (lang === 'fr' ? ' : ' : ': ') + goalNow() : '⭐ ' + t('goalAim')(goalNow()));
+  a.id = 'aim';
+  boardEl.parentNode.append(a);
+  setTimeout(() => { if (aim === a) hideAim(); }, 4500);
+}
 const topTile = () => tiles().reduce((m, x) => Math.max(m, x.v), 0);
 
 function paint(x) {
@@ -94,7 +125,8 @@ function spawn() {
 }
 function show() {
   scoreEl.textContent = fmtValue(score);
-  thirdEl.textContent = topTile();
+  if (topTile() > bestTile) { bestTile = topTile(); write(BEST_TILE, bestTile); }
+  thirdEl.textContent = bestTile;
   if (!lateDay && score > (+read(bestKeyNow()) || 0)) { keepBest(score); beat = true; }
 }
 function clear(seed) {
@@ -102,7 +134,7 @@ function clear(seed) {
   busy = false; next = null;
   layer.textContent = '';
   grid = [0, 1, 2, 3].map(() => [null, null, null, null]);
-  score = 0; reached = false; beat = false;
+  score = 0; reached = false; goalDone = false; beat = false;
   rnd = mulberry32(seed); draws = 0;
 }
 
@@ -125,6 +157,7 @@ function move(dir) {
   }
   if (!changed) return;
   merges.forEach(([, gone, r, c]) => place(gone, r, c));
+  hideAim();
   busy = true;
   moved();
   noise(0.06, 'bandpass', 900, 0.065);
@@ -148,8 +181,9 @@ function move(dir) {
     spawn();
     show();
     busy = false;
+    if (goalNow() && !goalDone && topTile() >= goalNow()) { goalDone = true; next = null; if (lateDay) keepBest(score); saveProgress(); updateBest(); milestone(250, goalNow()); return; }
     if (!reached && topTile() >= 2048) { reached = true; next = null; milestone(); return; }
-    if (stuck()) { next = null; endGame({ value: score, extra: topTile(), win: topTile() >= 2048, newBest: beat }, 500); return; }
+    if (stuck()) { next = null; endGame({ value: score, extra: topTile(), win: goalNow() ? goalDone : topTile() >= 2048, missed: goalNow() && !goalDone && goalNow(), newBest: beat }, 500); return; }
     if (next) { const d = next; next = null; move(d); }
   }, 120);
 }
@@ -181,8 +215,8 @@ document.addEventListener('keydown', e => {
 });
 
 startKit({
-  begin(seed) { clear(seed); spawn(); spawn(); show(); beat = false; },
-  save: () => ({ cells: grid.flat().map(x => x ? x.v : 0), score, draws, reached }),
+  begin(seed) { clear(seed); spawn(); spawn(); show(); beat = false; showAim(); },
+  save: () => ({ cells: grid.flat().map(x => x ? x.v : 0), score, draws, reached, goalDone }),
   restore(s, seed) {
     const ok = v => v === 0 || (Number.isInteger(Math.log2(v)) && v >= 2 && v <= 131072);
     if (!s || !Array.isArray(s.cells) || s.cells.length !== 16 || !s.cells.every(ok) || !s.cells.some(Boolean) || !Number.isInteger(s.score) || s.score < 0 || !Number.isInteger(s.draws) || s.draws < 0 || s.draws > 1e6) return false;
@@ -191,7 +225,9 @@ startKit({
     s.cells.forEach((v, i) => { if (v) add(i >> 2, i % 4, v); });
     score = s.score;
     reached = !!s.reached;
+    goalDone = !!s.goalDone;
     show();
+    showAim();
     return !stuck();
   },
   left: () => score > 0 ? { value: score, extra: topTile(), newBest: beat } : null,

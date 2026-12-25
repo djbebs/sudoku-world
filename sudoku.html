@@ -14,7 +14,7 @@
 <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="assets/favicon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<script src="install.js?v=11" data-name="Sudoku" data-icon="assets/sudoku-512.png"></script>
+<script src="install.js?v=12" data-name="Sudoku" data-icon="assets/sudoku-512.png"></script>
 <!-- Link preview (WhatsApp, Facebook, X/Twitter, Telegram…): read from this static HTML, no JavaScript involved -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Wobble Brain Games">
@@ -893,9 +893,17 @@ body.stack .daily-group #home-btn { min-width: calc(44 * var(--u)); border-radiu
 body.stack .daily-group .diff-btn.daily-btn { flex: 1 1 auto; min-height: calc(30 * var(--u)); padding: 0 calc(8 * var(--u)); font-size: max(0.72rem, calc(12 * var(--u))); letter-spacing: 0.04em; border-radius: calc(16 * var(--u)); }
 body.stack #newbtn { flex: 1 1 auto; margin-left: 0; min-height: calc(36 * var(--u)); padding: 0 calc(14 * var(--u)); font-size: max(0.72rem, calc(12 * var(--u))); border-radius: calc(18 * var(--u)); }
 
+/* row 1 also has "add the icon to your phone" (install.js shows it on phones and tablets): the five buttons are a little narrower, still 44px high */
+#add-icon { position: relative; } #add-icon[hidden] { display: none; }
+body.stack .hd-tools { gap: calc(6 * var(--u)); }
+body.stack .lb-btn, body.stack #header .theme-toggle { width: calc(41 * var(--u)); }
+body.stack #header .lang-toggle button { min-width: calc(30 * var(--u)); padding: 0 calc(4 * var(--u)); }
+body.stack h1:not(.long, .two) { font-size: calc(23.5 * var(--u)); }
 /* a narrow phone (below 390px): the three language buttons (EN | FR | PL) get tighter so row 1 keeps its four 44px buttons */
 @media (max-width: 389px) {
-  body.stack #header .lang-toggle button { min-width: calc(28 * var(--u)); padding: 0 calc(4 * var(--u)); }
+  body.stack .lb-btn, body.stack #header .theme-toggle { width: calc(38 * var(--u)); }
+  body.stack #header .lang-toggle button { min-width: calc(25 * var(--u)); padding: 0 calc(2 * var(--u)); }
+  body.stack h1:not(.long, .two) { font-size: calc(20 * var(--u)); }
 }
 /* a very narrow phone (320-359px): a slightly smaller logo as well */
 @media (max-width: 359px) {
@@ -1504,6 +1512,7 @@ body.tablet:not(.side-pad) #diff-btns .diff-btn,
 body.tablet:not(.side-pad) .daily-btn,
 body.tablet:not(.side-pad) #newbtn { padding-inline: 8px; min-height: 34px; }
 body.tablet:not(.side-pad) .lb-btn { padding-inline: 7px; }
+body.tablet:not(.side-pad) #share-open:has(+ #add-icon:not([hidden])) .lb-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* room for the phone icon */
 body.tablet:not(.side-pad) #header .lang-toggle button { padding-inline: 8px; }
 
 /* Landscape: a 3 × 3 keypad next to the board frees its full height. */
@@ -1513,10 +1522,12 @@ body.side-pad #container {
 }
 body.side-pad #board-wrap { grid-area: 2 / 1 / 5 / 2; align-self: center; }
 body.side-pad #header { grid-area: 2 / 2; width: auto; margin-bottom: 12px; }
-body.side-pad h1 { font-size: 1.42rem; }
-body.side-pad .hd-tools, body.side-pad .hd-group, body.side-pad .hd-row { gap: 4px; }
-body.side-pad #header .lang-toggle button { padding: 0 5px; }
-body.side-pad .lb-btn { width: 34px; padding: 0; justify-content: center; }
+body.side-pad h1 { font-size: 1.3rem; }
+body.side-pad .hd-tools, body.side-pad .hd-group, body.side-pad .hd-row { gap: 3px; }
+body.side-pad #header .lang-toggle { padding: 2px; }
+body.side-pad #header .lang-toggle button { padding: 0 3px; }
+body.side-pad #header .theme-toggle { width: 30px; padding-inline: 0; }
+body.side-pad .lb-btn { width: 30px; padding: 0; justify-content: center; }
 body.side-pad .lb-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 body.side-pad .hd-play { flex-wrap: wrap; align-items: stretch; gap: 6px; }
 body.side-pad #diff-btns { flex: 1 0 100%; }
@@ -1597,6 +1608,7 @@ body.tablet:not(.side-pad) .note:nth-child(n+6) .season-art, body.tablet:not(.si
         <div class="hd-group">
           <button type="button" id="lb-open" class="icon-btn lb-btn" aria-haspopup="dialog" data-i18n-aria="sbTitle" aria-label="Leaderboard"><span class="lb-ico" aria-hidden="true">🏆</span> <span class="lb-text" data-i18n="sbTitle">Leaderboard</span></button>
           <button type="button" id="share-open" class="icon-btn lb-btn" aria-haspopup="dialog" data-i18n-aria="share" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> <span class="lb-text" data-i18n="share">Share</span></button>
+          <button type="button" id="add-icon" class="icon-btn lb-btn" aria-label="Add the icon to your phone" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2.5H8a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V13M10.5 18.5h3M19 3v7M15.5 6.5h7"/></svg></button>
         </div>
         <div class="hd-group">
           <div class="lang-toggle" role="group" data-i18n-aria="language" aria-label="Language">
