@@ -23,6 +23,7 @@
 !/games.js
 !/games-online.js
 !/link.js
+!/flags.js
 !/link-core.js
 !/games.css
 !/install.js
@@ -74,6 +75,7 @@
 !/piano.webmanifest
 !/assets/logo-piano.png
 !/assets/badge-96.png
+!/assets/flags.webp
 !/assets/og-wobble.jpg
 !/assets/songs/
 /assets/songs/*

@@ -254,7 +254,7 @@ function subscribe(board, cb) {
         const x = d.data({ serverTimestamps: 'estimate' });
         return { uid: x.uid, nickname: x.nickname, time: x.time, mistakes: x.mistakes, ts: x.ts ? x.ts.toMillis() : null, me: x.uid === uid };
       });
-      cb({ state: 'ok', entries: onePerName(entries), fromCache: snap.metadata.fromCache });
+      cb({ state: 'ok', names: entries.map(e => ({ uid: e.uid, name: e.nickname })), entries: onePerName(entries), fromCache: snap.metadata.fromCache });
     }, err => { if (!cancelled) cb({ state: classify(err) === 'offline' ? 'offline' : 'error', code: err.code }); });
   })();
   return () => { cancelled = true; if (unsub) unsub(); };

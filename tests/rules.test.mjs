@@ -310,3 +310,15 @@ test('linked devices: a code works ten minutes, a group is a secret, each device
   await assertFails(setDoc(dev(dbOf(bob), bob + '_ABCD2345', 'abc'), d));
   await assertFails(deleteDoc(dev(dbOf(alice), alice + '_ABCD2345')));
 });
+
+test('flags: everyone sees them, each player sets or removes only their own', async () => {
+  const at = (db, id = 'bob') => doc(db, 'flags', id), good = { c: 'CH', at: serverTimestamp() };
+  await assertSucceeds(getDoc(at(anon())));
+  await assertSucceeds(setDoc(at(dbOf('bob')), good));
+  await assertSucceeds(getDoc(at(anon())));
+  await assertFails(setDoc(at(dbOf('eve')), good));
+  await assertFails(deleteDoc(at(dbOf('eve'))));
+  await assertFails(setDoc(at(dbOf('eve'), 'eve'), { ...good, c: 'Suisse' }));
+  await assertFails(setDoc(at(dbOf('eve'), 'eve'), { ...good, more: 1 }));
+  await assertSucceeds(deleteDoc(at(dbOf('bob'))));
+});

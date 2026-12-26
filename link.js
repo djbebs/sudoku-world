@@ -7,7 +7,7 @@
 import { firebaseConfig as cfg } from './firebase-config.js';
 import { pack, merge, prepare, raw, starCount, newCode, newGroup, newDevice, readCode } from './link-core.js?v=1';
 
-const KEY = 'wobble-link', OPEN = 'wobble-link-open', NAME = 'sudoku-player-name';
+const KEY = 'wobble-link', OPEN = 'wobble-link-open', NAME = 'sudoku-player-name', FLAG = 'sudoku-flag';
 const local = ['localhost', '127.0.0.1'].includes(location.hostname), emulator = local && new URLSearchParams(location.search).has('emulator');
 const possible = (!local || emulator) && !(navigator.webdriver && !emulator) && /^https?:$/.test(location.protocol) && 'CompressionStream' in window;
 const $ = id => document.getElementById(id), read = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -40,7 +40,7 @@ async function zip(o) {
 }
 async function unzip(z) { return JSON.parse(new TextDecoder().decode(await flow(Uint8Array.from(atob(z), c => c.charCodeAt(0)), new DecompressionStream('gzip')))); }
 async function connect() {
-  if (typeof GAME !== 'undefined') return (await import('./games-online.js?v=4')).connect();
+  if (typeof GAME !== 'undefined') return (await import('./games-online.js?v=5')).connect();
   if (!window.SudokuOnline) await new Promise(done => addEventListener('sudoku-online-ready', done, { once: true }));
   return window.SudokuOnline.connection();
 }
@@ -66,6 +66,8 @@ async function exchange() {
   const { added, writes } = merge(localStorage, others.map(x => x.k), s.added || {});
   const name = others.map(x => x.n).find(n => typeof n === 'string' && n.trim());
   if (!read(NAME) && name) writes.push([NAME, name.replace(/[<>\u0000-\u001f]/g, '').slice(0, 14)]);
+  const flag = others.map(x => x.f).find(c => /^[A-Z]{2}$/.test(c));
+  if (!read(FLAG) && flag) writes.push([FLAG, flag]);
   const old = writes.map(([k]) => [k, localStorage.getItem(k)]);
   try {
     writes.forEach(([k, v]) => localStorage.setItem(k, v));
@@ -74,7 +76,7 @@ async function exchange() {
     old.forEach(([k, v]) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* nothing more to do */ } });
     throw err;
   }
-  const mine = { n: read(NAME) || '', k: pack(localStorage, added) }, mark = print(mine);
+  const mine = { n: read(NAME) || '', f: read(FLAG) || '', k: pack(localStorage, added) }, mark = print(mine);
   lastRaw = raw(localStorage);
   if (writes.length) dispatchEvent(new CustomEvent('wobble-synced'));
   if (mark !== s.sent) {

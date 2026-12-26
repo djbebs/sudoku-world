@@ -787,6 +787,7 @@ function scoreRow(rank, s, me) {
   const li = el('li', 'sb-row' + (me ? ' me' : ''));
   const box = el('span', 'sb-who'), top = el('div', 'sb-who-top'), name = el('span', 'sb-name', s.name);   // textContent: names are user input
   name.title = s.name;
+  window.WobbleFlags?.tag(name, s.name, me);
   top.append(name);
   if (lbLevelNow() !== 'daily' && Date.now() - s.id < NEW_ENTRY_MS) top.append(el('span', 'sb-new', t('newLabel')));
   box.append(top, el('div', 'sb-when', fmtWhen(s.id)));
@@ -843,7 +844,7 @@ async function loadWorld(force) {
   if (!worldShown() || lbModal.hidden || !navigator.onLine) return;
   const board = boardOf(lbLevelNow(), lbDay()), was = worldLists[board] ||= { list: [], at: 0 };
   if (!force && Date.now() - was.at < 15000) return;
-  try { await sendBest(); const list = await online.top(board); worldLists[board] = { list, at: Date.now() }; if (denied.has(board) && !list.length) closed.add(board); }
+  try { await sendBest(); const list = await online.top(board); worldLists[board] = { list, at: Date.now() }; window.WobbleFlags?.learn(list); if (denied.has(board) && !list.length) closed.add(board); }
   catch (e) { if (e && e.code === 'permission-denied') closed.add(board); else was.failed = true; }
   if (!lbModal.hidden) renderScores();
 }
@@ -869,7 +870,7 @@ async function sendAll() {
     if (worldLists[board]) worldLists[board].at = 0;
   }
 }
-import('./games-online.js?v=4').then(async m => {
+import('./games-online.js?v=5').then(async m => {
   if (!await m.open(boardOf(LEVELS[0]))) return;
   online = m;
   sendBest();
@@ -877,7 +878,9 @@ import('./games-online.js?v=4').then(async m => {
   loadWorld();
 }).catch(() => { /* the ranking of this device is enough */ });
 addEventListener('online', () => { if (online) sendBest(); });
-import('./link.js?v=1').catch(() => { /* offline: the results of this device are enough */ });   // the same results on another device
+import('./flags.js?v=1').catch(() => { /* offline: no flags */ });
+addEventListener('wobble-flags', () => { for (const b in worldLists) window.WobbleFlags.learn(worldLists[b].list); if (!lbModal.hidden) renderScores(); });
+import('./link.js?v=2').catch(() => { /* offline: the results of this device are enough */ });   // the same results on another device
 
 // ── nickname ──
 function renderNick() { const n = read('sudoku-player-name'); byId('ol-nick').textContent = n ? t('olPlaying')(n) : t('olNoNick'); }

@@ -53,7 +53,7 @@ function playedAt(id, ts) {
 export async function top(board) {
   const { db, fs, uid } = await connect();
   const snap = await fs.getDocsFromServer(fs.query(fs.collection(db, 'games', board, 'scores'), fs.orderBy('sort'), fs.limit(40)));
-  return snap.docs.filter(d => !ROBOTS.has(d.data().uid)).map(d => { const x = d.data(); return { id: playedAt(d.id, x.ts.toMillis()), name: x.nickname, value: x.value, extra: x.extra, mine: x.uid === uid }; });
+  return snap.docs.filter(d => !ROBOTS.has(d.data().uid)).map(d => { const x = d.data(); return { uid: x.uid, id: playedAt(d.id, x.ts.toMillis()), name: x.nickname, value: x.value, extra: x.extra, mine: x.uid === uid }; });
 }
 
 // Posts a result if it is better than the one this player already has there. `at`: when it was played

@@ -219,6 +219,20 @@ service cloud.firestore {
     }
     function groupOk(g) { return g is string && g.matches('^[A-HJKMNP-Z2-9]{32}$'); }
 
+    // ── flags/{uid}: the flag a player shows next to the nickname (flags.js) ─
+    match /flags/{uid} {
+      allow read: if true;
+      allow create: if isOwner(uid) && flagOk(request.resource.data);
+      allow update: if isOwner(uid) && flagOk(request.resource.data)
+                    && request.time > resource.data.at + duration.value(2, 's');
+      allow delete: if isOwner(uid);
+
+      function flagOk(d) {
+        return d.keys().hasOnly(['c', 'at']) && d.keys().hasAll(['c', 'at'])
+            && d.c is string && d.c.matches('^[A-Z]{2}$') && d.at == request.time;
+      }
+    }
+
     // Everything else: closed.
     match /{document=**} {
       allow read, write: if false;

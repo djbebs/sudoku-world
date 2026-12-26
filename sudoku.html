@@ -3221,6 +3221,7 @@ function scoreRowEl(rankText, nameText, seconds, heartsLeft, isMe, ts) {
   name.className = 'sb-name';
   name.textContent = nameText;   // textContent: names are user input
   name.title = nameText;
+  if (window.WobbleFlags) WobbleFlags.tag(name, nameText, isMe);
 
   const time = document.createElement('span');
   time.className = 'sb-time';
@@ -4206,6 +4207,7 @@ function syncOnline(force) {
   olUnsub = onlineApi().subscribe(want, info => {
     clearTimeout(olSlowTimer);
     olLast = info;
+    if (window.WobbleFlags && info.names) WobbleFlags.learn(info.names);
     if (info.state === 'ok' && !info.fromCache) {
       if (info.entries.some(e => e.me)) olMine = null;
       else if (!olMineTried) { olMineTried = true; loadMine(); }
@@ -4395,6 +4397,7 @@ nickModal.addEventListener('click', e => { if (e.target === nickModal) closeNick
 nickModal.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeNick(); } });   // one Esc closes one dialog (not the leaderboard popup under it)
 olNickBtn.addEventListener('click', () => openNick(false));
 homeNickBtn.addEventListener('click', () => openNick(false));
+addEventListener('wobble-flags', () => { if (olLast && olLast.names) WobbleFlags.learn(olLast.names); renderScores(); renderOnline(); });
 // The results of another device of the player have just arrived (link.js)
 addEventListener('wobble-synced', () => {
   for (const level in bestTimes) bestTimes[level] = +localStorage.getItem('sudoku-best-' + level) || 0;
@@ -4734,7 +4737,8 @@ setTimeout(bootDone, 300);
 
 <!-- Worldwide leaderboard (optional: the game works without it) — see README.md -->
 <script type="module" src="online.js"></script>
-<script type="module" src="link.js?v=1"></script>
+<script type="module" src="flags.js?v=1"></script>
+<script type="module" src="link.js?v=2"></script>
 <!-- about:start (written by scripts/about.mjs) -->
 <style>#about{margin:auto;width:min(560px,calc(100% - 28px));max-height:min(720px,calc(100% - 28px));padding:0;border:1px solid rgba(255,255,255,.14);border-radius:20px;background:#17172f;color:#f6f5ff;font:500 16px/1.5 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;text-align:left;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;user-select:text;-webkit-user-select:text}
 #about::backdrop{background:rgba(5,5,16,.72)}#about article{padding:22px 22px 24px}#about h2{margin:0 44px 10px 0;font-size:1.3rem;line-height:1.25;font-weight:800;background:none;-webkit-text-fill-color:currentColor}#about h3{margin:18px 0 6px;font-size:1.02rem;font-weight:800}#about p{margin:0}#about ul{margin:0;padding-left:20px;list-style:disc}#about li{display:list-item;margin:5px 0;font-size:1rem;font-weight:500;line-height:1.5}#about a{color:#7fdcff}
