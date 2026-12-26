@@ -14,7 +14,7 @@
 <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="assets/favicon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<script src="install.js?v=12" data-name="Sudoku" data-icon="assets/sudoku-512.png"></script>
+<script src="install.js?v=13" data-name="Sudoku" data-icon="assets/sudoku-512.png"></script>
 <!-- Link preview (WhatsApp, Facebook, X/Twitter, Telegram…): read from this static HTML, no JavaScript involved -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Wobble Brain Games">
@@ -4395,6 +4395,15 @@ nickModal.addEventListener('click', e => { if (e.target === nickModal) closeNick
 nickModal.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeNick(); } });   // one Esc closes one dialog (not the leaderboard popup under it)
 olNickBtn.addEventListener('click', () => openNick(false));
 homeNickBtn.addEventListener('click', () => openNick(false));
+// The results of another device of the player have just arrived (link.js)
+addEventListener('wobble-synced', () => {
+  for (const level in bestTimes) bestTimes[level] = +localStorage.getItem('sudoku-best-' + level) || 0;
+  updateBest();
+  updateDailyBtn();
+  renderScores();
+  renderOnline();
+  if (!calModal.hidden) renderHome();
+});
 
 // ── popups (leaderboard, share): open / close ──
 // Opening or closing a popup only shows or hides a card: the game behind is not touched (the timer keeps running,
@@ -4725,6 +4734,7 @@ setTimeout(bootDone, 300);
 
 <!-- Worldwide leaderboard (optional: the game works without it) — see README.md -->
 <script type="module" src="online.js"></script>
+<script type="module" src="link.js?v=1"></script>
 <!-- about:start (written by scripts/about.mjs) -->
 <style>#about{margin:auto;width:min(560px,calc(100% - 28px));max-height:min(720px,calc(100% - 28px));padding:0;border:1px solid rgba(255,255,255,.14);border-radius:20px;background:#17172f;color:#f6f5ff;font:500 16px/1.5 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;text-align:left;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;user-select:text;-webkit-user-select:text}
 #about::backdrop{background:rgba(5,5,16,.72)}#about article{padding:22px 22px 24px}#about h2{margin:0 44px 10px 0;font-size:1.3rem;line-height:1.25;font-weight:800;background:none;-webkit-text-fill-color:currentColor}#about h3{margin:18px 0 6px;font-size:1.02rem;font-weight:800}#about p{margin:0}#about ul{margin:0;padding-left:20px;list-style:disc}#about li{display:list-item;margin:5px 0;font-size:1rem;font-weight:500;line-height:1.5}#about a{color:#7fdcff}

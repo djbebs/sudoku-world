@@ -858,7 +858,7 @@ async function sendAll() {
   let sent = {};
   try { sent = JSON.parse(read(PRE + 'sent2')) || {}; } catch (_) { /* unreadable: send again, the server keeps the best */ }
   for (const [l, day] of [...LEVELS.map(l => [l]), ...(HAS_DAILY ? [['daily', today], ['daily', before]] : [])]) {
-    const best = loadScores(scoreKey(l, day)).filter(s => s.value > 0 && who({ name: online.cleanNickname(s.name) }) === who({ name })).sort(cmpScore)[0];
+    const best = loadScores(scoreKey(l, day)).filter(s => !s.via && s.value > 0 && who({ name: online.cleanNickname(s.name) }) === who({ name })).sort(cmpScore)[0];
     const board = boardOf(l, day), mark = board + '|' + name.toLowerCase();
     if (!best || (sent[mark] && !better(best.value, sent[mark]))) continue;
     try { await online.post(board, { name, value: best.value, extra: best.extra, timed: GAME.timed, at: best.id }); }
@@ -869,7 +869,7 @@ async function sendAll() {
     if (worldLists[board]) worldLists[board].at = 0;
   }
 }
-import('./games-online.js?v=3').then(async m => {
+import('./games-online.js?v=4').then(async m => {
   if (!await m.open(boardOf(LEVELS[0]))) return;
   online = m;
   sendBest();
@@ -877,6 +877,7 @@ import('./games-online.js?v=3').then(async m => {
   loadWorld();
 }).catch(() => { /* the ranking of this device is enough */ });
 addEventListener('online', () => { if (online) sendBest(); });
+import('./link.js?v=1').catch(() => { /* offline: the results of this device are enough */ });   // the same results on another device
 
 // ── nickname ──
 function renderNick() { const n = read('sudoku-player-name'); byId('ol-nick').textContent = n ? t('olPlaying')(n) : t('olNoNick'); }
@@ -1210,6 +1211,14 @@ byId('home-btn').addEventListener('click', showHome);
 byId('home-close').addEventListener('click', closeHome);
 byId('home-nick').hidden = false;
 byId('home-nick').addEventListener('click', openNick);
+// The results of another device of the player have just arrived (link.js)
+addEventListener('wobble-synced', () => {
+  updateBest();
+  updateDailyBtn();
+  renderNick();
+  renderScores();
+  if (!calModal.hidden) renderHome();
+});
 byId('daily-btn').addEventListener('click', startDaily);
 byId('newbtn').addEventListener('click', () => newGame());
 document.querySelectorAll('#diff-btns .diff-btn').forEach(b => b.addEventListener('click', () => {

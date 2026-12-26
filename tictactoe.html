@@ -17,7 +17,7 @@
 <meta property="og:url" content="https://djbebs.github.io/sudoku-world/tictactoe.html">
 <meta property="og:image" content="https://djbebs.github.io/sudoku-world/assets/og-ttt.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<script src="install.js?v=12" data-name="Tic-Tac-Toe" data-icon="assets/icon-ttt-512.png"></script>
+<script src="install.js?v=13" data-name="Tic-Tac-Toe" data-icon="assets/icon-ttt-512.png"></script>
 <link rel="stylesheet" href="games.css?v=10">
 <style>
 /* The board; everything else is in games.css */
@@ -61,7 +61,7 @@ body.day .mark, body.day .bars, body.day .line { filter: none; } body.day .mark 
 const GAME = { id: 'ttt', pre: 'ttt2-', page: 'tictactoe.html', logo: 'assets/logo-ttt.png', emoji: '⭕ ', levels: ['easy', 'medium', 'hard'], daily: false, label: 'streakNow', third: 'statWon', timed: false,
   pad: '<div id="say" role="status" aria-live="polite"></div>' };
 </script>
-<script src="games.js?v=14"></script>
+<script src="games.js?v=15"></script>
 <script>
 'use strict';
 // You are X. A game of the ranking is a run of wins in a row: a draw or a defeat ends it. The two sides start in turn.
@@ -82,6 +82,7 @@ let b, wins, mineFirst, myTurn, done, state, token = 0;   // token: a new game c
 let total = +read('ttt2-won');
 if (read('ttt2-won') === null) { try { total = +JSON.parse(read('ttt-scores')).x || 0; } catch (_) { total = 0; } }
 
+addEventListener('wobble-synced', () => { total = +read('ttt2-won') || total; if (b) show(); });
 const free = () => b.map((v, i) => v ? -1 : i).filter(i => i >= 0);
 const lineOf = who => ROWS.find(l => l.every(i => b[i] === who));
 const later = (f, ms) => { const mine = token; setTimeout(() => { if (mine === token) f(); }, ms); };
@@ -134,7 +135,7 @@ function after(who) {
   }
   if (line && who === 'X') {
     wins++;
-    total++;
+    total = Math.max(total, +read('ttt2-won') || 0) + 1;
     write('ttt2-won', total);
     if (keepBest(wins)) beat = true;
     tell('win');

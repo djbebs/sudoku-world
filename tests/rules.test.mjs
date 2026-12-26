@@ -285,3 +285,28 @@ test('push: only the player keeps, changes or removes the encrypted address', as
   await assertFails(setDoc(at(dbOf('eve'), 'eve'), { ...good, box: 'A'.repeat(3000) }));
   await assertSucceeds(deleteDoc(at(dbOf('bob'))));
 });
+
+test('linked devices: a code works ten minutes, a group is a secret, each device writes only its own results', async () => {
+  const G = 'ABCDEFGH23456789ABCDEFGH23456789', pair = (db, code = 'ABC234') => doc(db, 'pair', code), dev = (db, id, g = G) => doc(db, 'sync', g, 'devices', id);
+  const alice = 'alice0000001', bob = 'bob000000001', p = { uid: alice, g: G, at: serverTimestamp() }, d = { z: 'abc', at: serverTimestamp() };
+  await assertSucceeds(getDoc(pair(anon())));                                                        // nothing there yet: the page asks whether the rules are open
+  await assertSucceeds(setDoc(pair(dbOf(alice)), p));
+  await assertSucceeds(getDoc(pair(dbOf(bob))));
+  await assertFails(getDocs(collection(dbOf(bob), 'pair')));
+  await assertFails(setDoc(pair(dbOf(bob)), { ...p, uid: bob }));                                    // still in use
+  await assertFails(setDoc(pair(dbOf(bob), 'ABC235'), p));
+  await assertFails(setDoc(pair(dbOf(bob), 'ABC23'), { ...p, uid: bob }));
+  await assertFails(setDoc(pair(dbOf(bob), 'ABC236'), { ...p, uid: bob, g: 'short' }));
+  await env.withSecurityRulesDisabled(ctx => setDoc(pair(ctx.firestore(), 'XYZ234'), { uid: alice, g: G, at: hourAgo() }));
+  await assertFails(getDoc(pair(dbOf(bob), 'XYZ234')));                                              // too old
+  await assertSucceeds(setDoc(pair(dbOf(bob), 'XYZ234'), { ...p, uid: bob }));
+  await assertSucceeds(setDoc(dev(dbOf(alice), alice + '_ABCD2345'), d));
+  await assertSucceeds(getDocs(query(collection(dbOf(bob), 'sync', G, 'devices'), limit(12))));
+  await assertFails(getDocs(collection(anon(), 'sync', G, 'devices')));
+  await assertFails(getDocs(collection(dbOf(bob), 'sync')));
+  await assertFails(setDoc(dev(dbOf(bob), alice + '_ABCD2345'), d));
+  await assertFails(setDoc(dev(dbOf(alice), alice + '_ABCD2345'), d));                               // too soon
+  await assertFails(setDoc(dev(dbOf(bob), bob + '_ABCD2345'), { ...d, more: 1 }));
+  await assertFails(setDoc(dev(dbOf(bob), bob + '_ABCD2345', 'abc'), d));
+  await assertFails(deleteDoc(dev(dbOf(alice), alice + '_ABCD2345')));
+});

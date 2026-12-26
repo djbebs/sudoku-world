@@ -217,3 +217,49 @@ const splashTime = (() => {
   addEventListener('pageshow', look);
   setInterval(look, 300000);
 })();
+
+// ── the way back to all the games ──
+// The blue blob of the landing page sits on the name of the game: a tap on the name goes there. During the first visits a small
+// label says so for a few seconds, until the player has used it once.
+addEventListener('DOMContentLoaded', async () => {
+  const link = document.getElementById('logo-link'), word = link?.querySelector('h1');
+  if (!word) return;
+  const read = k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, write = (k, v) => { try { localStorage.setItem(k, v); } catch (_) { /* storage blocked */ } };
+  const css = document.createElement('style');
+  css.textContent = `#logo-link{position:relative}
+#home-blob{position:absolute;right:4%;width:calc(var(--h1,24px)*.86);bottom:calc(50% + var(--h1,24px)*.27);line-height:0;pointer-events:none;transform-origin:50% 100%}
+#home-blob svg{width:100%;overflow:visible;display:block}
+#home-tip{position:absolute;z-index:40;left:0;top:calc(50% + var(--h1,24px)*.75);padding:7px 12px;border-radius:12px;background:#77c5f8;color:#101545;font-size:13px;font-weight:800;line-height:1.2;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#home-tip::before{content:'';position:absolute;left:18px;top:-5px;width:12px;height:12px;background:inherit;transform:rotate(45deg);border-radius:3px}`;
+  document.head.append(css);
+  const blob = document.createElement('span');
+  blob.id = 'home-blob';
+  blob.setAttribute('aria-hidden', 'true');
+  blob.innerHTML = '<svg viewBox="50 55 530 475"><defs><linearGradient id="hb" x1=".42" y1="0" x2=".56" y2="1"><stop offset="0" stop-color="#c4f0ff"/><stop offset=".5" stop-color="#77c5f8"/><stop offset="1" stop-color="#3b86dc"/></linearGradient></defs><path fill="url(#hb)" d="M285 62C345 62 400 95 450 148 500 200 545 240 565 285 582 325 585 350 572 385 555 430 525 462 490 472L250 522C180 535 120 520 85 475 55 440 50 400 55 360 65 290 85 220 130 155 175 90 230 62 285 62Z"/><path d="M106 256C150 190 225 150 320 154" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="22" stroke-linecap="round"/><circle cx="235" cy="262" r="38" fill="#151a4d"/><circle cx="396" cy="226" r="39" fill="#151a4d"/><circle cx="247" cy="246" r="12" fill="#fff"/><circle cx="405" cy="209" r="12" fill="#fff"/><path d="M288 280Q330 318 360 266" fill="none" stroke="#2b2f86" stroke-width="16" stroke-linecap="round"/></svg>';
+  link.append(blob);
+  const size = () => link.style.setProperty('--h1', getComputedStyle(word).fontSize);
+  size();
+  new ResizeObserver(size).observe(word);
+  link.addEventListener('click', () => write('home-used', '1'));
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, wait = ms => new Promise(f => setTimeout(f, ms));
+  const hop = () => { if (!calm && !document.hidden) blob.animate?.([[0, 1, 1], [0, 1.3, .68], [-7, .82, 1.25], [0, 1.22, .76], [0, .94, 1.08], [0, 1, 1]].map(([y, a, b]) => ({ transform: `translateY(${y}px) scale(${a},${b})`, easing: 'ease-in-out' })), { duration: 900 }); };
+  while (document.getElementById('splash')) await wait(200);
+  await wait(900);
+  hop();
+  const seen = +read('home-tip') || 0;
+  if (read('home-used') || seen >= 4) return;
+  while (document.querySelector('.modal:not([hidden])')) await wait(500);   // the nickname first
+  write('home-tip', seen + 1);
+  const tip = document.createElement('span'), lang = document.documentElement.lang;
+  tip.id = 'home-tip';
+  tip.setAttribute('aria-hidden', 'true');
+  tip.textContent = '‹ ' + ({ fr: 'Tous les jeux', pl: 'Wszystkie gry' }[lang] || 'All games');
+  link.append(tip);
+  if (!calm) tip.animate?.([{ transform: 'translateY(-6px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+  await wait(1200); hop();
+  await wait(2600);
+  const end = calm ? null : tip.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
+  if (end) await end.finished.catch(() => {});
+  tip.remove();
+});

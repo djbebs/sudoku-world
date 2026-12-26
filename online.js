@@ -374,6 +374,7 @@ window.SudokuOnline = {
   ...(extras ? { weekBoard: l => core.weekBoardId(l), weekStart: () => core.weekStartStr() } : {}),
   countPlayer: () => countToday('players'),
   pushState, pushOn, pushOff,
+  connection: ensureReady,                                          // for link.js
   pendingCount: () => parseQueue(localStorage.getItem(LS_QUEUE)).length,
   userId: () => ensureReady().then(S => S.uid),
 };

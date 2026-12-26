@@ -17,7 +17,7 @@
 <meta property="og:url" content="https://djbebs.github.io/sudoku-world/2048.html">
 <meta property="og:image" content="https://djbebs.github.io/sudoku-world/assets/og-2048.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<script src="install.js?v=12" data-name="2048" data-icon="assets/icon-2048-512.png"></script>
+<script src="install.js?v=13" data-name="2048" data-icon="assets/icon-2048-512.png"></script>
 <link rel="stylesheet" href="games.css?v=10">
 <style>
 /* The board; everything else is in games.css */
@@ -57,7 +57,7 @@ const GAME = { id: 'g2048', pre: 'g2048-', page: '2048.html', logo: 'assets/logo
     return deck[n % 7];
   } };
 </script>
-<script src="games.js?v=14"></script>
+<script src="games.js?v=15"></script>
 <script>
 'use strict';
 // [gradient start, gradient end, glow]
@@ -125,6 +125,7 @@ function spawn() {
 }
 function show() {
   scoreEl.textContent = fmtValue(score);
+  bestTile = Math.max(bestTile, +read(BEST_TILE) || 0);
   if (topTile() > bestTile) { bestTile = topTile(); write(BEST_TILE, bestTile); }
   thirdEl.textContent = bestTile;
   if (!lateDay && score > (+read(bestKeyNow()) || 0)) { keepBest(score); beat = true; }
@@ -233,6 +234,7 @@ startKit({
   left: () => score > 0 ? { value: score, extra: topTile(), newBest: beat } : null,
   relabel: show,
 });
+addEventListener('wobble-synced', show);
 </script>
 <!-- about:start (written by scripts/about.mjs) -->
 <style>#about{margin:auto;width:min(560px,calc(100% - 28px));max-height:min(720px,calc(100% - 28px));padding:0;border:1px solid rgba(255,255,255,.14);border-radius:20px;background:#17172f;color:#f6f5ff;font:500 16px/1.5 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;text-align:left;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;user-select:text;-webkit-user-select:text}

@@ -19,7 +19,7 @@ export const configured = (!local || emulator) && /^https?:$/.test(location.prot
 export { cleanNickname };
 
 let ready = null;
-function connect() {
+export function connect() {
   return ready ||= (async () => {
     const [{ initializeApp }, a, fs] = await Promise.all(['app', 'auth', 'firestore'].map(m => import(`${SDK}/firebase-${m}.js`)));
     const app = initializeApp(cfg), auth = a.getAuth(app), db = fs.getFirestore(app);

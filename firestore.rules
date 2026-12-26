@@ -186,6 +186,39 @@ service cloud.firestore {
       }
     }
 
+    // ── linked devices of one player (link.js) ──────────────────────────────
+    // sync/{group}/devices/{uid}_{device}: the results of one device. The name of the group is a 32-character secret that only
+    // the linked devices know: it cannot be listed nor guessed. Each device writes only its own document.
+    match /sync/{group}/devices/{id} {
+      allow read: if signedIn() && groupOk(group);
+      allow create: if deviceOk(request.resource.data);
+      allow update: if deviceOk(request.resource.data) && request.time > resource.data.at + duration.value(3, 's');
+      allow delete: if false;
+
+      function deviceOk(d) {
+        return signedIn() && groupOk(group)
+            && id.matches('^[A-Za-z0-9]{10,40}_[A-Z0-9]{8}$') && id.split('_')[0] == request.auth.uid
+            && d.keys().hasOnly(['z', 'at']) && d.keys().hasAll(['z', 'at'])
+            && d.z is string && d.z.size() <= 900000
+            && d.at == request.time;
+      }
+    }
+    // pair/{code}: for ten minutes, the short code shown on one device tells the other one the name of the group.
+    match /pair/{code} {
+      allow get: if resource == null || request.time < resource.data.at + duration.value(10, 'm');
+      allow list: if false;
+      allow create: if pairOk(request.resource.data);
+      allow update: if pairOk(request.resource.data) && request.time > resource.data.at + duration.value(10, 'm');
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+
+      function pairOk(d) {
+        return signedIn() && code.matches('^[A-HJKMNP-Z2-9]{6}$')
+            && d.keys().hasOnly(['uid', 'g', 'at']) && d.keys().hasAll(['uid', 'g', 'at'])
+            && d.uid == request.auth.uid && groupOk(d.g) && d.at == request.time;
+      }
+    }
+    function groupOk(g) { return g is string && g.matches('^[A-HJKMNP-Z2-9]{32}$'); }
+
     // Everything else: closed.
     match /{document=**} {
       allow read, write: if false;

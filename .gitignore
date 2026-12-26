@@ -22,6 +22,8 @@
 !/2048.html
 !/games.js
 !/games-online.js
+!/link.js
+!/link-core.js
 !/games.css
 !/install.js
 !/minesweeper.html
@@ -124,6 +126,7 @@
 /tests/*
 !/tests/core.test.mjs
 !/tests/push.test.mjs
+!/tests/link.test.mjs
 !/tests/rules.test.mjs
 !/tests/share.test.mjs
 !/tests/e2e.mjs
