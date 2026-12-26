@@ -3,6 +3,7 @@
 // notifications (Firestore: push/{uid}), and sends a Web Push to whoever has just been overtaken. Nothing is written to Firebase.
 //
 // Secret PUSH_KEY = "<signing key>.<opening key>" (two P-256 private keys, base64url). Their public halves are pushKeys in firebase-config.js.
+// (Checked on a real phone on 26 December 2026.)
 // Memory between two runs (who was already ahead, addresses that are gone): the file given by STATE.
 import fs from 'node:fs';
 import { firebaseConfig as cfg, pushKeys } from '../firebase-config.js';
