@@ -147,7 +147,7 @@ export async function run({ key, state, send, now = new Date() }) {
 
 async function webPush(p, msg, sign) {
   const r = await fetch(p.e, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(20000), body: await encrypt(JSON.stringify(msg), p.p, p.a),
-    headers: { Authorization: await passport(p.e, sign), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '43200', Urgency: 'normal' } });
+    headers: { Authorization: await passport(p.e, sign), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '43200', Urgency: 'high' } });
   return r.status;
 }
 

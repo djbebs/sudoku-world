@@ -326,11 +326,18 @@ async function saveAddress(ask) {
   await withTimeout(S.fs.setDoc(S.fs.doc(S.db, 'push', S.uid), { box, at: S.fs.serverTimestamp() }), WRITE_TIMEOUT_MS);
   localStorage.setItem(LS_PUSH, mark);
 }
+// Straight away, from the phone itself: the player sees whether the phone lets the messages of the game through
+async function showHello() {
+  const [title, body] = { fr: ['Notifications activées', 'Vous saurez quand quelqu’un vous bat au défi du jour.'], pl: ['Powiadomienia włączone', 'Dowiesz się, gdy ktoś pobije Twój wynik w wyzwaniu dnia.'] }[document.documentElement.lang]
+    || ['Notifications are on', 'You will know when someone beats you on a Daily Challenge.'];
+  await (await navigator.serviceWorker.ready).showNotification(title, { body, tag: 'hello', data: { url: 'sudoku.html' }, icon: new URL('assets/icon-wobble-192.png', import.meta.url).href, badge: new URL('assets/badge-96.png', import.meta.url).href });
+}
 async function pushOn() {
   if (robot) return 'error';
   try {
     if (await Notification.requestPermission() !== 'granted') return Notification.permission === 'denied' ? 'denied' : 'off';
     await saveAddress(true);
+    showHello().catch(err => console.warn('[online] notifications', err));
     return 'on';
   } catch (err) { console.warn('[online] notifications', err); return 'error'; }
 }
