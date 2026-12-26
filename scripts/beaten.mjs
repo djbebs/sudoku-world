@@ -74,10 +74,12 @@ const HELLO = lang => [['Notifications are on', 'You will know when someone beat
 
 // ── who has been overtaken ──
 // entries: best first. seen: the players already ahead at the last look (undefined: never looked). Returns the new list to remember and the news.
-export function overtaken(entries, uid, seen, since) {
-  const mine = entries.find(e => e.uid === uid);
+// A player may have one identity per device or browser: a result under the same nickname is theirs too.
+export function overtaken(entries, uid, seen, since, name = '') {
+  const own = name.trim().toLowerCase(), isMine = e => e.uid === uid || (own && e.name.trim().toLowerCase() === own);
+  const mine = entries.find(isMine);
   if (!mine) return null;
-  const names = new Set(entries.filter(e => e.uid === uid).map(e => e.name.toLowerCase()));
+  const names = new Set(entries.filter(isMine).map(e => e.name.toLowerCase()));
   const ahead = [];
   for (const e of entries.slice(0, entries.indexOf(mine))) if (!names.has(e.name.toLowerCase()) && !ahead.some(a => a.uid === e.uid || a.name.toLowerCase() === e.name.toLowerCase())) ahead.push(e);
   const known = seen || ahead.filter(e => !(e.at > mine.at && e.at > since)).map(e => e.uid);
@@ -112,7 +114,7 @@ export async function run({ key, state, send, now = new Date() }) {
     const r = await ask('/push?pageSize=300' + (page && '&pageToken=' + encodeURIComponent(page)));
     for (const d of r.documents || []) {
       const x = plain(d.fields), uid = d.name.split('/').pop();
-      try { const s = await openBox(x.box, open); if (s.u === uid && goodAddress(s)) players.push({ uid, ...s, id: x.box.slice(0, 24), since: x.at }); } catch { /* not sealed for us */ }
+      try { const s = await openBox(x.box, open); if (s.u === uid && goodAddress(s)) players.push({ uid, ...s, id: x.box.slice(0, 24), since: s.w ?? 0 }); } catch { /* not sealed for us */ }
     }
     page = r.nextPageToken;
   } while (page && players.length < 2000);
@@ -123,14 +125,14 @@ export async function run({ key, state, send, now = new Date() }) {
     return code >= 200 && code < 300 || gone.has(p.id);
   };
   const live = players.filter(p => !gone.has(p.id));
-  for (const p of live) if (!met.has(p.id)) { const [title, body] = HELLO(p.l); if (await post(p, { title, body, url: 'sudoku.html', tag: 'hello' })) met.add(p.id); }
+  for (const p of live) if (p.w && !met.has(p.uid + '|' + p.w)) { const [title, body] = HELLO(p.l); if (await post(p, { title, body, url: 'sudoku.html', tag: 'hello' })) met.add(p.uid + '|' + p.w); }
   const days = [0, 1].map(i => new Date(now - i * 86400000).toISOString().slice(0, 10));
   if (live.length) for (const day of days) for (const game of Object.keys(GAMES)) {
     const board = game + ' ' + day, before = (state.boards || {})[board] || {}, after = boards[board] = {};
     let list;
     try { list = await ranking(game, day); } catch (e) { boards[board] = before; log.failed++; continue; }
     for (const p of live) {
-      const o = overtaken(list, p.uid, before[p.uid], Math.max(p.since, now - 3600000));
+      const o = overtaken(list, p.uid, before[p.uid], Math.max(p.since, now - 12 * 3600000), p.n);
       if (!o) continue;
       after[p.uid] = o.news.length ? o.known : o.ahead;
       if (!o.news.length || gone.has(p.id) || asleep(p.z, now)) continue;
@@ -138,7 +140,7 @@ export async function run({ key, state, send, now = new Date() }) {
       if (await post(p, { ...w, url: GAMES[game].page, tag: board })) after[p.uid] = o.ahead;
     }
   }
-  const ids = new Set(players.map(p => p.id));
+  const ids = new Set(players.flatMap(p => [p.id, p.uid + '|' + p.w]));
   return { state: { boards, gone: [...gone].filter(x => ids.has(x)), met: [...met].filter(x => ids.has(x)) }, log };
 }
 

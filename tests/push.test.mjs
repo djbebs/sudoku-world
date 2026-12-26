@@ -27,3 +27,11 @@ test('quiet at night, words in three languages, real push services only', () => 
   assert.ok(goodAddress({ e: 'https://fcm.googleapis.com/fcm/send/x', ...k }) && goodAddress({ e: 'https://web.push.apple.com/x', ...k }));
   assert.ok(!goodAddress({ e: 'https://fcm.googleapis.com.evil.com/x', ...k }) && !goodAddress({ e: 'http://127.0.0.1/', ...k }));
 });
+
+test('the result was made on another device or browser, under the same nickname: the player is told all the same', () => {
+  const list = [{ uid: 'pascal', name: 'Pascal', value: 312, at: 200 }, { uid: 'browser2', name: 'Bertrand', value: 330, at: 100 }, { uid: 'j', name: 'Juliette', value: 390, at: 50 }];
+  assert.equal(overtaken(list, 'phone', undefined, 0), null);
+  const o = overtaken(list, 'phone', undefined, 0, 'bertrand');
+  assert.deepEqual(o.news.map(e => e.name), ['Pascal']); assert.equal(o.mine.value, 330);
+  assert.deepEqual(overtaken(list, 'phone', o.ahead, 0, 'Bertrand').news, []);
+});

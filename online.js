@@ -41,10 +41,10 @@ const ROBOTS = new Map(['AxJnlOW2g1Q0NPGC8i7CtQpyWy92', 'GrQfJC9tENQzxM7nyUophoa
 const people = docs => docs.filter(d => !ROBOTS.has(d.data().uid));
 // One line per name: the same player on a phone and on a tablet has two identities, only the best result is shown (best first in, best first out)
 function onePerName(list) {
-  const seen = new Map();
+  const seen = new Map(), own = getNickname().toLowerCase();
   for (const e of list) {
     const name = e.nickname.trim().toLowerCase(), best = seen.get(name);
-    if (!best) seen.set(name, { ...e, rank: seen.size + 1 }); else if (e.me) best.me = true;
+    if (!best) seen.set(name, { ...e, me: e.me || name === own, rank: seen.size + 1 }); else if (e.me) best.me = true;
   }
   return [...seen.values()];
 }
@@ -269,7 +269,7 @@ async function beaten(board) {
   const { db, fs, uid } = await ensureReady();
   const snap = await fs.getDocs(fs.query(fs.collection(db, 'scores'), fs.where('board', '==', board),
     fs.orderBy('time'), fs.orderBy('mistakes'), fs.orderBy('ts'), fs.limit(TOP_N)));
-  const entries = people(snap.docs).map(d => { const x = d.data({ serverTimestamps: 'estimate' }); return { uid: x.uid, nickname: x.nickname, time: x.time, mistakes: x.mistakes, ts: x.ts ? x.ts.toMillis() : 0, me: x.uid === uid }; });
+  const entries = people(snap.docs).map(d => { const x = d.data({ serverTimestamps: 'estimate' }); return { uid: x.uid, nickname: x.nickname, time: x.time, mistakes: x.mistakes, ts: x.ts ? x.ts.toMillis() : 0, me: x.uid === uid || x.nickname.trim().toLowerCase() === getNickname().toLowerCase() }; });
   let seen = {};
   try { seen = JSON.parse(localStorage.getItem(LS_AHEAD)) || {}; } catch (_) { /* unreadable: start again */ }
   const i = entries.findIndex(e => e.me);
@@ -319,9 +319,10 @@ async function saveAddress(ask) {
   let sub = await reg.pushManager.getSubscription();
   if (sub && sub.options.applicationServerKey && b64(sub.options.applicationServerKey) !== config.pushKeys.sign) { await sub.unsubscribe(); sub = null; }
   sub ||= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-  const S = await ensureReady(), lang = document.documentElement.lang, mark = [S.uid, lang, sub.endpoint].join('|');
+  const S = await ensureReady(), lang = document.documentElement.lang, name = getNickname(), mark = [S.uid, lang, name, sub.endpoint].join('|');
+  if (ask) localStorage.setItem(LS_PUSH + '-when', Date.now());        // the moment the bell was switched on: welcome message, and nothing older
   if (!ask && localStorage.getItem(LS_PUSH) === mark) return;       // nothing new
-  const k = sub.toJSON().keys, box = await seal({ u: S.uid, e: sub.endpoint, p: k.p256dh, a: k.auth, l: lang, z: Intl.DateTimeFormat().resolvedOptions().timeZone });
+  const k = sub.toJSON().keys, box = await seal({ u: S.uid, e: sub.endpoint, p: k.p256dh, a: k.auth, l: lang, n: name, w: +localStorage.getItem(LS_PUSH + '-when') || undefined, z: Intl.DateTimeFormat().resolvedOptions().timeZone });
   await withTimeout(S.fs.setDoc(S.fs.doc(S.db, 'push', S.uid), { box, at: S.fs.serverTimestamp() }), WRITE_TIMEOUT_MS);
   localStorage.setItem(LS_PUSH, mark);
 }
