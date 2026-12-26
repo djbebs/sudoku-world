@@ -2,11 +2,11 @@
 //
 // The player picks it in "Your nickname" (or from their own line of a ranking). It is kept on the device ('sudoku-flag') and in
 // Firestore flags/{uid} = { c: 'CH', at }, readable by everyone, so it also shows next to the results already in the rankings.
-// Pictures: assets/flags.webp, 20 by 10, made from the free set flag-icons (MIT). Countries: the 195 states of Wikipedia's "List of
-// national flags of sovereign states", and Taiwan, Kosovo, Western Sahara, the Cook Islands and Niue. The names come from the browser.
+// Pictures: assets/flags.webp, 20 by 10, made from the free set flag-icons (MIT). Countries: the 195 states in the main table
+// of Wikipedia's "List of national flags of sovereign states", nothing else. The names come from the browser.
 import { firebaseConfig as cfg } from './firebase-config.js';
 
-const CODES = 'ADAEAFAGALAMAOARATAUAZBABBBDBEBFBGBHBIBJBNBOBRBSBTBWBYBZCACDCFCGCHCICKCLCMCNCOCRCUCVCYCZDEDJDKDMDODZECEEEGEHERESETFIFJFMFRGAGBGDGEGHGMGNGQGRGTGWGYHNHRHTHUIDIEILINIQIRISITJMJOJPKEKGKHKIKMKNKPKRKWKZLALBLCLILKLRLSLTLULVLYMAMCMDMEMGMHMKMLMMMNMRMTMUMVMWMXMYMZNANENGNINLNONPNRNUNZOMPAPEPGPHPKPLPSPTPWPYQARORSRURWSASBSCSDSESGSISKSLSMSNSOSRSSSTSVSYSZTDTGTHTJTLTMTNTOTRTTTVTWTZUAUGUSUYUZVAVCVEVNVUWSXKYEZAZMZW'.match(/../g);
+const CODES = 'ADAEAFAGALAMAOARATAUAZBABBBDBEBFBGBHBIBJBNBOBRBSBTBWBYBZCACDCFCGCHCICLCMCNCOCRCUCVCYCZDEDJDKDMDODZECEEEGERESETFIFJFMFRGAGBGDGEGHGMGNGQGRGTGWGYHNHRHTHUIDIEILINIQIRISITJMJOJPKEKGKHKIKMKNKPKRKWKZLALBLCLILKLRLSLTLULVLYMAMCMDMEMGMHMKMLMMMNMRMTMUMVMWMXMYMZNANENGNINLNONPNRNZOMPAPEPGPHPKPLPSPTPWPYQARORSRURWSASBSCSDSESGSISKSLSMSNSOSRSSSTSVSYSZTDTGTHTJTLTMTNTOTRTTTVTZUAUGUSUYUZVAVCVEVNVUWSYEZAZMZW'.match(/../g);
 const LS = 'sudoku-flag', SENT = 'sudoku-flag-sent', OPEN = 'wobble-flags-open', CACHE = 'wobble-flags', NAME = 'sudoku-player-name', HOUR = 3600000;
 const local = ['localhost', '127.0.0.1'].includes(location.hostname), emulator = local && new URLSearchParams(location.search).has('emulator');
 const reachable = (!local || emulator) && /^https?:$/.test(location.protocol), robot = navigator.webdriver && !emulator;
@@ -27,7 +27,7 @@ function nameOf(c) {
   try { named[l] ||= new Intl.DisplayNames([l === 'en' ? 'en-GB' : l], { type: 'region' }); return named[l].of(c) || c; } catch { return c; }
 }
 
-const CSS = `.flag{display:inline-block;width:1.35em;aspect-ratio:4/3;margin-right:.45em;vertical-align:-.12em;border-radius:.16em;background:url(${new URL('assets/flags.webp', import.meta.url).href}) 0 0/2000% 1000% no-repeat;box-shadow:0 0 0 1px rgba(127,127,150,.45)}
+const CSS = `.flag{display:inline-block;width:1.35em;aspect-ratio:4/3;margin-right:.45em;vertical-align:-.12em;border-radius:.16em;background:url(${new URL('assets/flags.webp?v=2', import.meta.url).href}) 0 0/2000% 1000% no-repeat;box-shadow:0 0 0 1px rgba(127,127,150,.45)}
 #flag-add{display:inline-grid;place-items:center;width:1.9em;height:1.5em;margin:-.2em .4em -.2em 0;padding:0;vertical-align:-.12em;border:1.5px dashed currentColor;border-radius:.35em;background:none;color:inherit;opacity:.75;font:inherit;font-size:.8em;font-weight:800;line-height:1;cursor:pointer}
 #nick-row{display:flex;gap:10px}#nick-row #nick-input{flex:1;min-width:0}
 #flag-btn{flex:none;width:56px;height:44px;display:grid;place-items:center;padding:0;border:1px solid rgba(127,127,160,.5);border-radius:12px;background:rgba(127,127,160,.16);color:inherit;font-size:22px;cursor:pointer}#flag-btn .flag{margin:0;vertical-align:0}

@@ -89,7 +89,7 @@ const GAME = { id: 'piano', pre: 'piano-', page: 'piano.html', logo: 'assets/log
   msg: i => '<span class="ov-stars" aria-label="' + i.stars + '/3">' + [0, 1, 2].map(k => k < i.stars ? '<i>★</i>' : '★').join('') + '</span>' + i.song.name[LANGS.indexOf(lang)] + '<br><b>' + fmtValue(i.value) + '</b> / ' + fmtValue(10000),
   shareMsg: (i, day) => t('sharePiano')(fmtValue(i.value), i.song.name[LANGS.indexOf(lang)], day ? t('daily') + ', ' + day : t(i.level)) };
 </script>
-<script src="games.js?v=16"></script>
+<script src="games.js?v=17"></script>
 <script>
 'use strict';
 (() => {
