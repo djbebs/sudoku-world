@@ -878,7 +878,7 @@ import('./games-online.js?v=5').then(async m => {
   loadWorld();
 }).catch(() => { /* the ranking of this device is enough */ });
 addEventListener('online', () => { if (online) sendBest(); });
-import('./flags.js?v=2').catch(() => { /* offline: no flags */ });
+import('./flags.js?v=3').catch(() => { /* offline: no flags */ });
 addEventListener('wobble-flags', () => { for (const b in worldLists) window.WobbleFlags.learn(worldLists[b].list); if (!lbModal.hidden) renderScores(); });
 import('./link.js?v=2').catch(() => { /* offline: the results of this device are enough */ });   // the same results on another device
 
