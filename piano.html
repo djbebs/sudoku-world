@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://djbebs.github.io/sudoku-world/assets/og-piano.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script src="install.js?v=12" data-name="Piano" data-icon="assets/icon-piano-512.png"></script>
-<link rel="stylesheet" href="games.css?v=9">
+<link rel="stylesheet" href="games.css?v=10">
 <style>
 /* The list of tunes takes the place of the board; a tune is played over the whole screen */
 .piano #board { display: block; padding: 0 8px 10px; overflow: hidden auto; background: linear-gradient(#1d0f52, #120a36); touch-action: pan-y; }
@@ -89,7 +89,7 @@ const GAME = { id: 'piano', pre: 'piano-', page: 'piano.html', logo: 'assets/log
   msg: i => '<span class="ov-stars" aria-label="' + i.stars + '/3">' + [0, 1, 2].map(k => k < i.stars ? '<i>★</i>' : '★').join('') + '</span>' + i.song.name[LANGS.indexOf(lang)] + '<br><b>' + fmtValue(i.value) + '</b> / ' + fmtValue(10000),
   shareMsg: (i, day) => t('sharePiano')(fmtValue(i.value), i.song.name[LANGS.indexOf(lang)], day ? t('daily') + ', ' + day : t(i.level)) };
 </script>
-<script src="games.js?v=12"></script>
+<script src="games.js?v=13"></script>
 <script>
 'use strict';
 (() => {

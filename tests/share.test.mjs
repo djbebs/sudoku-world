@@ -29,9 +29,9 @@ function jpegSize(buf) {
   throw new Error('no size in JPEG');
 }
 
-const EN = { locale: 'en_US', alt: ['fr_FR', 'pl_PL'], image: 'assets/og-sudoku-en.jpg', title: 'Sudoku · No ads. Just Sudoku.', desc: 'Free Sudoku. Daily challenges. Global leaderboard.' };
-const FR = { locale: 'fr_FR', alt: ['en_US', 'pl_PL'], image: 'assets/og-sudoku-fr.jpg', title: 'Sudoku · Zéro pub. Juste du Sudoku.', desc: 'Sudoku gratuit. Défis quotidiens. Classement mondial.' };
-const PL = { locale: 'pl_PL', alt: ['en_US', 'fr_FR'], image: 'assets/og-sudoku-pl.jpg', title: 'Sudoku · Bez reklam. Tylko Sudoku.', desc: 'Darmowe Sudoku. Codzienne wyzwania. Światowy ranking.' };
+const EN = { locale: 'en_US', alt: ['fr_FR', 'pl_PL'], image: 'assets/og-sudoku-en-v2.jpg', title: 'Sudoku · A new challenge every day', desc: 'Free Sudoku. Daily challenges. Global leaderboard.' };
+const FR = { locale: 'fr_FR', alt: ['en_US', 'pl_PL'], image: 'assets/og-sudoku-fr-v2.jpg', title: 'Sudoku · Un nouveau défi chaque jour', desc: 'Sudoku gratuit. Défis quotidiens. Classement mondial.' };
+const PL = { locale: 'pl_PL', alt: ['en_US', 'fr_FR'], image: 'assets/og-sudoku-pl-v2.jpg', title: 'Sudoku · Codziennie nowe wyzwanie', desc: 'Darmowe Sudoku. Codzienne wyzwania. Światowy ranking.' };
 const PAGES = [
   { file: 'index.html', url: SITE, ...EN },
   { file: 'sudoku.html', url: SITE + 'sudoku.html', ...EN },
@@ -76,7 +76,7 @@ for (const p of PAGES) {
   });
 }
 
-for (const [name, file] of [['English', 'assets/og-sudoku-en.jpg'], ['French', 'assets/og-sudoku-fr.jpg'], ['Polish', 'assets/og-sudoku-pl.jpg']]) {
+for (const [name, file] of [['English', 'assets/og-sudoku-en-v2.jpg'], ['French', 'assets/og-sudoku-fr-v2.jpg'], ['Polish', 'assets/og-sudoku-pl-v2.jpg']]) {
   test(`${name} share image: a real 1200×630 JPEG under WhatsApp's ~300 KB limit`, () => {
     const buf = fs.readFileSync(path.join(ROOT, file));
     assert.deepEqual(jpegSize(buf), { w: 1200, h: 630 });
@@ -103,9 +103,9 @@ test('the English / French / Polish share pages: own language, canonical + hrefl
     assert.ok(html.includes(`<a href="../sudoku.html?lang=${lang}">`), 'without JavaScript a visible button leads to the game');
     assert.ok(html.includes('src="../assets/logo-sudoku.png"'));
   }
-  assert.ok(read('fr/index.html').includes('Zéro pub. Juste du Sudoku.'));
-  assert.ok(read('en/index.html').includes('No ads. Just Sudoku.'));
-  assert.ok(read('pl/index.html').includes('Bez reklam. Tylko Sudoku.'));
+  assert.ok(read('fr/index.html').includes('Un nouveau défi chaque jour'));
+  assert.ok(read('en/index.html').includes('A new challenge every day'));
+  assert.ok(read('pl/index.html').includes('Codziennie nowe wyzwanie'));
 });
 
 test('the existing addresses still work: index.html keeps its redirect to the game', () => {
@@ -126,13 +126,13 @@ test('the game builds the Facebook / WhatsApp links from the public share pages 
   for (const s of [
     "shareMs: 'Share on Messenger'", "shareMsCopied: 'Link copied. Paste it in Messenger.'", "shareMsMissing: \"Couldn't open Messenger. Link copied.\"",
     "shareMs: 'Partager sur Messenger'", "shareMsCopied: 'Lien copié. Colle-le dans Messenger.'", "shareMsMissing: \"Impossible d'ouvrir Messenger. Lien copié.\"",
-    "shareSlogan: 'No ads. Just Sudoku.'", "shareDesc: 'Free Sudoku. Daily challenges. Global leaderboard.'", "shareFb: 'Share on Facebook'", "shareWa: 'Share on WhatsApp'", "shareCopy: 'Copy link'", "shareCopied: 'Link copied!'",
-    "shareSlogan: 'Zéro pub. Juste du Sudoku.'", "shareDesc: 'Sudoku gratuit. Défis quotidiens. Classement mondial.'", "shareFb: 'Partager sur Facebook'", "shareWa: 'Partager sur WhatsApp'", "shareCopy: 'Copier le lien'", "shareCopied: 'Lien copié' + NBSP + '!'",
+    "shareDesc: 'Free Sudoku. Daily challenges. Global leaderboard.'", "shareFb: 'Share on Facebook'", "shareWa: 'Share on WhatsApp'", "shareCopy: 'Copy link'", "shareCopied: 'Link copied!'",
+    "shareDesc: 'Sudoku gratuit. Défis quotidiens. Classement mondial.'", "shareFb: 'Partager sur Facebook'", "shareWa: 'Partager sur WhatsApp'", "shareCopy: 'Copier le lien'", "shareCopied: 'Lien copié' + NBSP + '!'",
     "inviteBravo: '🏆 Well done!'", "inviteText: 'Challenge your friends!'", "inviteBravo: '🏆 Bravo' + NBSP + '!'", "inviteText: 'Défie tes amis' + NBSP + '!'",
     "shareWaMsg: ['Come and lose, it’s free.', 'There’s one spot left on the leaderboard: yours.']",
     "shareWaMsg: ['Viens perdre, c’est gratuit.', 'Il reste une place dans le classement : la tienne.']",
     "shareMs: 'Udostępnij w Messengerze'", "shareMsCopied: 'Link skopiowany. Wklej go w Messengerze.'", "shareMsMissing: 'Nie udało się otworzyć Messengera. Link skopiowany.'",
-    "shareSlogan: 'Bez reklam. Tylko Sudoku.'", "shareDesc: 'Darmowe Sudoku. Codzienne wyzwania. Światowy ranking.'", "shareFb: 'Udostępnij na Facebooku'", "shareWa: 'Udostępnij na WhatsAppie'", "shareCopy: 'Kopiuj link'", "shareCopied: 'Link skopiowany!'",
+    "shareDesc: 'Darmowe Sudoku. Codzienne wyzwania. Światowy ranking.'", "shareFb: 'Udostępnij na Facebooku'", "shareWa: 'Udostępnij na WhatsAppie'", "shareCopy: 'Kopiuj link'", "shareCopied: 'Link skopiowany!'",
     "inviteBravo: '🏆 Brawo!'", "inviteText: 'Rzuć wyzwanie znajomym!'",
     "shareWaMsg: ['Chodź przegrać, to nic nie kosztuje.', 'Zostało jedno miejsce w rankingu: Twoje.']",
   ]) assert.ok(g.includes(s), `missing: ${s}`);
@@ -155,7 +155,7 @@ test('no ads, no tracking: no pixel, no analytics, no ad SDK, no Facebook SDK in
 
 test('the new files are on the publication allow-list (.gitignore)', () => {
   const gi = read('.gitignore');
-  for (const line of ['!/fr/', '!/fr/index.html', '!/en/', '!/en/index.html', '!/pl/', '!/pl/index.html', '!/assets/og-sudoku-en.jpg', '!/assets/og-sudoku-fr.jpg', '!/assets/og-sudoku-pl.jpg', '!/assets/logo-sudoku.png', '!/tests/share.test.mjs']) {
+  for (const line of ['!/fr/', '!/fr/index.html', '!/en/', '!/en/index.html', '!/pl/', '!/pl/index.html', '!/assets/og-sudoku-en-v2.jpg', '!/assets/og-sudoku-fr-v2.jpg', '!/assets/og-sudoku-pl-v2.jpg', '!/assets/logo-sudoku.png', '!/tests/share.test.mjs']) {
     assert.ok(gi.split('\n').includes(line), `${line} missing from .gitignore`);
   }
 });

@@ -249,7 +249,7 @@ const OWN = {
     overMsg: (v, tile) => 'Score: ' + v + '  ·  Top tile: ' + tile, reached: 'You reached 2048!', winTime: time => 'Time: ' + time,
     boom: 'You hit a mine.', playPast: 'Play this day', nickHelp: 'Shown in the rankings (14 characters max). It is the same nickname in Sudoku and in the other games.',
     tag: { g2048: '2048 · Daily challenge', mines: 'Minesweeper · Daily challenge', flux: 'Spectrum Flux · Daily challenge', piano: 'Piano · Daily challenge', ttt: 'Tic-Tac-Toe' }, name: { g2048: '2048', mines: 'MINES', flux: 'SPECTRUM', ttt: 'TIC-TAC\nTOE', piano: 'PIANO' }, full: { g2048: '2048', mines: 'Minesweeper', flux: 'Spectrum Flux', ttt: 'Tic-Tac-Toe', piano: 'Piano' },
-    shareSlogan: 'No ads. Just the game.', shareDesc: 'Free. A new Daily Challenge every day.', shareWaMsg: ['Come and lose, it’s free.', 'There’s one spot left on the leaderboard: yours.'],
+    shareDesc: 'Free. A new Daily Challenge every day.', shareWaMsg: ['Come and lose, it’s free.', 'There’s one spot left on the leaderboard: yours.'],
     winsMsg: n => n + (n === 1 ? ' win' : ' wins') + ' in a row', shareWins: (v, what) => 'I won ' + v + ' in a row at Tic-Tac-Toe (' + what + '). Can you beat me?',
     shareScore: (v, day) => 'I scored ' + v + ' in 2048' + (day ? ' (Daily Challenge, ' + day + ')' : '') + '. Can you beat me?',
     shareTime: (v, what) => 'I solved ' + mine('full') + ' (' + what + ') in ' + v + '. Can you beat me?',
@@ -262,7 +262,7 @@ const OWN = {
     overMsg: (v, tile) => 'Score' + NBSP + ': ' + v + '  ·  Tuile max' + NBSP + ': ' + tile, reached: 'Vous avez atteint 2048' + NBSP + '!', winTime: time => 'Temps' + NBSP + ': ' + time,
     boom: 'Vous avez touché une mine.', playPast: 'Jouer ce jour', nickHelp: 'Affiché dans les classements (14 caractères max). C’est le même pseudo dans Sudoku et dans les autres jeux.',
     tag: { g2048: '2048 · Défi du jour', mines: 'Démineur · Défi du jour', flux: 'Spectrum Flux · Défi du jour', piano: 'Piano · Défi du jour', ttt: 'Morpion' }, name: { g2048: '2048', mines: 'DÉMINEUR', flux: 'SPECTRUM', ttt: 'MORPION', piano: 'PIANO' }, full: { g2048: '2048', mines: 'Démineur', flux: 'Spectrum Flux', ttt: 'Morpion', piano: 'Piano' },
-    shareSlogan: 'Zéro pub. Juste le jeu.', shareDesc: 'Gratuit. Un nouveau défi chaque jour.', shareWaMsg: ['Viens perdre, c’est gratuit.', 'Il reste une place dans le classement : la tienne.'],
+    shareDesc: 'Gratuit. Un nouveau défi chaque jour.', shareWaMsg: ['Viens perdre, c’est gratuit.', 'Il reste une place dans le classement : la tienne.'],
     winsMsg: n => n + (n > 1 ? ' victoires' : ' victoire') + ' de suite', shareWins: (v, what) => 'J’ai gagné ' + v + ' fois de suite au Morpion (' + what + '). Tu fais mieux' + NBSP + '?',
     shareScore: (v, day) => 'J’ai fait ' + v + ' points à 2048' + (day ? ' (Défi du jour, ' + day + ')' : '') + '. Tu fais mieux' + NBSP + '?',
     shareTime: (v, what) => 'J’ai terminé ' + (GAME.id === 'mines' ? 'le ' : '') + mine('full') + ' (' + what + ') en ' + v + '. Tu fais mieux' + NBSP + '?',
@@ -275,7 +275,7 @@ const OWN = {
     overMsg: (v, tile) => 'Wynik: ' + v + '  ·  Maks. kafelek: ' + tile, reached: 'Masz 2048!', winTime: time => 'Czas: ' + time,
     boom: 'Trafiono na minę.', playPast: 'Zagraj w ten dzień', nickHelp: 'Wyświetlany w rankingach (maks. 14 znaków). To ten sam pseudonim co w Sudoku i w innych grach.',
     tag: { g2048: '2048 · Wyzwanie dnia', mines: 'Saper · Wyzwanie dnia', flux: 'Spectrum Flux · Wyzwanie dnia', piano: 'Pianino · Wyzwanie dnia', ttt: 'Kółko i krzyżyk' }, name: { g2048: '2048', mines: 'SAPER', flux: 'SPECTRUM', ttt: 'KÓŁKO I\nKRZYŻYK', piano: 'PIANINO' }, full: { g2048: '2048', mines: 'Saper', flux: 'Spectrum Flux', ttt: 'Kółko i krzyżyk', piano: 'Pianino' },
-    shareSlogan: 'Bez reklam. Tylko gra.', shareDesc: 'Za darmo. Codziennie nowe wyzwanie.', shareWaMsg: ['Chodź przegrać, to nic nie kosztuje.', 'Zostało jedno miejsce w rankingu: Twoje.'],
+    shareDesc: 'Za darmo. Codziennie nowe wyzwanie.', shareWaMsg: ['Chodź przegrać, to nic nie kosztuje.', 'Zostało jedno miejsce w rankingu: Twoje.'],
     winsMsg: n => 'Wygrane z rzędu: ' + n, shareWins: (v, what) => 'Kółko i krzyżyk (' + what + '): wygrane z rzędu: ' + v + '. Dasz radę więcej?',
     shareScore: (v, day) => 'Mój wynik w 2048' + (day ? ' (Wyzwanie dnia, ' + day + ')' : '') + ' to ' + v + '. Dasz radę więcej?',
     shareTime: (v, what) => mine('full') + ' (' + what + '): mój czas to ' + v + '. Dasz radę szybciej?',
@@ -427,7 +427,6 @@ document.body.insertAdjacentHTML('afterbegin', `
     <button type="button" id="share-close" data-i18n-aria="close" data-i18n-title="close" title="Close" aria-label="Close">&#10005;</button>
     <img id="share-logo" width="150" height="150" alt="" decoding="async">
     <div id="share-title" data-i18n="shareTitle">Wobble Brain Games</div>
-    <div id="share-slogan" data-i18n="shareSlogan">No ads. Just Sudoku.</div>
     <div id="share-desc" data-i18n="shareDesc">Free Sudoku. Daily challenges. Global leaderboard.</div>
     <div id="share-btns">
       <a id="share-fb" class="share-btn" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fdjbebs.github.io%2Fsudoku-world%2Fen%2F" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg> <span data-i18n="shareFb">Share on Facebook</span></a>

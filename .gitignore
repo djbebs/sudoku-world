@@ -60,8 +60,11 @@
 /assets/*
 !/assets/og-sudoku-world-v2.jpg
 !/assets/og-sudoku-en.jpg
+!/assets/og-sudoku-en-v2.jpg
 !/assets/og-sudoku-fr.jpg
+!/assets/og-sudoku-fr-v2.jpg
 !/assets/og-sudoku-pl.jpg
+!/assets/og-sudoku-pl-v2.jpg
 !/2048.webmanifest
 !/mines.webmanifest
 !/flux.webmanifest
