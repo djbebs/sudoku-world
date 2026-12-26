@@ -38,6 +38,16 @@ async function passport(endpoint, d) {        // VAPID: proves that the message 
   const head = [{ typ: 'JWT', alg: 'ES256' }, { aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://djbebs.github.io/sudoku-world/' }].map(x => b64(enc.encode(JSON.stringify(x)))).join('.');
   return `vapid t=${head}.${b64(new Uint8Array(await subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(head))))}, k=${pushKeys.sign}`;
 }
+// Was the whole secret pasted? Each private half must match its public half in firebase-config.js
+export async function keyOk(key) {
+  try {
+    const [sign, open] = key.trim().split('.'), say = enc.encode('hello'), alg = { name: 'ECDSA', namedCurve: 'P-256' };
+    const mark = await subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, await subtle.importKey('jwk', jwk(pushKeys.sign, sign), alg, false, ['sign']), say);
+    const good = await subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, await subtle.importKey('jwk', jwk(pushKeys.sign), alg, false, ['verify']), mark, say);
+    const once = await subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']), pub = b64(await subtle.exportKey('raw', once.publicKey));
+    return good && b64(await shared(once.privateKey, await ecdh(pushKeys.seal))) === b64(await shared(await ecdh(pushKeys.seal, open), await ecdh(pub)));
+  } catch { return false; }
+}
 // Only the real push services of the browsers: an address is written by a visitor, so it is not trusted
 const PUSH_HOST = /^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)\//;
 export const goodAddress = s => !!s && typeof s.e === 'string' && s.e.length < 1000 && PUSH_HOST.test(s.e) && raw(s.p || '').length === 65 && raw(s.a || '').length === 16;
@@ -141,6 +151,8 @@ async function webPush(p, msg, sign) {
 if (process.argv[1] && import.meta.filename === fs.realpathSync(process.argv[1])) {
   const { PUSH_KEY, STATE = 'beaten-state.json' } = process.env;
   if (!PUSH_KEY) { console.log('The secret PUSH_KEY is not there yet: nothing to do.'); process.exit(0); }
+  if (!await keyOk(PUSH_KEY)) { console.log('The secret PUSH_KEY is not the right one: paste the whole line of PUSH_KEY.txt again.'); process.exit(1); }
+  console.log('Key: right.');
   let state = {};
   try { state = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch { /* first run */ }
   try {

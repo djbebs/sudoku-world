@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: '4-59/10 * * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/beaten.mjs, .github/workflows/beaten.yml]
 permissions:
   contents: read
   actions: write        # only to keep this schedule alive: GitHub stops it after 60 days without a change
