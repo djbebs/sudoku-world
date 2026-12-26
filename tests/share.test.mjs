@@ -129,12 +129,12 @@ test('the game builds the Facebook / WhatsApp links from the public share pages 
     "shareDesc: 'Free Sudoku. Daily challenges. Global leaderboard.'", "shareFb: 'Share on Facebook'", "shareWa: 'Share on WhatsApp'", "shareCopy: 'Copy link'", "shareCopied: 'Link copied!'",
     "shareDesc: 'Sudoku gratuit. Défis quotidiens. Classement mondial.'", "shareFb: 'Partager sur Facebook'", "shareWa: 'Partager sur WhatsApp'", "shareCopy: 'Copier le lien'", "shareCopied: 'Lien copié' + NBSP + '!'",
     "inviteBravo: '🏆 Well done!'", "inviteText: 'Challenge your friends!'", "inviteBravo: '🏆 Bravo' + NBSP + '!'", "inviteText: 'Défie tes amis' + NBSP + '!'",
-    "shareWaMsg: ['Come and lose, it’s free.', 'There’s one spot left on the leaderboard: yours.']",
-    "shareWaMsg: ['Viens perdre, c’est gratuit.', 'Il reste une place dans le classement : la tienne.']",
+    "shareWaMsg: ['Come and lose, it’s free.', 'The rematch is free too.']",
+    "shareWaMsg: ['Viens perdre, c’est gratuit.', 'La revanche est gratuite aussi.']",
     "shareMs: 'Udostępnij w Messengerze'", "shareMsCopied: 'Link skopiowany. Wklej go w Messengerze.'", "shareMsMissing: 'Nie udało się otworzyć Messengera. Link skopiowany.'",
     "shareDesc: 'Darmowe Sudoku. Codzienne wyzwania. Światowy ranking.'", "shareFb: 'Udostępnij na Facebooku'", "shareWa: 'Udostępnij na WhatsAppie'", "shareCopy: 'Kopiuj link'", "shareCopied: 'Link skopiowany!'",
     "inviteBravo: '🏆 Brawo!'", "inviteText: 'Rzuć wyzwanie znajomym!'",
-    "shareWaMsg: ['Chodź przegrać, to nic nie kosztuje.', 'Zostało jedno miejsce w rankingu: Twoje.']",
+    "shareWaMsg: ['Chodź przegrać, to nic nie kosztuje.', 'Rewanż też jest za darmo.']",
   ]) assert.ok(g.includes(s), `missing: ${s}`);
 });
 

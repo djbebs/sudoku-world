@@ -251,7 +251,7 @@ function setLang(l,move){
 }
 setLang(lang);
 // Share: the phone's own list of apps; on a computer without one, the text and the link are copied
-let turn=Math.random()*2|0;const SHARE={en:['Copied! Paste it in a message.','Come and lose, it’s free.','There’s one spot left on the leaderboard: yours.'],fr:['Copié ! Collez-le dans un message.','Viens perdre, c’est gratuit.','Il reste une place dans le classement : la tienne.'],pl:['Skopiowano! Wklej w wiadomości.','Chodź przegrać, to nic nie kosztuje.','Zostało jedno miejsce w rankingu: Twoje.']};
+let turn=Math.random()*2|0;const SHARE={en:['Copied! Paste it in a message.','Come and lose, it’s free.','The rematch is free too.'],fr:['Copié ! Collez-le dans un message.','Viens perdre, c’est gratuit.','La revanche est gratuite aussi.'],pl:['Skopiowano! Wklej w wiadomości.','Chodź przegrać, to nic nie kosztuje.','Rewanż też jest za darmo.']};
 $('#share').addEventListener('click',async()=>{
  const said=SHARE[lang][0],text=SHARE[lang][1+turn++%2],url=new URL('landing.html',location).href.split(/[?#]/)[0];buzz(10);
  if(navigator.share){try{await navigator.share({title:'Wobble Brain Games',text,url})}catch(e){if(e.name!=='AbortError')copy()}return}
