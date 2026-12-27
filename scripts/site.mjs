@@ -12,7 +12,7 @@ for (const f of files) {
   const to = path.join(OUT, f);
   fs.mkdirSync(path.dirname(to), { recursive: true });
   if (/\.(html|js|xml|webmanifest)$/.test(f) && f !== 'move.js') {
-    const text = fs.readFileSync(path.join(ROOT, f), 'utf8').replaceAll(OLD, NEW).replaceAll(encodeURIComponent(OLD), encodeURIComponent(NEW)).replaceAll(NEW + 'landing.html"', NEW + '"');
+    const text = fs.readFileSync(path.join(ROOT, f), 'utf8').replaceAll(OLD, NEW).replaceAll(encodeURIComponent(OLD), encodeURIComponent(NEW));
     if (text.includes('djbebs') && f !== 'install.js') throw Error('the old address is still in ' + f);
     fs.writeFileSync(to, text);
   } else fs.copyFileSync(path.join(ROOT, f), to);

@@ -16,21 +16,21 @@ const wait = ms => new Promise(f => setTimeout(f, ms)), parse = s => { try { ret
 const inHub = (() => { try { return !!window.frameElement; } catch { return true; } })();
 const phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), ios = phone && !/Android/i.test(navigator.userAgent);
 const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
-const FOUR_DAYS = 4 * 86400000, HOME = 'wobble-new-home', LATER = 'wobble-move-later', MOVED = 'wobble-moved', WELCOME = 'wobble-welcome', BELL = 'wobble-old-bell';
+const FOUR_DAYS = 4 * 86400000, HOME = 'wobble-new-home', LATER = 'wobble-move-later', MOVED = 'wobble-moved', WELCOME = 'wobble-welcome', BELL = 'wobble-old-bell', SHOWN = 'wobble-move-shown', INSTALLED = 'wobble-installed', THERE = 'wobble-installed-there';
 
 const NB = '\u00a0', TEXT = {
   en: { title: 'We have a new home!', body: 'Your stars, records and scores come with you. Nothing is erased.', go: phone ? 'Update my shortcut' : 'Go to the new address', later: 'Later', work: 'Packing your results…',
-    again: 'You already have a new home. If the new icon is on your phone, you can delete this one.', open: 'Open', off: 'No connection. Try again in a moment.',
+    again: 'One step left: install the new icon. Your results are already there.', open: 'Install the new icon', gone: 'The new icon is on your phone. You can delete this one: hold it down, and choose “Remove”.', see: 'Open the new address', off: 'No connection. Try again in a moment.',
     hi: n => n ? `Welcome home, ${n}!` : 'Welcome home!', all: s => s ? `Everything is here: ⭐ ${s}` : 'Everything is here.', install: 'Install the new icon', bell: '🔔 Keep my notifications', belled: '🔔 Notifications on ✓', nobell: 'Notifications are blocked in the phone settings.',
     del: 'Then delete the old icon: hold it down, and choose “Remove”.', done: 'All done! You can delete the old icon now: hold it down, and choose “Remove”.', book: 'If you had a bookmark, replace it with this page.', ok: 'OK',
     ask: (n, s) => `Bring the results of ${n || 'your old address'} (${s} ⭐) here?`, yes: 'Yes, bring them', no: 'No', bad: 'This link is incomplete. Please open the game from your old icon again.' },
   fr: { title: 'On a déménagé' + NB + '!', body: 'Vos étoiles, vos records et vos scores vous suivent. Rien n’est effacé.', go: phone ? 'Mettre à jour mon raccourci' : 'Aller à la nouvelle adresse', later: 'Plus tard', work: 'Je prépare vos résultats…',
-    again: 'Vous avez déjà la nouvelle adresse. Si la nouvelle icône est sur votre téléphone, vous pouvez supprimer celle-ci.', open: 'Ouvrir', off: 'Pas de connexion. Réessayez dans un instant.',
+    again: 'Il reste une étape' + NB + ': installer la nouvelle icône. Vos résultats y sont déjà.', open: 'Installer la nouvelle icône', gone: `La nouvelle icône est sur votre téléphone. Vous pouvez supprimer celle-ci${NB}: appuyez longtemps dessus, et choisissez «${NB}Supprimer${NB}».`, see: 'Ouvrir la nouvelle adresse', off: 'Pas de connexion. Réessayez dans un instant.',
     hi: n => n ? `Bienvenue, ${n}${NB}!` : `Bienvenue${NB}!`, all: s => s ? `Tout est là${NB}: ⭐ ${s}` : 'Tout est là.', install: 'Installer la nouvelle icône', bell: '🔔 Garder mes notifications', belled: '🔔 Notifications activées ✓', nobell: 'Les notifications sont bloquées dans les réglages du téléphone.',
     del: `Puis supprimez l’ancienne icône${NB}: appuyez longtemps dessus, et choisissez «${NB}Supprimer${NB}».`, done: `C’est fini${NB}! Vous pouvez supprimer l’ancienne icône${NB}: appuyez longtemps dessus, et choisissez «${NB}Supprimer${NB}».`, book: 'Si vous aviez un favori, remplacez-le par cette page.', ok: 'OK',
     ask: (n, s) => `Apporter ici les résultats de ${n || 'votre ancienne adresse'} (${s} ⭐)${NB}?`, yes: 'Oui, apporter', no: 'Non', bad: 'Ce lien est incomplet. Ouvrez de nouveau le jeu avec votre ancienne icône.' },
   pl: { title: 'Mamy nowy adres!', body: 'Twoje gwiazdki, rekordy i wyniki idą z Tobą. Nic nie zostanie usunięte.', go: phone ? 'Zaktualizuj mój skrót' : 'Przejdź na nowy adres', later: 'Później', work: 'Pakuję Twoje wyniki…',
-    again: 'Masz już nowy adres. Jeśli nowa ikona jest na telefonie, możesz usunąć tę.', open: 'Otwórz', off: 'Brak połączenia. Spróbuj za chwilę.',
+    again: 'Został jeden krok: zainstaluj nową ikonę. Twoje wyniki już tam są.', open: 'Zainstaluj nową ikonę', gone: 'Nowa ikona jest już na telefonie. Możesz usunąć tę: przytrzymaj ją i wybierz „Usuń”.', see: 'Otwórz nowy adres', off: 'Brak połączenia. Spróbuj za chwilę.',
     hi: n => n ? `Witaj, ${n}!` : 'Witaj!', all: s => s ? `Wszystko jest na miejscu: ⭐ ${s}` : 'Wszystko jest na miejscu.', install: 'Zainstaluj nową ikonę', bell: '🔔 Zachowaj powiadomienia', belled: '🔔 Powiadomienia włączone ✓', nobell: 'Powiadomienia są zablokowane w ustawieniach telefonu.',
     del: 'Potem usuń starą ikonę: przytrzymaj ją i wybierz „Usuń”.', done: 'Gotowe! Możesz usunąć starą ikonę: przytrzymaj ją i wybierz „Usuń”.', book: 'Jeśli strona była w zakładkach, zapisz tę nową.', ok: 'OK',
     ask: (n, s) => `Przenieść tu wyniki: ${n || 'stary adres'} (${s} ⭐)?`, yes: 'Tak, przenieś', no: 'Nie', bad: 'Ten link jest niepełny. Otwórz grę jeszcze raz ze starej ikony.' },
@@ -48,7 +48,7 @@ const mineKeys = () => { const out = {}; for (let i = 0; i < localStorage.length
 async function parcel() {
   try { window.saveProgress?.(); } catch { /* the grid saved a moment ago is there */ }
   let g = null;
-  try { g = await Promise.race([import('./link.js?v=3').then(m => m.offer()), wait(9000).then(() => null)]); } catch { /* not linked: the results travel all the same */ }
+  try { g = await Promise.race([import('./link.js?v=4').then(m => m.offer()), wait(9000).then(() => null)]); } catch { /* not linked: the results travel all the same */ }
   prepare(localStorage);
   let bell = null;
   try { if (read('sudoku-push') && Notification.permission === 'granted') bell = (await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription())?.toJSON().keys.auth || '1'; } catch { /* no bell */ }
@@ -95,7 +95,7 @@ export function unpack(p, store = localStorage) {
 const PAGES = ['landing', 'sudoku', '2048', 'minesweeper', 'spectrum-flux', 'tictactoe', 'piano'];
 export async function receive(box) {
   const q = new URLSearchParams(location.hash.slice(1)), page = PAGES.includes(q.get('to')) ? q.get('to') : 'landing', tail = local ? '?move=&emulator=1' : '';
-  const go = () => location.replace((page === 'landing' && !local ? './' : page + '.html') + tail);
+  const go = () => location.replace(page + '.html' + tail);
   const show = (text, ...buttons) => { box.replaceChildren(Object.assign(document.createElement('p'), { textContent: text }), ...buttons.map(([label, act]) => Object.assign(document.createElement('button'), { textContent: label, onclick: act }))); };
   let p;
   try { p = await unzip(q.get('z') || ''); if (TEXT[p.keys['sudoku-lang']] && !read('sudoku-lang')) write('sudoku-lang', p.keys['sudoku-lang']); }
@@ -135,14 +135,21 @@ async function alive() {
   try { const r = await fetch(NEW + 'alive', { cache: 'no-store', signal: AbortSignal.timeout(6000) }); const a = r.ok && await r.json(); return a && Date.now() - a.at < 86400000 && (a.move || local || read('wobble-try') === '1'); } catch { return false; }
 }
 const pageName = () => { const p = location.pathname.split('/').pop().replace('.html', ''); return PAGES.includes(p) ? p : 'landing'; };
+// From an installed icon, Android opens a link to another address in a small window that cannot install anything: straight to Chrome instead
+function leaveTo(url) {
+  if (/Android/i.test(navigator.userAgent) && (standalone || /SamsungBrowser|; wv\)/.test(navigator.userAgent)) && !local && url.length < 120000) {
+    location.href = url.replace(/^https:/, 'intent:') + '#Intent;scheme=https;action=android.intent.action.VIEW;package=com.android.chrome;end';
+    setTimeout(() => { if (!document.hidden) location.href = url; close(); }, 2500);      // still here: no Chrome on this phone
+  } else { location.href = url; setTimeout(close, 3000); }
+}
 // the card of the old address; also behind its small "add the icon" button
 export function offer() {
-  const moved = read(MOVED), go = async e => {
+  const moved = read(MOVED), there = read(THERE), go = async e => {
     const b = e.currentTarget; b.disabled = true; b.textContent = t('work'); b.style.opacity = .6;
-    try { const z = await parcel(); write(MOVED, String(Date.now())); location.href = NEW + 'move.html' + (local ? '?move=&emulator=1' : '') + '#to=' + pageName() + '&z=' + z; setTimeout(close, 3000); }
-    catch (err) { console.warn('[move]', err); b.disabled = false; b.style.opacity = 1; b.textContent = t('go'); card.children[1].textContent = t('off'); }
+    try { const z = await parcel(); write(MOVED, String(Date.now())); leaveTo(NEW + 'move.html' + (local ? '?move=&emulator=1' : '') + '#to=' + pageName() + '&z=' + z); }
+    catch (err) { console.warn('[move]', err); b.disabled = false; b.style.opacity = 1; b.textContent = t('go'); if (card) card.children[1].textContent = t('off'); }
   };
-  draw(t('title'), [moved ? t('again') : t('body'), NEW.replace(/^https?:\/\/|\/$/g, '')], [[moved ? t('open') : t('go'), go], [t('later'), () => { write(LATER, String(Date.now())); close(); }, true]]);
+  draw(t('title'), [there ? t('gone') : moved && phone ? t('again') : t('body'), NEW.replace(/^https?:\/\/|\/$/g, '')], [[there ? t('see') : moved && phone ? t('open') : t('go'), go], [t('later'), () => { write(LATER, String(Date.now())); close(); }, true]]);
 }
 async function bell(b) {
   b.disabled = true;
@@ -175,13 +182,18 @@ export async function start() {
   if (inHub || (navigator.webdriver && !local)) return;
   if (onOld) {
     if (/[?&]move=try/.test(location.search)) write('wobble-try', '1');      // the owner tries it before everybody (MOVE in cloudflare/wrangler.jsonc)
-    if (read(HOME) || await alive()) { write(HOME, '1'); if (Date.now() - (+read(LATER) || 0) < FOUR_DAYS || !await alive()) return; await wait(2500); await calmMoment(); if (!card) offer(); }
+    if (read(HOME) || await alive()) { write(HOME, '1'); if (Date.now() - Math.max(+read(LATER) || 0, read(MOVED) ? +read(SHOWN) || 0 : 0) < FOUR_DAYS || !await alive()) return;
+      if (read(MOVED) && read('wobble-link')) await Promise.race([import('./link.js?v=4').then(m => m.offer()).catch(() => {}), wait(6000)]);      // is the new icon there?
+      await wait(2500); await calmMoment();
+      if (!card) { write(SHOWN, String(Date.now())); offer(); }      // after the move: once every four days, no more
+    }
     return;
   }
   const q = new URLSearchParams(location.search), g = q.get('home');
   if (g && navigator.standalone && !read('wobble-link') && /^[A-HJKMNP-Z2-9]{32}$/.test(g)) {
-    try { await (await import('./link.js?v=3')).join(g); write(WELCOME, JSON.stringify({ name: read('sudoku-player-name') || '', stars: starCount(pack(localStorage)), bell: q.get('bell') ? 1 : 0, at: Date.now() })); location.reload(); return; } catch { /* offline: at the next opening */ }
+    try { await (await import('./link.js?v=4')).join(g); write(WELCOME, JSON.stringify({ name: read('sudoku-player-name') || '', stars: starCount(pack(localStorage)), bell: q.get('bell') ? 1 : 0, at: Date.now() })); location.reload(); return; } catch { /* offline: at the next opening */ }
   }
+  if (standalone && !read(INSTALLED)) { write(INSTALLED, '1'); if (read('wobble-link')) import('./link.js?v=4').then(m => m.offer()).catch(() => {}); }      // the old address is told
   const w = parse(read(WELCOME));
   if (!w || Date.now() - w.at > 14 * 86400000) return;
   await wait(1200); await calmMoment();

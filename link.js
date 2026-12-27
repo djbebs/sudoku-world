@@ -68,6 +68,7 @@ async function exchange() {
   if (!read(NAME) && name) writes.push([NAME, name.replace(/[<>\u0000-\u001f]/g, '').slice(0, 14)]);
   const flag = others.map(x => x.f).find(c => /^[A-Z]{2}$/.test(c));
   if (!read(FLAG) && flag) writes.push([FLAG, flag]);
+  if (read('wobble-from') && !read('wobble-installed-there') && others.some(x => x.i === read('wobble-from'))) writes.push(['wobble-installed-there', '1']);      // the icon of the new address is on the phone (move.js)
   const old = writes.map(([k]) => [k, localStorage.getItem(k)]);
   try {
     writes.forEach(([k, v]) => localStorage.setItem(k, v));
@@ -76,7 +77,7 @@ async function exchange() {
     old.forEach(([k, v]) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* nothing more to do */ } });
     throw err;
   }
-  const mine = { n: read(NAME) || '', f: read(FLAG) || '', k: pack(localStorage, added) }, mark = print(mine);
+  const mine = { n: read(NAME) || '', f: read(FLAG) || '', ...(read('wobble-installed') && read('wobble-from') ? { i: read('wobble-from') } : {}), k: pack(localStorage, added) }, mark = print(mine);
   lastRaw = raw(localStorage);
   if (writes.length) dispatchEvent(new CustomEvent('wobble-synced'));
   if (mark !== s.sent) {
