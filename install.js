@@ -55,10 +55,12 @@ const splashTime = (() => {
   const read = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   const lang = () => [read('sudoku-lang'), (navigator.language || '').slice(0, 2)].find(l => TEXT[l]) || 'en';
   const TEXT = {
-    en: { ask: 'Put the icon on your phone?', yes: 'Add', install: 'Install', wait: 'Getting ready… a few seconds', no: 'Later', ok: 'OK', already: '✓ This icon is already on your phone', done: ['To add the icon of a game, tap it below', 'Then tap “Add”'], android: ['Tap ⋮ at the top right', 'If you see “Open in Chrome”, tap it, then tap ⋮ again', 'Tap “Add to Home screen”'], samsung: ['Tap ≡ at the bottom right', 'Tap “Add to” or “Add page to”', 'Choose “Home screen”'], ios: ['Open this page in Safari', 'Tap the Share button', 'Choose “Add to Home Screen”'] },
-    fr: { ask: 'Mettre l’icône sur votre téléphone' + '\u00a0?', yes: 'Ajouter', install: 'Installer', wait: 'Préparation… quelques secondes', no: 'Plus tard', ok: 'OK', already: '✓ Cette icône est déjà sur votre téléphone', done: ['Pour ajouter l’icône d’un jeu, touchez-la ci-dessous', 'Puis touchez « Ajouter »'], android: ['Touchez ⋮ en haut à droite', 'Si vous voyez « Ouvrir dans Chrome », touchez-le, puis touchez encore ⋮', 'Touchez « Ajouter à l’écran d’accueil »'], samsung: ['Touchez ≡ en bas à droite', 'Touchez « Ajouter à » ou « Ajouter page à »', 'Choisissez « Écran d’accueil »'], ios: ['Ouvrez cette page dans Safari', 'Touchez le bouton Partager', 'Choisissez « Sur l’écran d’accueil »'] },
-    pl: { ask: 'Dodać ikonę na telefon?', yes: 'Dodaj', install: 'Zainstaluj', wait: 'Przygotowuję… kilka sekund', no: 'Później', ok: 'OK', already: '✓ Ta ikona jest już na telefonie', done: ['Aby dodać ikonę gry, dotknij jej poniżej', 'Potem dotknij „Dodaj”'], android: ['Dotknij ⋮ w prawym górnym rogu', 'Jeśli widzisz „Otwórz w Chrome”, dotknij, a potem znów ⋮', 'Dotknij „Dodaj do ekranu głównego”'], samsung: ['Dotknij ≡ w prawym dolnym rogu', 'Dotknij „Dodaj do” lub „Dodaj stronę do”', 'Wybierz „Ekran główny”'], ios: ['Otwórz tę stronę w Safari', 'Dotknij przycisku Udostępnij', 'Wybierz „Do ekranu początkowego”'] },
+    en: { ask: 'Put the icon on your phone?', yes: 'Add', install: 'Install', wait: 'Getting ready… a few seconds', no: 'Later', ok: 'OK', already: '✓ This icon is already on your phone', done: ['To add the icon of a game, tap it below', 'Then tap “Add”'], android: ['Tap ⋮ at the top right', 'If you see “Open in Chrome browser”, tap it, then tap ⋮ again', 'Further down, tap the line with this picture: ⤓ (“Install…” or “Add to Home screen”)', 'Tap the first line, “Install” (not the shortcut)'], samsung: ['Tap ≡ at the bottom right', 'Tap “Add to” or “Add page to”', 'Choose “Home screen”'], ios: ['Open this page in Safari', 'Tap the Share button', 'Choose “Add to Home Screen”'] },
+    fr: { ask: 'Mettre l’icône sur votre téléphone' + '\u00a0?', yes: 'Ajouter', install: 'Installer', wait: 'Préparation… quelques secondes', no: 'Plus tard', ok: 'OK', already: '✓ Cette icône est déjà sur votre téléphone', done: ['Pour ajouter l’icône d’un jeu, touchez-la ci-dessous', 'Puis touchez « Ajouter »'], android: ['Touchez ⋮ en haut à droite', 'Si vous voyez « Ouvrir dans le navigateur Chrome », touchez-le, puis touchez encore ⋮', 'Plus bas, touchez la ligne avec ce dessin : ⤓ (« Installer… » ou « Ajouter à l’écran d’accueil »)', 'Touchez la première ligne, « Installer » (pas le raccourci)'], samsung: ['Touchez ≡ en bas à droite', 'Touchez « Ajouter à » ou « Ajouter page à »', 'Choisissez « Écran d’accueil »'], ios: ['Ouvrez cette page dans Safari', 'Touchez le bouton Partager', 'Choisissez « Sur l’écran d’accueil »'] },
+    pl: { ask: 'Dodać ikonę na telefon?', yes: 'Dodaj', install: 'Zainstaluj', wait: 'Przygotowuję… kilka sekund', no: 'Później', ok: 'OK', already: '✓ Ta ikona jest już na telefonie', done: ['Aby dodać ikonę gry, dotknij jej poniżej', 'Potem dotknij „Dodaj”'], android: ['Dotknij ⋮ w prawym górnym rogu', 'Jeśli widzisz „Otwórz w przeglądarce Chrome”, dotknij, a potem znów ⋮', 'Niżej dotknij linii z tym obrazkiem: ⤓ („Zainstaluj…” lub „Dodaj do ekranu głównego”)', 'Dotknij pierwszej linii, „Zainstaluj” (nie skrótu)'], samsung: ['Dotknij ≡ w prawym dolnym rogu', 'Dotknij „Dodaj do” lub „Dodaj stronę do”', 'Wybierz „Ekran główny”'], ios: ['Otwórz tę stronę w Safari', 'Dotknij przycisku Udostępnij', 'Wybierz „Do ekranu początkowego”'] },
   };
+  // The words of Chrome's menu change with its versions and languages, its picture does not
+  const PICTURE = '<svg viewBox="0 0 24 24" width="22" height="22" style="vertical-align:-5px;margin:0 2px" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" role="img" aria-label="↓"><path d="M12 4H4v13h16v-4M8 20.500h8M17 3v7M13.500 7.500 17 11l3.500-3.500"/></svg>';
   let prompt = null, card = null, waiting = 0;
   const hide = () => { clearInterval(waiting); waiting = 0; card?.remove(); card = null; };
   const save = v => { try { if (v) localStorage.setItem(key, v); else localStorage.removeItem(key); } catch (_) { /* storage blocked */ } };
@@ -93,7 +95,7 @@ const splashTime = (() => {
   // The site has moved (move.js): the old address no longer offers its icon, the small button leads to the new one
   const moving = () => location.hostname === 'djbebs.github.io' && read('wobble-new-home');
   function show(asked) {
-    if (moving()) { if (asked) import(new URL('move.js?v=3', location)).then(m => m.offer()); return; }
+    if (moving()) { if (asked) import(new URL('move.js?v=4', location)).then(m => m.offer()); return; }
     if (!asked && (read('wobble-welcome') || document.getElementById('move-card'))) return;      // the welcome card offers it
     if (card || (hub !== undefined && location.hash.length > 1) || (added() && asked !== true) || (!asked && hub !== undefined && Date.now() - (+read(key) || 0) < 600000)) return;
     const t = TEXT[lang()];
@@ -126,7 +128,7 @@ const splashTime = (() => {
     card.style.display = 'block';
     card.innerHTML = '<b style="display:block;font-size:17px;margin:2px 4px 10px"></b><ol style="margin:0 0 14px;padding-left:28px;display:grid;gap:9px;font-size:16px"></ol><button type="button" style="width:100%;min-height:46px;border:0;border-radius:12px;background:linear-gradient(135deg,#7700ff,#ff00aa);color:#fff;font:800 16px system-ui;cursor:pointer"></button>';
     card.querySelector('b').textContent = list === t.done ? t.already : name;
-    card.querySelector('ol').append(...list.map(s => { const li = document.createElement('li'); li.textContent = s; return li; }));
+    card.querySelector('ol').append(...list.map(s => { const li = document.createElement('li'); li.innerHTML = s.replace('⤓', PICTURE); return li; }));
     const ok = card.querySelector('button');
     ok.textContent = t.ok;
     ok.onclick = close;
@@ -273,4 +275,4 @@ addEventListener('DOMContentLoaded', async () => {
 });
 
 // ── the new address ── see move.js
-addEventListener('load', () => { if (!inHub && (/^(djbebs\.github\.io|play\.wobble-lab\.com)$/.test(location.hostname) || new URLSearchParams(location.search).has('move'))) import(new URL('move.js?v=3', location)).then(m => m.start()).catch(() => { /* offline */ }); });
+addEventListener('load', () => { if (!inHub && (/^(djbebs\.github\.io|play\.wobble-lab\.com)$/.test(location.hostname) || new URLSearchParams(location.search).has('move'))) import(new URL('move.js?v=4', location)).then(m => m.start()).catch(() => { /* offline */ }); });
