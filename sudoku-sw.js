@@ -1,7 +1,7 @@
 // Only handle the Sudoku shell, never the other games, Firebase or external requests.
 const base = self.registration.scope;
 const prefix = 'sudoku-world:' + base + ':';
-const version = prefix + '21';
+const version = prefix + '22';
 const files = [
   ...['snow', 'love', 'spring', 'easter', 'flowers', 'lake', 'beach', 'swiss', 'harvest', 'halloween', 'night', 'christmas'].map(name => 'assets/seasons/' + name + '.webp'),
   './', 'index.html', 'sudoku.html', 'sudoku.webmanifest',
@@ -10,6 +10,8 @@ const files = [
   'assets/sudoku-512.png', 'assets/logo-sudoku.png'
 ].map(path => new URL(path, base).href);
 
+// Chrome refuses, for a page, an answer that came through a redirection: only its content is given
+const clean = r => r && r.redirected ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(version).then(cache => cache.addAll(files)));
 });
@@ -61,10 +63,10 @@ self.addEventListener('fetch', event => {
         }
         return response;
       }
-      return (await cache.match(url.href)) || response;
+      return clean(await cache.match(url.href)) || response;
     } catch (error) {
       const cached = await cache.match(url.href);
-      if (cached) return cached;
+      if (cached) return clean(cached);
       throw error;
     }
   })());
