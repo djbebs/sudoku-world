@@ -39,8 +39,13 @@ export default {
     const m = memory(env), alive = { ...await m.read('alive'), at: Date.now() };
     try {
       if (env.OWNER_EMAIL && env.EMAIL) {
+        const mail = (subject, text) => env.EMAIL.send({ to: env.OWNER_EMAIL.trim(), from: { email: env.SENDER, name: 'Wobble Brain Games' }, subject, text });
+        if (!await m.read('hello')) {                                    // once, to check that the emails arrive
+          await mail('Your game emails are on', `From now on you get an email when someone starts playing.\n\n${env.SITE}\n`);
+          await m.save('hello', Date.now());
+        }
         const r = await visits({ state: await m.read('visits'), owners: (env.OWNER_NAMES || '').split(','), zone: env.ZONE, site: env.SITE,
-          mail: (subject, text) => env.EMAIL.send({ to: env.OWNER_EMAIL.trim(), from: { email: env.SENDER, name: 'Wobble Brain Games' }, subject, text }) });
+          mail });
         await m.save('visits', r.state);
         alive.visits = Date.now(); alive.mail = r.log.failed ? r.log.why || 'failed' : r.log.mailed ? 'sent' : alive.mail || 'ready';
       } else alive.mail = 'no address';
