@@ -152,7 +152,7 @@ function leaveTo(url) {
 // the card of the old address; also behind its small "add the icon" button
 export function offer() {
   // packed before the tap: Android opens Chrome only in the instant that follows a tap
-  const moved = read(MOVED), there = read(THERE);
+  const moved = read(MOVED), there = moved && read(THERE);
   let ready = null, packing = null;
   const pack1 = () => packing ||= parcel().then(z => { ready = z; }).finally(() => { packing = null; });
   const go = async e => {
@@ -200,7 +200,7 @@ function welcome(w) {
 export async function start() {
   if (inHub || (navigator.webdriver && !local)) return;
   if (onOld) {
-    if (/[?&]move=try/.test(location.search)) write('wobble-try', '1');      // the owner tries it before everybody (MOVE in cloudflare/wrangler.jsonc)
+    if (/[?&]move=try/.test(location.search)) { write('wobble-try', '1'); [LATER, MOVED, SHOWN, THERE].forEach(k => write(k, null)); }      // the owner tries it before everybody (MOVE in cloudflare/wrangler.jsonc)
     if (read(HOME) || await alive()) { write(HOME, '1'); if (Date.now() - Math.max(+read(LATER) || 0, read(MOVED) ? +read(SHOWN) || 0 : 0) < FOUR_DAYS || !await alive()) return;
       if (read(MOVED) && read('wobble-link')) await Promise.race([import('./link.js?v=4').then(m => m.offer()).catch(() => {}), wait(6000)]);      // is the new icon there?
       await wait(2500); await calmMoment();

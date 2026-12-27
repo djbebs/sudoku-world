@@ -95,7 +95,7 @@ const splashTime = (() => {
   // The site has moved (move.js): the old address no longer offers its icon, the small button leads to the new one
   const moving = () => location.hostname === 'djbebs.github.io' && read('wobble-new-home');
   function show(asked) {
-    if (moving()) { if (asked) import(new URL('move.js?v=4', location)).then(m => m.offer()); return; }
+    if (moving()) { if (asked) import(new URL('move.js?v=5', location)).then(m => m.offer()); return; }
     if (!asked && (read('wobble-welcome') || document.getElementById('move-card'))) return;      // the welcome card offers it
     if (card || (hub !== undefined && location.hash.length > 1) || (added() && asked !== true) || (!asked && hub !== undefined && Date.now() - (+read(key) || 0) < 600000)) return;
     const t = TEXT[lang()];
@@ -275,4 +275,4 @@ addEventListener('DOMContentLoaded', async () => {
 });
 
 // ── the new address ── see move.js
-addEventListener('load', () => { if (!inHub && (/^(djbebs\.github\.io|play\.wobble-lab\.com)$/.test(location.hostname) || new URLSearchParams(location.search).has('move'))) import(new URL('move.js?v=4', location)).then(m => m.start()).catch(() => { /* offline */ }); });
+addEventListener('load', () => { if (!inHub && (/^(djbebs\.github\.io|play\.wobble-lab\.com)$/.test(location.hostname) || new URLSearchParams(location.search).has('move'))) import(new URL('move.js?v=5', location)).then(m => m.start()).catch(() => { /* offline */ }); });
