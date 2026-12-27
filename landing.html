@@ -72,6 +72,12 @@ text{font-family:Fredoka,sans-serif;font-weight:700;text-anchor:middle;fill:var(
 @media(max-width:679px) and (max-height:679px){html,body,.tile{touch-action:pan-y}body{overflow-y:auto}main{flex:none;grid-template-rows:166px repeat(3,150px)}}
 @media(max-height:560px) and (min-width:680px){.blob,.tools{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* how many people are playing, and what (live.js); nothing is shown when nobody is */
+.now{position:absolute;z-index:3;right:16px;top:-10px;display:flex;align-items:center;gap:6px;height:24px;padding:0 10px 0 8px;border-radius:12px;background:#0b1a18;box-shadow:0 0 0 1.5px rgba(61,240,150,.6);color:#fff;font-size:15px;font-weight:700;line-height:1;pointer-events:none}
+.now::before,#now::before{content:'';width:8px;height:8px;border-radius:50%;background:#3df096;box-shadow:0 0 8px #3df096;animation:pulse 1.8s ease-in-out infinite}
+#now{display:flex;align-items:center;gap:7px;font-size:clamp(13px,1.7vh,17px);font-weight:600;line-height:1.1;color:#9ff7cb;white-space:nowrap}#now[hidden]{display:none}
+@keyframes pulse{50%{opacity:.35;transform:scale(.75)}}
+@media(orientation:portrait),(max-width:679px){.crowd .blob{width:clamp(36px,5.2vh,80px)}.crowd .brand{gap:clamp(2px,.6vh,12px)}}
 </style><!-- about:start (written by scripts/about.mjs) -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Wobble Brain Games","description":"Wobble Brain Games: Sudoku, 2048, Minesweeper, Spectrum Flux, Tic-Tac-Toe and Piano. Free, no ads, no account, in English, French and Polish.","url":"https://djbebs.github.io/sudoku-world/landing.html","inLanguage":["en","fr","pl"],"hasPart":[{"@type":"VideoGame","name":"Sudoku","url":"https://djbebs.github.io/sudoku-world/sudoku.html","description":"Play free Sudoku online with no ads and no account: three levels, one daily puzzle shared by everyone and a worldwide leaderboard."},{"@type":"VideoGame","name":"2048","url":"https://djbebs.github.io/sudoku-world/2048.html","description":"Play 2048 free online with no ads and no account: a daily challenge with the same tiles for everyone and a worldwide leaderboard."},{"@type":"VideoGame","name":"Minesweeper","url":"https://djbebs.github.io/sudoku-world/minesweeper.html","description":"Play Minesweeper free online with no ads and no account: three levels, one daily grid for everyone and a worldwide leaderboard."},{"@type":"VideoGame","name":"Spectrum Flux","url":"https://djbebs.github.io/sudoku-world/spectrum-flux.html","description":"Spectrum Flux is a free online puzzle: turn the pipes, mix red, green and blue light and fill every target. No ads, no account."},{"@type":"VideoGame","name":"Tic-Tac-Toe","url":"https://djbebs.github.io/sudoku-world/tictactoe.html","description":"Play Tic-Tac-Toe free against the computer with no ads and no account: three levels, win streaks and a worldwide leaderboard."},{"@type":"VideoGame","name":"Piano","url":"https://djbebs.github.io/sudoku-world/piano.html","description":"A free online piano tiles game with no ads: classical music, carols, nursery rhymes and sung songs. A mistake never ends the tune."}]}</script>
 <!-- about:end -->
@@ -88,6 +94,7 @@ text{font-family:Fredoka,sans-serif;font-weight:700;text-anchor:middle;fill:var(
 <ellipse cx="222" cy="310" rx="42" ry="26" fill="url(#bl)"/><ellipse cx="435" cy="263" rx="42" ry="26" fill="url(#bl)"/>
 <g class="eyes"><circle cx="235" cy="256" r="30" fill="#151a4d"/><circle cx="396" cy="220" r="31" fill="#151a4d"/><g fill="#fff"><circle cx="245" cy="243" r="9"/><circle cx="224" cy="268" r="4.5"/><circle cx="403" cy="206" r="9"/><circle cx="386" cy="233" r="4.5"/></g></g>
 <path id="smile" d="M291 260Q328 288 355 249" fill="none" stroke="#2b2f86" stroke-width="9" stroke-linecap="round"/></g></svg></button><h1>Wobble <span>Brain Games</span></h1>
+<div id="now" role="status" hidden></div>
 <div class="lang" id="lang" role="group" aria-label="Language"><i></i><button data-l="pl" lang="pl" aria-label="Polski">PL</button><button data-l="fr" lang="fr" aria-label="Français">FR</button><button data-l="en" lang="en" aria-label="English">EN</button><button type="button" id="about-i" data-about="icon" aria-label="Rules and info">i</button></div></div>
 <a class="tile plain" href="sudoku.html"><b>Sudoku</b></a>
 <a class="tile plain" href="2048.html"><b>2048</b></a>
@@ -243,12 +250,23 @@ function setLang(l,move){
  lang=l;document.documentElement.lang=l;drop.style.setProperty('--n',to);langs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
  $('#share').setAttribute('aria-label',{en:'Share',fr:'Partager',pl:'Udostępnij'}[l]);
  $('#add-icon').setAttribute('aria-label',{en:'Add the icon to your phone',fr:'Mettre l’icône sur votre téléphone',pl:'Dodaj ikonę na telefon'}[l]);
+ showNow();
  const names=$$('.tile b'),write=(b,i)=>b.textContent=G[i][2][L.indexOf(l)];
  if(!move||calm||!drop.animate){names.forEach(write);return}
  // squash, stretch across, overshoot, settle
  drop.animate([{transform:at(from,1,1)},{transform:at(from,1.2,.7),offset:.14},{transform:at((from+to)/2,1.75,.62),offset:.36},{transform:at(to,.72,1.3),offset:.56},{transform:at(to,1.16,.86),offset:.74},{transform:at(to,.95,1.05),offset:.88},{transform:at(to,1,1)}],{duration:620,easing:'ease-in-out'});
  names.forEach((b,i)=>{if(b.textContent===G[i][2][L.indexOf(l)])return;setTimeout(()=>{write(b,i);b.animate([{transform:'scale(1.2,.5)',opacity:.2},{transform:'scale(.9,1.2)',opacity:1,offset:.45},{transform:'scale(1.05,.95)',offset:.75},{transform:'none'}],{duration:420,easing:'ease-out'})},90+i*45)});
 }
+let playersNow={};
+// "playing now": a green number on each game, and the total under the title
+const NOW={en:n=>`${n} playing now`,fr:n=>`${n} joueur${n>1?'s':''} en ce moment`,pl:n=>`Teraz gra: ${n}`};
+function showNow(){
+ let all=0;
+ $$('.tile').forEach((t,i)=>{const n=playersNow[G[i][0]]||0,e=t.querySelector('.now');all+=n;
+  if(!n){e?.remove();return}
+  const b=e||t.appendChild(Object.assign(document.createElement('span'),{className:'now'}));if(b.textContent!==String(n)){b.textContent=n;if(!calm&&b.animate)b.animate([{transform:'scale(.4)'},{transform:'scale(1.25)',offset:.6},{transform:'none'}],{duration:380,easing:'ease-out'})}
+  b.setAttribute('role','img');b.setAttribute('aria-label',NOW[lang](n))});
+ $('#now').hidden=!all;$('#now').textContent=all?NOW[lang](all):'';document.body.classList.toggle('crowd',all>0)}
 setLang(lang);
 // Share: the phone's own list of apps; on a computer without one, the text and the link are copied
 let turn=Math.random()*2|0;const SHARE={en:['Copied! Paste it in a message.','Come and lose, it’s free.','The rematch is free too.'],fr:['Copié ! Collez-le dans un message.','Viens perdre, c’est gratuit.','La revanche est gratuite aussi.'],pl:['Skopiowano! Wklej w wiadomości.','Chodź przegrać, to nic nie kosztuje.','Rewanż też jest za darmo.']};
@@ -325,8 +343,14 @@ async function leave(){
  await move(stage,[{clipPath:s.clip[1]},{clipPath:s.clip[0]}],560);
  if(!now())return;
  stage.getAnimations().forEach(a=>a.cancel());stage.style.display='none';stage.replaceChildren();
- open=null;busy=Date.now();ready();t.focus({preventScroll:true});
+ open=null;busy=Date.now();ready();look();live?.stopped();t.focus({preventScroll:true});
 }
+let live,looking=false;
+async function look(){
+ if(open!==null||document.hidden||looking)return;looking=true;
+ try{live??=await import('./live.js?v=1');const c=await live.count();if(c&&open===null){playersNow=c;showNow()}}catch{}   // offline: the last numbers fade at the next look
+ looking=false}
+setTimeout(look,1200);setInterval(look,30000);document.addEventListener('visibilitychange',look);
 const wanted=()=>G.findIndex(g=>'#'+g[0]===location.hash);
 addEventListener('popstate',()=>{const i=wanted();if(i<0)leave();else if(i!==open)enter(i,$$('.tile')[i],true)});
 window.closeGame=()=>history.back();       // called by the game's logo, see install.js

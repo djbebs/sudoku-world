@@ -322,3 +322,10 @@ test('flags: everyone sees them, each player sets or removes only their own', as
   await assertFails(setDoc(at(dbOf('eve'), 'eve'), { ...good, more: 1 }));
   await assertSucceeds(deleteDoc(at(dbOf('bob'))));
 });
+
+test('playing now: every player sees the signs, each writes only their own (live.js)', async () => {
+  const all = db => collection(db, 'sync', 'PRESENCE'.repeat(4), 'devices'), one = (db, u) => doc(all(db), u + '_PRESENCE'), s = { z: 'sudoku', at: serverTimestamp() };
+  await assertSucceeds(setDoc(one(dbOf('alice0000001'), 'alice0000001'), s));
+  await assertSucceeds(getDocs(query(all(dbOf('bob000000001')), where('at', '>', new Date(Date.now() - 150000)), limit(200))));
+  await assertFails(setDoc(one(dbOf('bob000000001'), 'alice0000001'), s));
+});
