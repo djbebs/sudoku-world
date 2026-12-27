@@ -247,7 +247,7 @@ const OWN = {
     score: 'Score', topTile: 'Best tile', goal: 'Goal', goalDone: n => `Daily Challenge complete: you reached ${n}! Keep going for a better score.`, goalMissed: n => `The goal was ${n}. Try again!`, goalAim: n => `Reach ${n} to win today’s star`, minesLeft: 'Mines', targets: 'Targets', streakNow: 'Streak', free: 'Free play', flags: 'Flags', keepGoing: 'Keep going', finish: 'Finish', retry: 'Try again',
     sbEmpty: 'No scores yet.<br>Finish a game to get on the board!', games: 'Games', newRecord: 'New record!', over: 'Game over',
     overMsg: (v, tile) => 'Score: ' + v + '  ·  Top tile: ' + tile, reached: 'You reached 2048!', winTime: time => 'Time: ' + time,
-    boom: 'You hit a mine.', playPast: 'Play this day', nickHelp: 'Shown in the rankings (14 characters max). It is the same nickname in Sudoku and in the other games.',
+    boom: 'You hit a mine.', playPast: 'Play this day', nickHelp: 'Shown in the rankings (14 characters max).',
     tag: { g2048: '2048 · Daily challenge', mines: 'Minesweeper · Daily challenge', flux: 'Spectrum Flux · Daily challenge', piano: 'Piano · Daily challenge', ttt: 'Tic-Tac-Toe' }, name: { g2048: '2048', mines: 'MINES', flux: 'SPECTRUM', ttt: 'TIC-TAC\nTOE', piano: 'PIANO' }, full: { g2048: '2048', mines: 'Minesweeper', flux: 'Spectrum Flux', ttt: 'Tic-Tac-Toe', piano: 'Piano' },
     shareDesc: 'Free. A new Daily Challenge every day.', shareWaMsg: ['Come and lose, it’s free.', 'The rematch is free too.'],
     winsMsg: n => n + (n === 1 ? ' win' : ' wins') + ' in a row', shareWins: (v, what) => 'I won ' + v + ' in a row at Tic-Tac-Toe (' + what + '). Can you beat me?',
@@ -260,7 +260,7 @@ const OWN = {
     score: 'Score', topTile: 'Tuile record', goal: 'Objectif', goalDone: n => `Défi du jour réussi${NBSP}: vous avez atteint ${n}${NBSP}! Continuez pour un meilleur score.`, goalMissed: n => `L’objectif était ${n}. Réessayez${NBSP}!`, goalAim: n => `Atteignez ${n} pour gagner l’étoile du jour`, minesLeft: 'Mines', targets: 'Cibles', streakNow: 'Série', free: 'Partie libre', flags: 'Drapeaux', keepGoing: 'Continuer', finish: 'Terminer', retry: 'Réessayer',
     sbEmpty: 'Aucun score pour l’instant.<br>Terminez une partie pour entrer au classement' + NBSP + '!', games: 'Parties', newRecord: 'Nouveau record' + NBSP + '!', over: 'Partie terminée',
     overMsg: (v, tile) => 'Score' + NBSP + ': ' + v + '  ·  Tuile max' + NBSP + ': ' + tile, reached: 'Vous avez atteint 2048' + NBSP + '!', winTime: time => 'Temps' + NBSP + ': ' + time,
-    boom: 'Vous avez touché une mine.', playPast: 'Jouer ce jour', nickHelp: 'Affiché dans les classements (14 caractères max). C’est le même pseudo dans Sudoku et dans les autres jeux.',
+    boom: 'Vous avez touché une mine.', playPast: 'Jouer ce jour', nickHelp: 'Affiché dans les classements (14 caractères max).',
     tag: { g2048: '2048 · Défi du jour', mines: 'Démineur · Défi du jour', flux: 'Spectrum Flux · Défi du jour', piano: 'Piano · Défi du jour', ttt: 'Morpion' }, name: { g2048: '2048', mines: 'DÉMINEUR', flux: 'SPECTRUM', ttt: 'MORPION', piano: 'PIANO' }, full: { g2048: '2048', mines: 'Démineur', flux: 'Spectrum Flux', ttt: 'Morpion', piano: 'Piano' },
     shareDesc: 'Gratuit. Un nouveau défi chaque jour.', shareWaMsg: ['Viens perdre, c’est gratuit.', 'La revanche est gratuite aussi.'],
     winsMsg: n => n + (n > 1 ? ' victoires' : ' victoire') + ' de suite', shareWins: (v, what) => 'J’ai gagné ' + v + ' fois de suite au Morpion (' + what + '). Tu fais mieux' + NBSP + '?',
@@ -273,7 +273,7 @@ const OWN = {
     score: 'Wynik', topTile: 'Rekord kafelka', goal: 'Cel', goalDone: n => `Wyzwanie dnia ukończone: masz ${n}! Graj dalej po lepszy wynik.`, goalMissed: n => `Celem było ${n}. Spróbuj ponownie!`, goalAim: n => `Zdobądź ${n}, aby wygrać gwiazdkę dnia`, minesLeft: 'Miny', targets: 'Cele', streakNow: 'Seria', free: 'Gra dowolna', flags: 'Flagi', keepGoing: 'Graj dalej', finish: 'Zakończ', retry: 'Spróbuj ponownie',
     sbEmpty: 'Brak wyników.<br>Ukończ grę, aby trafić do rankingu!', games: 'Gry', newRecord: 'Nowy rekord!', over: 'Koniec gry',
     overMsg: (v, tile) => 'Wynik: ' + v + '  ·  Maks. kafelek: ' + tile, reached: 'Masz 2048!', winTime: time => 'Czas: ' + time,
-    boom: 'Trafiono na minę.', playPast: 'Zagraj w ten dzień', nickHelp: 'Wyświetlany w rankingach (maks. 14 znaków). To ten sam pseudonim co w Sudoku i w innych grach.',
+    boom: 'Trafiono na minę.', playPast: 'Zagraj w ten dzień', nickHelp: 'Wyświetlany w rankingach (maks. 14 znaków).',
     tag: { g2048: '2048 · Wyzwanie dnia', mines: 'Saper · Wyzwanie dnia', flux: 'Spectrum Flux · Wyzwanie dnia', piano: 'Pianino · Wyzwanie dnia', ttt: 'Kółko i krzyżyk' }, name: { g2048: '2048', mines: 'SAPER', flux: 'SPECTRUM', ttt: 'KÓŁKO I\nKRZYŻYK', piano: 'PIANINO' }, full: { g2048: '2048', mines: 'Saper', flux: 'Spectrum Flux', ttt: 'Kółko i krzyżyk', piano: 'Pianino' },
     shareDesc: 'Za darmo. Codziennie nowe wyzwanie.', shareWaMsg: ['Chodź przegrać, to nic nie kosztuje.', 'Rewanż też jest za darmo.'],
     winsMsg: n => 'Wygrane z rzędu: ' + n, shareWins: (v, what) => 'Kółko i krzyżyk (' + what + '): wygrane z rzędu: ' + v + '. Dasz radę więcej?',
@@ -443,7 +443,6 @@ document.body.insertAdjacentHTML('afterbegin', `
     <h3 id="nick-title" data-i18n="nickTitle">Your nickname</h3>
     <input id="nick-input" type="text" maxlength="14" autocapitalize="words" enterkeyhint="done" data-i18n-aria="nickTitle">
     <p id="nick-help" data-i18n="nickHelp"></p>
-    <p id="nick-id"></p>
     <div class="modal-btns">
       <button type="button" class="ov-btn ghost" id="nick-cancel" data-i18n="cancel">Cancel</button>
       <button type="submit" class="ov-btn" data-i18n="saveNick">Save</button>

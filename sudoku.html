@@ -1235,8 +1235,6 @@ body.day #ol-foot { background: #ddd5c8; }
 }
 #nick-input:focus { border-color: #00e676; box-shadow: 0 0 12px rgba(0,230,118,0.35); }
 #nick-help { font-size: 0.74rem; line-height: 1.55; color: rgba(255,255,255,0.6); }
-#nick-id { font-size: 0.68rem; color: rgba(255,255,255,0.38); font-variant-numeric: tabular-nums; }
-#nick-id:empty { display: none; }
 .modal-btns { display: flex; gap: 10px; justify-content: flex-end; }
 
 body.day #sb-tabs { background: rgba(80,50,20,0.07); border-color: rgba(80,50,20,0.14); }
@@ -1252,7 +1250,6 @@ body.day .modal { background: rgba(232,224,212,0.82); }
 body.day .modal-card { background: #ddd5c8; border-color: rgba(80,50,20,0.12); box-shadow: 0 4px 24px rgba(80,50,20,0.2); color: #2c1f0e; }
 body.day #nick-input { background: #fff; border-color: rgba(80,50,20,0.3); color: #2c1f0e; }
 body.day #nick-help { color: rgba(44,31,14,0.65); }
-body.day #nick-id { color: rgba(44,31,14,0.5); }
 
 @media (prefers-reduced-motion: reduce) { .ol-spin { animation-duration: 3s; } }
 
@@ -1839,7 +1836,6 @@ body.tablet:not(.side-pad) .note:nth-child(n+6) .season-art, body.tablet:not(.si
     <h3 id="nick-title" data-i18n="nickTitle">Your nickname</h3>
     <input id="nick-input" type="text" maxlength="14" autocapitalize="words" enterkeyhint="done" data-i18n-aria="nickTitle">
     <p id="nick-help" data-i18n="nickHelp"></p>
-    <p id="nick-id"></p>
     <div class="modal-btns">
       <button type="button" class="ov-btn ghost" id="nick-cancel" data-i18n="cancel">Cancel</button>
       <button type="submit" class="ov-btn" data-i18n="saveNick">Save</button>
@@ -1997,8 +1993,7 @@ const I18N = {
     olPlaying: n => 'Playing as ' + n + '  ✎', olNoNick: 'Choose a nickname  ✎',
     olYourRank: r => 'Your best · #' + r,
     nickTitle: 'Your nickname', cancel: 'Cancel', saveNick: 'Save',
-    nickHelp: 'Shown on the worldwide leaderboard (14 characters max). You are identified by an anonymous ID kept in this browser: clearing your browser data may reset it, and your old scores would stay under the old identity.',
-    nickId: id => 'Anonymous ID: …' + id,
+    nickHelp: 'Shown in the rankings (14 characters max).',
     ovSending: 'Sending to the worldwide ranking…',
     ovRank: r => '🌍 Worldwide: #' + r,
     ovSent: '🌍 Sent to the worldwide ranking ✓',
@@ -2070,8 +2065,7 @@ const I18N = {
     olPlaying: n => 'Pseudo' + NBSP + ': ' + n + '  ✎', olNoNick: 'Choisir un pseudo  ✎',
     olYourRank: r => 'Votre meilleur · n°' + r,
     nickTitle: 'Votre pseudo', cancel: 'Annuler', saveNick: 'Enregistrer',
-    nickHelp: 'Affiché dans le classement mondial (14 caractères max). Vous êtes identifié par un ID anonyme conservé dans ce navigateur' + NBSP + ': effacer les données du navigateur peut le réinitialiser, et vos anciens scores resteraient associés à l’ancienne identité.',
-    nickId: id => 'ID anonyme' + NBSP + ': …' + id,
+    nickHelp: 'Affiché dans les classements (14 caractères max).',
     ovSending: 'Envoi au classement mondial…',
     ovRank: r => '🌍 Monde' + NBSP + ': n°' + r,
     ovSent: '🌍 Envoyé au classement mondial ✓',
@@ -2143,8 +2137,7 @@ const I18N = {
     olPlaying: n => 'Gracz: ' + n + '  ✎', olNoNick: 'Wybierz pseudonim  ✎',
     olYourRank: r => 'Twój najlepszy · #' + r,
     nickTitle: 'Twój pseudonim', cancel: 'Anuluj', saveNick: 'Zapisz',
-    nickHelp: 'Wyświetlany w rankingu światowym (maks. 14 znaków). Identyfikuje Cię anonimowy identyfikator zapisany w tej przeglądarce: wyczyszczenie danych przeglądarki może go zresetować, a Twoje dotychczasowe wyniki pozostaną przypisane do starej tożsamości.',
-    nickId: id => 'Anonimowy identyfikator: …' + id,
+    nickHelp: 'Wyświetlany w rankingach (maks. 14 znaków).',
     ovSending: 'Wysyłanie do rankingu światowego…',
     ovRank: r => '🌍 Świat: #' + r,
     ovSent: '🌍 Wysłano do rankingu światowego ✓',
@@ -4141,7 +4134,6 @@ const olNoteEl    = document.getElementById('ol-note');
 const olNickBtn   = document.getElementById('ol-nick');
 const nickModal   = document.getElementById('nick-modal');
 const nickInput   = document.getElementById('nick-input');
-const nickIdEl    = document.getElementById('nick-id');
 const homeNickBtn = document.getElementById('home-nick');
 const lbModal     = document.getElementById('lb-modal');
 const lbScrollEl  = document.getElementById('lb-scroll');
@@ -4373,11 +4365,9 @@ function openNick(first) {
   const api = onlineApi();
   if (!api) return;
   nickInput.value = api.getNickname();
-  nickIdEl.textContent = '';
   nickModal.hidden = false;
   nickInput.focus();
   if (!isTouch) nickInput.select();
-  if (!first) api.userId().then(id => { if (!nickModal.hidden) nickIdEl.textContent = t('nickId')(id.slice(-6)); }).catch(() => {});
 }
 function closeNick() {
   nickModal.hidden = true;
