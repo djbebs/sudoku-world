@@ -90,7 +90,11 @@ const splashTime = (() => {
       else yes.textContent = Math.ceil((end - performance.now()) / 1000) + ' s';
     }, 250);
   }
+  // The site has moved (move.js): the old address no longer offers its icon, the small button leads to the new one
+  const moving = () => location.hostname === 'djbebs.github.io' && read('wobble-new-home');
   function show(asked) {
+    if (moving()) { if (asked) import(new URL('move.js?v=1', location)).then(m => m.offer()); return; }
+    if (!asked && (read('wobble-welcome') || document.getElementById('move-card'))) return;      // the welcome card offers it
     if (card || (hub !== undefined && location.hash.length > 1) || (added() && asked !== true) || (!asked && hub !== undefined && Date.now() - (+read(key) || 0) < 600000)) return;
     const t = TEXT[lang()];
     card = document.createElement('div');
@@ -130,6 +134,7 @@ const splashTime = (() => {
   // opened by "Add" in the frame, or by an icon of the row: no need to ask twice
   const goOn = () => { show(true); if (!card || added()) return; if (ios) steps(TEXT[lang()]); else if (!never && !inApp && !prompt) wait(TEXT[lang()]); };
   const begin = () => { button(); if (phone && !inHub) setTimeout(() => carryOn ? goOn() : show(sent && !added() ? 'sent' : undefined), Math.max(900, splashTime + 600 - performance.now())); };
+  window.WobbleInstall = goOn;
   addEventListener('load', begin);
   addEventListener('pageshow', e => { if (e.persisted) begin(); });   // back to a page the browser kept
   addEventListener('beforeinstallprompt', e => {
@@ -153,7 +158,7 @@ const splashTime = (() => {
   const WORDS = { en: ['A new version is ready', 'Update', 'Updating…', 'Close'], fr: ['Une nouvelle version est prête', 'Mettre à jour', 'Mise à jour…', 'Fermer'], pl: ['Nowa wersja jest gotowa', 'Aktualizuj', 'Aktualizuję…', 'Zamknij'] };
   const words = () => { let l; try { l = localStorage.getItem('sudoku-lang'); } catch (_) { /* storage blocked */ } return WORDS[l] || WORDS[(navigator.language || '').slice(0, 2)] || WORDS.en; };
   const files = w => [...new Set([w.location.pathname, ...w.performance.getEntriesByType('resource').map(r => new URL(r.name)).filter(u => u.origin === location.origin && /\.(js|css)$/.test(u.pathname)).map(u => u.pathname + u.search)])];
-  const stampOf = async () => { const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }); return r.ok ? Date.parse(r.headers.get('last-modified')) || 0 : 0; };
+  const stampOf = async () => { const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }); return r.ok ? Date.parse(r.headers.get('last-modified')) || r.headers.get('etag') || 0 : 0; };
   // the content itself: the site also gets a new date when nothing changed in this game
   const print = async (list, cache) => {
     const all = await Promise.all(list.map(async u => { const r = await fetch(u, { cache }); if (!r.ok) throw Error(r.status); return r.text(); }));
@@ -200,9 +205,10 @@ const splashTime = (() => {
 
   try {
     const answer = await fetch(location.pathname, { cache: 'no-cache' }), date = answer.headers.get('last-modified');
-    if (!answer.ok || !date) return;
-    stamp = Date.parse(date);
-    if (stamp > Date.parse(document.lastModified) + 1000 && sessionStorage.getItem('fresh') !== location.pathname + date) {   // never twice for the same version
+    if (!answer.ok) return;
+    stamp = Date.parse(date) || answer.headers.get('etag');
+    if (!stamp) return;
+    if (date && stamp > Date.parse(document.lastModified) + 1000 && sessionStorage.getItem('fresh') !== location.pathname + date) {   // never twice for the same version
       if (touched) { old = true; tell(); return; }
       sessionStorage.setItem('fresh', location.pathname + date);
       splashAgain = true;
@@ -263,3 +269,6 @@ addEventListener('DOMContentLoaded', async () => {
   if (end) await end.finished.catch(() => {});
   tip.remove();
 });
+
+// ── the new address ── see move.js
+addEventListener('load', () => { if (!inHub && (/^(djbebs\.github\.io|play\.wobble-lab\.com)$/.test(location.hostname) || new URLSearchParams(location.search).has('move'))) import(new URL('move.js?v=1', location)).then(m => m.start()).catch(() => { /* offline */ }); });

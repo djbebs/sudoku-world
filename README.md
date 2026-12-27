@@ -289,3 +289,9 @@ own page only: if one app covered the whole folder, Android would show its icon 
 
 Sharing: `fr/`, `en/` and `pl/` hold one small page per game. Chat apps read its title and picture (`assets/og-<game>-<language>.jpg`), so the
 preview is in the language of the message; a player is sent straight to the game in that language.
+
+## play.wobble-lab.com
+
+- `scripts/site.mjs` makes `dist/`; `cloudflare/worker.mjs` serves it and runs two jobs: emails "someone started playing" (`visits.mjs`) and notifications "someone beat you" (`scripts/messenger.mjs`).
+- `.github/workflows/cloudflare.yml` publishes at each change, once the secrets `CLOUDFLARE_API_TOKEN` and `OWNER_EMAIL` exist. State: https://play.wobble-lab.com/alive
+- `move.js`, `move.html`: players of the old address take their results along. `MOVE` in `cloudflare/wrangler.jsonc` opens it to everybody; before that, only a browser that opened the old address once with `?move=try`. Never set a custom domain in GitHub Pages: it would redirect everybody before their results are copied.

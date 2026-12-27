@@ -24,6 +24,8 @@
 !/games-online.js
 !/link.js
 !/live.js
+!/move.js
+!/move.html
 !/flags.js
 !/link-core.js
 !/games.css
@@ -117,12 +119,22 @@
 !/.github/workflows/
 /.github/workflows/*
 !/.github/workflows/beaten.yml
+!/.github/workflows/cloudflare.yml
 !/.github/workflows/verify-ycoor-mo.yml
 
 !/scripts/
 /scripts/*
 !/scripts/about.mjs
 !/scripts/beaten.mjs
+!/scripts/messenger.mjs
+!/scripts/site.mjs
+
+# play.wobble-lab.com (hidden.mjs and dist/ are made by scripts/site.mjs)
+!/cloudflare/
+/cloudflare/*
+!/cloudflare/worker.mjs
+!/cloudflare/visits.mjs
+!/cloudflare/wrangler.jsonc
 
 # Tests (never node_modules)
 !/tests/
@@ -130,6 +142,7 @@
 !/tests/core.test.mjs
 !/tests/push.test.mjs
 !/tests/link.test.mjs
+!/tests/visits.test.mjs
 !/tests/rules.test.mjs
 !/tests/share.test.mjs
 !/tests/e2e.mjs

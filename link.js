@@ -5,7 +5,7 @@
 // The joining itself is in link-core.js: it never erases anything. The game in progress and the settings stay on each device.
 // Firestore: pair/{code} and sync/{group}/devices/{uid}_{device}. The button stays hidden until the Firestore rules know them.
 import { firebaseConfig as cfg } from './firebase-config.js';
-import { pack, merge, prepare, raw, starCount, newCode, newGroup, newDevice, readCode } from './link-core.js?v=1';
+import { pack, merge, prepare, raw, starCount, newCode, newGroup, newDevice, readCode } from './link-core.js?v=2';
 
 const KEY = 'wobble-link', OPEN = 'wobble-link-open', NAME = 'sudoku-player-name', FLAG = 'sudoku-flag';
 const local = ['localhost', '127.0.0.1'].includes(location.hostname), emulator = local && new URLSearchParams(location.search).has('emulator');
@@ -40,7 +40,7 @@ async function zip(o) {
 }
 async function unzip(z) { return JSON.parse(new TextDecoder().decode(await flow(Uint8Array.from(atob(z), c => c.charCodeAt(0)), new DecompressionStream('gzip')))); }
 async function connect() {
-  if (typeof GAME !== 'undefined') return (await import('./games-online.js?v=5')).connect();
+  if (!location.pathname.endsWith('/sudoku.html')) return (await import('./games-online.js?v=5')).connect();
   if (!window.SudokuOnline) await new Promise(done => addEventListener('sudoku-online-ready', done, { once: true }));
   return window.SudokuOnline.connection();
 }
@@ -100,6 +100,13 @@ async function showCode() {
   await S.fs.setDoc(S.fs.doc(S.db, 'pair', code), { uid: S.uid, g: state().g, at: S.fs.serverTimestamp() });
   return code;
 }
+// The name of the group of this device, made if needed, with its results already there (move.js)
+export async function offer() {
+  if (!possible || !await isOpen()) return null;
+  if (!state()) { prepare(localStorage); keep({ g: newGroup(), d: newDevice(), added: {}, n: 0 }); }
+  await sync();
+  return state().g;
+}
 async function lookUp(code) {
   const S = await connect();
   let doc;
@@ -110,7 +117,7 @@ async function lookUp(code) {
   const all = await devices(S, g);
   return all.length ? { g, name: all.map(x => x.n).find(Boolean) || '', stars: Math.max(...all.map(x => starCount(x.k))) } : null;
 }
-async function join(g) {
+export async function join(g) {
   const before = read(KEY), past = JSON.parse(read(KEY + '-past') || 'null');
   if (running) await running.catch(() => {});
   prepare(localStorage);
@@ -192,6 +199,7 @@ async function isOpen() {      // do the Firestore rules know this yet? One tiny
 async function start() {
   if (!possible || !await isOpen()) return;
   modal = $('nick-modal'); form = $('nick-form');
+  if (!form) return;                                                       // the page of all the games
   document.head.append(el('style', { textContent: CSS }));
   card = el('div', { id: 'link-card', className: 'modal-card', hidden: true });
   card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'link-title');

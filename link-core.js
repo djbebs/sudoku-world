@@ -134,6 +134,17 @@ export function merge(store, packs, added = {}) {
   return { added: sums, writes };
 }
 
+// The totals of a store, in the shape of `added`: all of them counted as coming from elsewhere (move.js)
+export function totals(store) {
+  const all = pack(store), out = {};
+  for (const [k, v] of Object.entries(all)) {
+    const { kind } = rule(k);
+    if (kind === 'count') out[k] = v;
+    else if (kind === 'stats') out[k] = Object.fromEntries(Object.entries(v).map(([l, x]) => [l, Object.fromEntries(Object.entries(x).filter(([f]) => SUMS.includes(f)))]));
+  }
+  return out;
+}
+
 // ── codes ──
 export const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';               // no I, L, O, 0, 1
 const random = n => { const out = []; while (out.length < n) for (const b of crypto.getRandomValues(new Uint8Array(2 * n))) if (b < 248 && out.length < n) out.push(LETTERS[b % 31]); return out.join(''); };

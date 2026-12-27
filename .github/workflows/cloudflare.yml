@@ -1,0 +1,38 @@
+name: play.wobble-lab.com
+# Publishes the games and their two small jobs (cloudflare/worker.mjs) at each change, once the owner has added the secrets
+# CLOUDFLARE_API_TOKEN (template "Edit Cloudflare Workers") and OWNER_EMAIL.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare
+jobs:
+  publish:
+    if: github.repository == 'djbebs/sudoku-world'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - id: ready
+        run: '[ -n "$CLOUDFLARE_API_TOKEN" ] && echo "go=1" >> "$GITHUB_OUTPUT" || echo "The secret CLOUDFLARE_API_TOKEN is not there yet: nothing to do."'
+      - if: steps.ready.outputs.go
+        uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - if: steps.ready.outputs.go
+        uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - if: steps.ready.outputs.go
+        run: node scripts/site.mjs
+      - if: steps.ready.outputs.go
+        run: npx --yes wrangler@4.177.0 deploy -c cloudflare/wrangler.jsonc
+      - if: steps.ready.outputs.go
+        env:
+          PUSH_KEY: ${{ secrets.PUSH_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+        run: |
+          node -e 'const o={};for(const k of["PUSH_KEY","OWNER_EMAIL"])if(process.env[k])o[k]=process.env[k].trim();process.stdout.write(JSON.stringify(o))' | npx --yes wrangler@4.177.0 secret bulk -c cloudflare/wrangler.jsonc

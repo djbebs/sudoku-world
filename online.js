@@ -322,7 +322,7 @@ async function saveAddress(ask) {
   const S = await ensureReady(), lang = document.documentElement.lang, name = getNickname(), mark = [S.uid, lang, name, sub.endpoint].join('|');
   if (ask) localStorage.setItem(LS_PUSH + '-when', Date.now());        // the moment the bell was switched on: welcome message, and nothing older
   if (!ask && localStorage.getItem(LS_PUSH) === mark) return;       // nothing new
-  const k = sub.toJSON().keys, box = await seal({ u: S.uid, e: sub.endpoint, p: k.p256dh, a: k.auth, l: lang, n: name, w: +localStorage.getItem(LS_PUSH + '-when') || undefined, z: Intl.DateTimeFormat().resolvedOptions().timeZone });
+  const k = sub.toJSON().keys, box = await seal({ u: S.uid, e: sub.endpoint, p: k.p256dh, a: k.auth, l: lang, n: name, w: +localStorage.getItem(LS_PUSH + '-when') || undefined, r: localStorage.getItem('wobble-old-bell') || undefined, z: Intl.DateTimeFormat().resolvedOptions().timeZone });
   await withTimeout(S.fs.setDoc(S.fs.doc(S.db, 'push', S.uid), { box, at: S.fs.serverTimestamp() }), WRITE_TIMEOUT_MS);
   localStorage.setItem(LS_PUSH, mark);
 }

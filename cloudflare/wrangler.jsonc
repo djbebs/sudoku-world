@@ -1,0 +1,21 @@
+{
+	// See worker.mjs. A Worker of its own: the Wobble Lab site (wobble-lab-site) is not touched.
+	"name": "wobble-games",
+	"main": "worker.mjs",
+	"compatibility_date": "2026-09-15",
+	"compatibility_flags": ["nodejs_compat"],
+	"workers_dev": false,
+	"routes": [{ "pattern": "play.wobble-lab.com", "custom_domain": true }],
+	"assets": { "directory": "../dist", "binding": "ASSETS", "html_handling": "none", "not_found_handling": "none" },
+	"triggers": { "crons": ["* * * * *"] },
+	"durable_objects": { "bindings": [{ "name": "MEMORY", "class_name": "Memory" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Memory"] }],
+	"send_email": [{ "name": "EMAIL" }],
+	"vars": {
+		"SITE": "https://play.wobble-lab.com/",
+		"SENDER": "games@wobble-lab.com",
+		"ZONE": "Europe/Zurich",
+		"MOVE": "off",               // "on": every player of the old address is offered the new one (move.js)
+		"OWNER_NAMES": "Bertrand"    // no email when these nicknames play
+	}
+}

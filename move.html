@@ -1,0 +1,6 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="origin">
+<title>Wobble Brain Games</title><link rel="icon" href="assets/icon-wobble-192.png" sizes="192x192">
+<style>html{background:#0d0d1a;color:#fff;font:600 18px/1.4 system-ui}body{min-height:100vh;min-height:100dvh;margin:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center}img{border-radius:23%;animation:b 1.1s ease-in-out infinite}@keyframes b{50%{transform:scale(1.07,.93)}}#box{display:grid;gap:12px;max-width:340px}p{margin:0 0 6px}button{min-height:48px;padding:0 22px;border:0;border-radius:13px;background:linear-gradient(135deg,#7700ff,#ff00aa);color:#fff;font:800 16px system-ui}button+button{background:rgba(255,255,255,.12)}@media(prefers-reduced-motion:reduce){img{animation:none}}</style></head>
+<body><img src="assets/icon-wobble-192.png" alt="" width="130" height="130"><div id="box" role="status">⭐</div>
+<script type="module">import { receive } from './move.js?v=1'; receive(document.getElementById('box'));</script></body></html>

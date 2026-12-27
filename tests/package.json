@@ -8,6 +8,7 @@
     "test:core": "node --test core.test.mjs",
     "test:push": "node --test push.test.mjs",
     "test:link": "node --test link.test.mjs",
+    "test:visits": "node --test visits.test.mjs",
     "test:rules": "firebase emulators:exec --config ../firebase.json --only firestore --project demo-sudoku \"node --test rules.test.mjs\"",
     "test:e2e": "firebase emulators:exec --config ../firebase.json --only auth,firestore --project demo-sudoku \"node e2e.mjs\"",
     "test:share": "node --test share.test.mjs",
