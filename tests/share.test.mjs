@@ -116,7 +116,7 @@ test('the existing addresses still work: index.html keeps its redirect to the ga
 
 test('the game builds the Facebook / WhatsApp links from the public share pages and its own (EN / FR / PL) texts', () => {
   const g = read('sudoku.html');
-  assert.ok(g.includes("en: 'https://djbebs.github.io/sudoku-world/en/'") && g.includes("fr: 'https://djbebs.github.io/sudoku-world/fr/'") && g.includes("pl: 'https://djbebs.github.io/sudoku-world/pl/'"));
+  assert.ok(g.includes("en: 'https://play.wobble-lab.com/en/'") && g.includes("fr: 'https://play.wobble-lab.com/fr/'") && g.includes("pl: 'https://play.wobble-lab.com/pl/'"));
   assert.ok(g.includes("'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url)"), 'Facebook: public link-share URL');
   assert.ok(g.includes("'https://api.whatsapp.com/send?text=' + encodeURIComponent('🧩 ' + text + '\\n\\n' + url)"), 'WhatsApp: official send link (wa.me would turn the emoji into �)');
   // Messenger: the app's own share link on a phone, messenger.com on a computer — never Facebook's "Send dialog", which needs an app id

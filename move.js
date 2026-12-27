@@ -23,18 +23,23 @@ const NB = '\u00a0', TEXT = {
     again: 'One step left: install the new icon. Your results are already there.', open: 'Install the new icon', gone: 'The new icon is on your phone. You can delete this one: hold it down, and choose “Remove”.', see: 'Open the new address', off: 'No connection. Try again in a moment.',
     hi: n => n ? `Welcome home, ${n}!` : 'Welcome home!', all: s => s ? `Everything is here: ⭐ ${s}` : 'Everything is here.', install: 'Install the new icon', bell: '🔔 Keep my notifications', belled: '🔔 Notifications on ✓', nobell: 'Notifications are blocked in the phone settings.',
     del: 'Then delete the old icon: hold it down, and choose “Remove”.', done: 'All done! You can delete the old icon now: hold it down, and choose “Remove”.', book: 'If you had a bookmark, replace it with this page.', ok: 'OK',
+    menu: ([a, b]) => ['To get the new icon:', '1. Tap ⋮ at the top right.', `2. If you see “${a}”, tap it, then ⋮ again.`, `3. Tap “${b}”, then “Install”.`],
     ask: (n, s) => `Bring the results of ${n || 'your old address'} (${s} ⭐) here?`, yes: 'Yes, bring them', no: 'No', bad: 'This link is incomplete. Please open the game from your old icon again.' },
   fr: { title: 'On a déménagé' + NB + '!', body: 'Vos étoiles, vos records et vos scores vous suivent. Rien n’est effacé.', go: phone ? 'Mettre à jour mon raccourci' : 'Aller à la nouvelle adresse', later: 'Plus tard', work: 'Je prépare vos résultats…',
     again: 'Il reste une étape' + NB + ': installer la nouvelle icône. Vos résultats y sont déjà.', open: 'Installer la nouvelle icône', gone: `La nouvelle icône est sur votre téléphone. Vous pouvez supprimer celle-ci${NB}: appuyez longtemps dessus, et choisissez «${NB}Supprimer${NB}».`, see: 'Ouvrir la nouvelle adresse', off: 'Pas de connexion. Réessayez dans un instant.',
     hi: n => n ? `Bienvenue, ${n}${NB}!` : `Bienvenue${NB}!`, all: s => s ? `Tout est là${NB}: ⭐ ${s}` : 'Tout est là.', install: 'Installer la nouvelle icône', bell: '🔔 Garder mes notifications', belled: '🔔 Notifications activées ✓', nobell: 'Les notifications sont bloquées dans les réglages du téléphone.',
     del: `Puis supprimez l’ancienne icône${NB}: appuyez longtemps dessus, et choisissez «${NB}Supprimer${NB}».`, done: `C’est fini${NB}! Vous pouvez supprimer l’ancienne icône${NB}: appuyez longtemps dessus, et choisissez «${NB}Supprimer${NB}».`, book: 'Si vous aviez un favori, remplacez-le par cette page.', ok: 'OK',
+    menu: ([a, b]) => [`Pour avoir la nouvelle icône${NB}:`, '1. Touchez ⋮ en haut à droite.', `2. Si vous voyez «${NB}${a}${NB}», touchez-le, puis de nouveau ⋮.`, `3. Touchez «${NB}${b}${NB}», puis «${NB}Installer${NB}».`],
     ask: (n, s) => `Apporter ici les résultats de ${n || 'votre ancienne adresse'} (${s} ⭐)${NB}?`, yes: 'Oui, apporter', no: 'Non', bad: 'Ce lien est incomplet. Ouvrez de nouveau le jeu avec votre ancienne icône.' },
   pl: { title: 'Mamy nowy adres!', body: 'Twoje gwiazdki, rekordy i wyniki idą z Tobą. Nic nie zostanie usunięte.', go: phone ? 'Zaktualizuj mój skrót' : 'Przejdź na nowy adres', later: 'Później', work: 'Pakuję Twoje wyniki…',
     again: 'Został jeden krok: zainstaluj nową ikonę. Twoje wyniki już tam są.', open: 'Zainstaluj nową ikonę', gone: 'Nowa ikona jest już na telefonie. Możesz usunąć tę: przytrzymaj ją i wybierz „Usuń”.', see: 'Otwórz nowy adres', off: 'Brak połączenia. Spróbuj za chwilę.',
     hi: n => n ? `Witaj, ${n}!` : 'Witaj!', all: s => s ? `Wszystko jest na miejscu: ⭐ ${s}` : 'Wszystko jest na miejscu.', install: 'Zainstaluj nową ikonę', bell: '🔔 Zachowaj powiadomienia', belled: '🔔 Powiadomienia włączone ✓', nobell: 'Powiadomienia są zablokowane w ustawieniach telefonu.',
     del: 'Potem usuń starą ikonę: przytrzymaj ją i wybierz „Usuń”.', done: 'Gotowe! Możesz usunąć starą ikonę: przytrzymaj ją i wybierz „Usuń”.', book: 'Jeśli strona była w zakładkach, zapisz tę nową.', ok: 'OK',
+    menu: ([a, b]) => ['Aby mieć nową ikonę:', '1. Dotknij ⋮ w prawym górnym rogu.', `2. Jeśli widzisz „${a}”, dotknij, a potem znowu ⋮.`, `3. Dotknij „${b}”, potem „Zainstaluj”.`],
     ask: (n, s) => `Przenieść tu wyniki: ${n || 'stary adres'} (${s} ⭐)?`, yes: 'Tak, przenieś', no: 'Nie', bad: 'Ten link jest niepełny. Otwórz grę jeszcze raz ze starej ikony.' },
 };
+// the words of Chrome's own menu, in the language of the phone (not of the game)
+const MENU = { en: ['Open in Chrome', 'Add to Home screen'], fr: ['Ouvrir dans Chrome', 'Ajouter à l’écran d’accueil'], pl: ['Otwórz w Chrome', 'Dodaj do ekranu głównego'] };
 const t = k => (TEXT[read('sudoku-lang')] || TEXT[(navigator.language || '').slice(0, 2)] || TEXT.en)[k];
 
 // ── the parcel ──
@@ -144,12 +149,19 @@ function leaveTo(url) {
 }
 // the card of the old address; also behind its small "add the icon" button
 export function offer() {
-  const moved = read(MOVED), there = read(THERE), go = async e => {
-    const b = e.currentTarget; b.disabled = true; b.textContent = t('work'); b.style.opacity = .6;
-    try { const z = await parcel(); write(MOVED, String(Date.now())); leaveTo(NEW + 'move.html' + (local ? '?move=&emulator=1' : '') + '#to=' + pageName() + '&z=' + z); }
+  // packed before the tap: Android opens Chrome only in the instant that follows a tap
+  const moved = read(MOVED), there = read(THERE);
+  let ready = null, packing = null;
+  const pack1 = () => packing ||= parcel().then(z => { ready = z; }).finally(() => { packing = null; });
+  const go = async e => {
+    const b = e.currentTarget, label = b.textContent;
+    try {
+      if (!ready) { b.disabled = true; b.textContent = t('work'); b.style.opacity = .6; await pack1(); b.disabled = false; b.style.opacity = 1; b.textContent = label; if (navigator.userActivation && !navigator.userActivation.isActive) return; }
+      const z = ready; write(MOVED, String(Date.now())); leaveTo(NEW + 'move.html' + (local ? '?move=&emulator=1' : '') + '#to=' + pageName() + '&z=' + z); }
     catch (err) { console.warn('[move]', err); b.disabled = false; b.style.opacity = 1; b.textContent = t('go'); if (card) card.children[1].textContent = t('off'); }
   };
   draw(t('title'), [there ? t('gone') : moved && phone ? t('again') : t('body'), NEW.replace(/^https?:\/\/|\/$/g, '')], [[there ? t('see') : moved && phone ? t('open') : t('go'), go], [t('later'), () => { write(LATER, String(Date.now())); close(); }, true]]);
+  pack1().catch(() => { /* again at the tap */ });
 }
 async function bell(b) {
   b.disabled = true;
@@ -167,7 +179,12 @@ function welcome(w) {
   if (canBell && !window.SudokuOnline && !location.pathname.endsWith('/sudoku.html')) import('./online.js?v=4').catch(() => {});      // ready before the tap: the browser asks only just after one
   const ring = canBell && [t('bell'), e => bell(e.currentTarget), true];
   if (standalone) draw(t('hi')(w.name), [t('done')], [ring, [t('ok'), end]]);                                                          // opened from the new icon
-  else if (phone) draw(t('hi')(w.name), [t('all')(w.stars), t('del')], [[t('install'), () => { close(); window.WobbleInstall?.(); }], ring, [t('later'), close, true]]);
+  else if (phone && (ios || window.WobbleCanInstall?.())) draw(t('hi')(w.name), [t('all')(w.stars), t('del')], [[t('install'), () => { close(); window.WobbleInstall?.(); }], ring, [t('later'), close, true]]);
+  else if (phone) {
+    // No direct button here (a small window opened from the old icon) or not yet: the menu of the browser always works. The button comes by itself.
+    draw(t('hi')(w.name), [t('all')(w.stars), ...t('menu')(MENU[(navigator.language || '').slice(0, 2)] || MENU.en)], [ring, [t('later'), close, true]]);
+    addEventListener('wobble-can-install', () => { if (card) welcome(w); }, { once: true });
+  }
   else draw(t('hi')(w.name), [t('all')(w.stars), t('book')], [ring, [t('ok'), end]]);
   // iPhone: the icon opens in a memory of its own, empty. The address saved in the icon carries the name of the link, which fills it again
   const s = parse(read('wobble-link'));

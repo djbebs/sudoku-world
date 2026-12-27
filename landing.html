@@ -7,7 +7,7 @@
 <link rel="icon" href="assets/icon-wobble-32.png" sizes="32x32">
 <link rel="icon" href="assets/icon-wobble-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/icon-wobble-192.png">
-<script src="install.js?v=15" data-name="Wobble Brain Games" data-icon="assets/icon-wobble-512.png" data-hub></script>
+<script src="install.js?v=16" data-name="Wobble Brain Games" data-icon="assets/icon-wobble-512.png" data-hub></script>
 <link rel="canonical" href="https://djbebs.github.io/sudoku-world/landing.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Wobble Brain Games"><meta property="og:title" content="Wobble Brain Games">
 <meta property="og:description" content="Sudoku, 2048, Minesweeper, Spectrum Flux, Tic-Tac-Toe and Piano. Free, no ads."><meta property="og:url" content="https://djbebs.github.io/sudoku-world/landing.html">
@@ -271,7 +271,7 @@ setLang(lang);
 // Share: the phone's own list of apps; on a computer without one, the text and the link are copied
 let turn=Math.random()*2|0;const SHARE={en:['Copied! Paste it in a message.','Come and lose, it’s free.','The rematch is free too.'],fr:['Copié ! Collez-le dans un message.','Viens perdre, c’est gratuit.','La revanche est gratuite aussi.'],pl:['Skopiowano! Wklej w wiadomości.','Chodź przegrać, to nic nie kosztuje.','Rewanż też jest za darmo.']};
 $('#share').addEventListener('click',async()=>{
- const said=SHARE[lang][0],text=SHARE[lang][1+turn++%2],url=new URL('landing.html',location).href.split(/[?#]/)[0];buzz(10);
+ const said=SHARE[lang][0],text=SHARE[lang][1+turn++%2],url='https://play.wobble-lab.com/';buzz(10);
  if(navigator.share){try{await navigator.share({title:'Wobble Brain Games',text,url})}catch(e){if(e.name!=='AbortError')copy()}return}
  copy();
  async function copy(){try{await navigator.clipboard.writeText(text+'\n'+url);$('#said').textContent=said;setTimeout(()=>$('#said').textContent='',2600)}catch{prompt('',url)}}
