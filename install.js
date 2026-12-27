@@ -276,3 +276,11 @@ addEventListener('DOMContentLoaded', async () => {
 
 // ── the new address ── see move.js
 addEventListener('load', () => { if (!inHub && (/^(djbebs\.github\.io|play\.wobble-lab\.com)$/.test(location.hostname) || new URLSearchParams(location.search).has('move'))) import(new URL('move.js?v=5', location)).then(m => m.start()).catch(() => { /* offline */ }); });
+
+// ── visits ── one record each time a page opens, for the owner's dashboard (wobble-lab.com/dashboard, "Games"). Nothing about how one plays.
+// Sent as plain text on purpose: the browser then asks the other site no permission first. The visit number disappears with the tab.
+if (location.hostname === 'play.wobble-lab.com') try {
+  let sid = null;
+  try { sid = sessionStorage.getItem('wobble_sid'); if (!sid) sessionStorage.setItem('wobble_sid', sid = crypto.randomUUID()); } catch (_) { /* storage blocked */ }
+  navigator.sendBeacon('https://wobble-lab.com/event', JSON.stringify({ event: 'Pageview', page: location.pathname === '/' ? '/landing.html' : location.pathname, sid, auto: navigator.webdriver === true || undefined, extra: { referrer: document.referrer || null } }));
+} catch (_) { /* never in the way of a game */ }
