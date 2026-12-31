@@ -111,3 +111,55 @@ body[data-look] :is(#home-play, #share-copy, .modal .ov-btn:not(.ghost)) { backg
 body[data-look] :is(#sb-title, #share-title) { background: none; -webkit-text-fill-color: currentColor; color: var(--text); }
 body[data-look] .sb-row { background: var(--given); color: var(--text); } body[data-look] .sb-row.me { background: var(--twin); box-shadow: inset 0 0 0 2px var(--pick-ring); }
 body[data-look] #ol-foot { background: var(--given); }
+
+/* ── Easy / Medium / Hard ── one selector per look; levels.js moves it (--a, --b: its edges, --x: its middle, --h: how high the blob jumps).
+   Without the script the plain buttons above stay. */
+#diff-btns.lv { --z: 1px; --l1: #13804c; --l2: #a86200; --l3: #c4123a; position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+body.stack #diff-btns.lv { --z: var(--u); }
+.lv-th, .lv-cp, .lv-bb { display: none; position: absolute; pointer-events: none; transition: opacity .2s; }
+.lv.off :is(.lv-th, .lv-cp, .lv-bb) { opacity: 0; }
+#diff-btns.lv .diff-btn { position: relative; z-index: 2; }
+body[data-look] #diff-btns.lv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+body[data-look] #diff-btns.lv .diff-btn, body[data-look] .lv-cp { font-size: 0.86rem; font-weight: 700; }
+body.stack[data-look] #diff-btns.lv .diff-btn, body.stack[data-look] .lv-cp { font-size: calc(15 * var(--u)); }
+body[data-look] #diff-btns.lv .diff-btn, body[data-look] #diff-btns.lv .diff-btn.active { background: none; color: var(--soft); transition: color .2s; }
+
+/* paper: a sharp band, the letters turn white exactly under it. calm: a drop that stretches and catches up */
+body:is([data-look="paper"], [data-look="calm"]) .lv-cp { --p: calc(3 * var(--z)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); place-items: center; z-index: 3; inset: 0; padding: 0 var(--p); font-family: inherit;
+  background: var(--act); color: var(--act-ink); clip-path: inset(var(--p) calc(var(--p) + (100% - 2 * var(--p)) * (2 - var(--b)) / 3) var(--p) calc(var(--p) + (100% - 2 * var(--p)) * var(--a) / 3) round var(--cr)); }
+body[data-look="paper"] #diff-btns.lv { padding: 0; border: 2px solid var(--text); border-radius: 4px; overflow: hidden; }
+body[data-look="paper"] .lv-cp { --p: 0px; --cr: 0px; }
+body[data-look="paper"] #diff-btns.lv .diff-btn { color: var(--text); }
+body[data-look="calm"] #diff-btns.lv { border-radius: 99px; padding: calc(3 * var(--z)); }
+body[data-look="calm"] .lv-cp { --cr: 99px; }
+
+/* clear: one, two or three bars, green, orange, red */
+body[data-look="clear"] #diff-btns.lv { padding: calc(3 * var(--z)); border: 2px solid #000; border-radius: calc(12 * var(--z)); }
+body[data-look="clear"] #diff-btns.lv .diff-btn { display: flex; align-items: center; justify-content: center; gap: calc(7 * var(--z)); }
+body[data-look="clear"] #diff-btns.lv .diff-btn.active { color: #000; }
+body[data-look="clear"] #diff-btns.lv .diff-btn::before { content: ''; flex: none; width: calc(18 * var(--z)); height: calc(16 * var(--z)); --y2: color-mix(in srgb, currentColor 26%, transparent); --y3: var(--y2);
+  background: linear-gradient(currentColor 0 0) 0 100% / 26% 38% no-repeat, linear-gradient(var(--y2) 0 0) 50% 100% / 26% 68% no-repeat, linear-gradient(var(--y3) 0 0) 100% 100% / 26% 100% no-repeat; }
+body[data-look="clear"] #diff-btns.lv .diff-btn:nth-of-type(n+2)::before { --y2: currentColor; }
+body[data-look="clear"] #diff-btns.lv .diff-btn:nth-of-type(3)::before { --y3: currentColor; }
+body[data-look="clear"] #diff-btns.lv .diff-btn.active::before { color: var(--c); }
+body[data-look="clear"] .lv-th { --p: calc(3 * var(--z)); display: block; z-index: 1; top: var(--p); bottom: var(--p); left: calc(var(--p) + (100% - 2 * var(--p)) * var(--a) / 3); width: calc((100% - 2 * var(--p)) * (var(--b) + 1 - var(--a)) / 3);
+  border-radius: calc(8 * var(--z)); background: color-mix(in srgb, var(--c) 17%, #fff); box-shadow: inset 0 0 0 calc(2 * var(--z)) var(--c); }
+
+/* neon: the chosen button widens, its neighbours make room, and the blob jumps on it: happy, serious, sweating */
+body:not([data-look]) .hd-play { margin-top: 15px; }
+body.stack:not([data-look]) .hd-play { margin-top: calc(15 * var(--u)); }
+body:not([data-look]) #diff-btns.lv { flex-grow: 1; gap: calc(4 * var(--z)); padding: 0; background: none; border: 0; border-radius: 0; }
+body:not([data-look]) #diff-btns.lv .diff-btn { display: flex; align-items: center; justify-content: center; flex: 1 1 0; min-width: 0; min-height: 34px; padding: 0 calc(4 * var(--z)); background: rgba(255,255,255,.08); border: 0; border-radius: calc(8 * var(--z)); color: rgba(255,255,255,.72);
+  transition: flex-grow .5s cubic-bezier(.3,1.5,.5,1), border-radius .35s, background-color .25s, color .2s; }
+body.stack:not([data-look]) #diff-btns.lv .diff-btn { min-height: calc(36 * var(--u)); }
+body:not([data-look]) #diff-btns.lv .diff-btn:nth-of-type(1) { border-radius: calc(19 * var(--z)) calc(8 * var(--z)) calc(8 * var(--z)) calc(19 * var(--z)); }
+body:not([data-look]) #diff-btns.lv .diff-btn:nth-of-type(3) { border-radius: calc(8 * var(--z)) calc(19 * var(--z)) calc(19 * var(--z)) calc(8 * var(--z)); }
+body:not([data-look]) #diff-btns.lv .diff-btn.active { flex-grow: 1.45; border-radius: calc(19 * var(--z)); background: linear-gradient(120deg, #7700ff, #ff00aa); color: #fff; }
+body:not([data-look]) #diff-btns.lv .diff-btn::before { content: ''; flex: none; width: 0; height: calc(15 * var(--z)); background: currentColor; transition: width .3s, margin .3s;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.500l3.200 3.200L13 5'/%3E%3C/svg%3E") 0 50% / calc(15 * var(--z)) no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.500l3.200 3.200L13 5'/%3E%3C/svg%3E") 0 50% / calc(15 * var(--z)) no-repeat; }
+body:not([data-look]) #diff-btns.lv .diff-btn.active::before { width: calc(15 * var(--z)); margin-right: calc(5 * var(--z)); }
+body:not([data-look]) .lv-bb { display: block; z-index: 4; width: calc(36 * var(--z)); bottom: calc(100% - 6 * var(--z)); left: calc(50% + (var(--x) - 1) * 29% - 18 * var(--z)); translate: 0 calc(var(--h) * -11 * var(--z)); scale: calc(1 - var(--h) * .14) calc(1 + var(--h) * .2); transform-origin: 50% 100%; }
+.lv-bb svg { display: block; width: 100%; overflow: visible; }
+.lv-bb g { opacity: 0; transition: opacity .15s; } .lv-bb g.on { opacity: 1; }
+.lv-bb g path { fill: none; stroke: #151a4d; stroke-width: 22; stroke-linecap: round; } .lv-bb g .drop { fill: #e8f8ff; stroke: none; }
+@media (prefers-reduced-motion: reduce) { #diff-btns.lv *, #diff-btns.lv *::before { transition: none !important; } }

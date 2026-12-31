@@ -163,6 +163,7 @@
 
 # The looks of the Sudoku and their fonts (SIL Open Font License)
 !/looks.css
+!/levels.js
 !/assets/fonts/
 /assets/fonts/*
 !/assets/fonts/*.woff2
