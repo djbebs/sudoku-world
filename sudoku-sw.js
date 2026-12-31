@@ -1,11 +1,12 @@
 // Only handle the Sudoku shell, never the other games, Firebase or external requests.
 const base = self.registration.scope;
 const prefix = 'sudoku-world:' + base + ':';
-const version = prefix + '30';
+const version = prefix + '31';
 const files = [
   ...['snow', 'love', 'spring', 'easter', 'flowers', 'lake', 'beach', 'swiss', 'harvest', 'halloween', 'night', 'christmas'].map(name => 'assets/seasons/' + name + '.webp'),
   './', 'index.html', 'sudoku.html', 'sudoku.webmanifest',
   'fr/', 'en/', 'pl/', 'online.js', 'online-core.js', 'firebase-config.js', 'slow.js', 'coach.js', 'nick.js',
+  'looks.css?v=1', 'assets/fonts/atkinson-400.woff2', 'assets/fonts/atkinson-700.woff2', 'assets/fonts/atkinson-ext-400.woff2', 'assets/fonts/atkinson-ext-700.woff2', 'assets/fonts/baskerville-400.woff2', 'assets/fonts/baskerville-700.woff2',
   'assets/favicon-32.png', 'assets/favicon-192.png', 'assets/apple-touch-icon.png',
   'assets/sudoku-512.png', 'assets/logo-sudoku.png'
 ].map(path => new URL(path, base).href);

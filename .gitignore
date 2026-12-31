@@ -157,3 +157,9 @@
 !/sudoku-sw.js
 !/assets/sudoku-512.png
 !/tests/sudoku-app.test.mjs
+
+# The looks of the Sudoku and their fonts (SIL Open Font License)
+!/looks.css
+!/assets/fonts/
+/assets/fonts/*
+!/assets/fonts/*.woff2

@@ -1,0 +1,113 @@
+/* The looks of the Sudoku (the neon one is the page itself). body[data-look] is set by the script; "paper" and "clear" stand on
+   the day mode, "calm" on the night mode, so whatever is not restyled here still reads well. Fonts: SIL Open Font License. */
+@font-face { font-family: Baskerville9; src: url(assets/fonts/baskerville-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Baskerville9; src: url(assets/fonts/baskerville-700.woff2) format('woff2'); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: Atkinson9; src: url(assets/fonts/atkinson-400.woff2) format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF,U+2000-206F; }
+@font-face { font-family: Atkinson9; src: url(assets/fonts/atkinson-ext-400.woff2) format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0100-024F; }
+@font-face { font-family: Atkinson9; src: url(assets/fonts/atkinson-700.woff2) format('woff2'); font-weight: 700 900; font-display: swap; unicode-range: U+0000-00FF,U+2000-206F; }
+@font-face { font-family: Atkinson9; src: url(assets/fonts/atkinson-ext-700.woff2) format('woff2'); font-weight: 700 900; font-display: swap; unicode-range: U+0100-024F; }
+
+body[data-look="paper"] {
+  --page:#e9e1cf; --cell:#fbf7ec; --given:#f1ead9; --pad:#fbf7ec; --text:#1f1b16; --soft:#5a5145; --rule:#a89c86; --bold:#1f1b16;
+  --mine:#1b4a9c; --pick:#ffd970; --twin:#fbe9b0; --pick-ring:#8a6100; --act:#1f1b16; --act-ink:#fbf7ec; --go:#8f2a1c; --go-ink:#fff; --heart:#a3261a; --round:3px;
+  --digits:Baskerville9,Georgia,serif; --words:Atkinson9,'Segoe UI',system-ui,sans-serif;
+}
+body[data-look="clear"] {
+  --page:#eef1f5; --cell:#fff; --given:#e9edf2; --pad:#fff; --text:#000; --soft:#2f3742; --rule:#7b8694; --bold:#000;
+  --mine:#0a45b0; --pick:#ffd500; --twin:#cde2ff; --pick-ring:#000; --act:#0a45b0; --act-ink:#fff; --go:#0a45b0; --go-ink:#fff; --heart:#c4001d; --round:8px;
+  --digits:Atkinson9,'Segoe UI',system-ui,sans-serif; --words:Atkinson9,'Segoe UI',system-ui,sans-serif;
+}
+body[data-look="calm"] {
+  --page:#1b2023; --cell:#262d30; --given:#2f373b; --pad:#262d30; --text:#e6dfd0; --soft:#b3b0a4; --rule:#4c575b; --bold:#a7aea6;
+  --mine:#9ad0c2; --pick:#4d6a63; --twin:#38494a; --pick-ring:#9ad0c2; --act:#9ad0c2; --act-ink:#14201d; --go:#d9b77e; --go-ink:#231a0b; --heart:#d99077; --round:10px;
+  --digits:Atkinson9,'Segoe UI',system-ui,sans-serif; --words:Atkinson9,'Segoe UI',system-ui,sans-serif;
+}
+body[data-look] { background: var(--page); color: var(--text); font-family: var(--words);
+  --ink: var(--text); --quiet: var(--soft); --edge: var(--rule); --accent: var(--act); --wash: var(--pad); --sheet: var(--cell); --face: var(--cell); }
+body[data-look="paper"] { --accent: #1b4a9c; }
+body[data-look]::before { display: none; }
+body[data-look] h1 { background: none; -webkit-text-fill-color: currentColor; color: var(--text); font-family: var(--digits); }
+body[data-look="paper"] h1 { letter-spacing: 0; font-size: 1.75rem; }
+
+/* the grid */
+body[data-look] #board { background: var(--cell); box-shadow: none; border-radius: calc(var(--round) + 4px); }
+body[data-look] #board::after { border-color: var(--bold); box-shadow: none; border-radius: var(--round); }
+body[data-look] .sd-cell { border-right-color: var(--rule); border-bottom-color: var(--rule); }
+body[data-look] .sd-cell[data-c="2"], body[data-look] .sd-cell[data-c="5"] { border-right-color: var(--bold); }
+body[data-look] .sd-cell[data-r="2"], body[data-look] .sd-cell[data-r="5"] { border-bottom-color: var(--bold); }
+body[data-look] .sd-cell.given { background: var(--given); }
+body[data-look] .sd-cell.highlight { background: var(--twin); box-shadow: none; }
+body[data-look] .sd-cell.selected { background: var(--pick) !important; box-shadow: inset 0 0 0 3px var(--pick-ring); }
+body[data-look] .sd-cell .cell-num { color: var(--mine) !important; text-shadow: none !important; font-family: var(--digits); font-weight: 700; letter-spacing: 0; }
+body[data-look] .sd-cell.given .cell-num { color: var(--text) !important; }
+body[data-look="calm"] .sd-cell.selected .cell-num, body[data-look="calm"] .sd-cell.highlight .cell-num { color: #fff !important; }
+body[data-look="clear"] .sd-cell .cell-num { font-size: 2.1rem !important; }
+body[data-look="paper"] .sd-cell .cell-num { font-size: 1.6rem; }
+body[data-look] .sd-cell .cell-num .symbol-icon { color: inherit; }
+body[data-look] .note.vis { color: var(--soft); font-family: var(--words); }
+body[data-look="clear"] .note.vis { color: #000; }
+body[data-look] #splat { display: none; }                         /* no colour bursts: one thing moves at a time, the player's own digit */
+body[data-look] #pause-cover, body[data-look] #overlay { background: var(--cell); color: var(--text); }
+body[data-look] #ov-msg, body[data-look] #ov-online { color: var(--soft); }
+
+/* boxes and buttons */
+body[data-look] .sbox, body[data-look] #hearts-wrap, body[data-look] #symbols-open { background: var(--pad); border-color: var(--rule); color: var(--text); border-radius: var(--round); }
+body[data-look] .slabel, body[data-look] #hearts-label { color: var(--soft); font-size: 0.68rem; letter-spacing: 0.02em; text-transform: none; font-weight: 700; }
+body[data-look] .pause-ico { fill: var(--text); }
+body[data-look] .heart { color: var(--heart); filter: none; }
+body[data-look] .heart.lost { color: var(--rule); opacity: .55; }
+body[data-look] #diff-btns, body[data-look] .daily-group { background: var(--pad); border-color: var(--rule); border-radius: calc(var(--round) + 3px); }
+body[data-look] .diff-btn, body[data-look] #diff-btns .diff-btn, body[data-look] .daily-group .diff-btn.daily-btn { color: var(--soft); text-transform: none; letter-spacing: 0; font-size: 0.86rem; font-family: inherit; border-radius: var(--round); }
+body[data-look] #diff-btns .diff-btn.active, body[data-look] .daily-group .diff-btn.daily-btn.active { background: var(--act); color: var(--act-ink); }
+body[data-look] #newbtn, body[data-look] .ov-btn:not(.ghost) { background: var(--go); color: var(--go-ink); border-radius: var(--round); text-transform: none; letter-spacing: 0; font-family: inherit; }
+body[data-look] #newbtn { font-size: 0.86rem; }
+body[data-look] .ov-btn.ghost { background: var(--given); color: var(--text); border-radius: var(--round); }
+body[data-look] .icon-btn { background: var(--pad); border-color: var(--rule); color: var(--text); border-radius: var(--round); }
+body[data-look] .daily-group #home-btn { background: none; }
+body[data-look] .num-btn { background: var(--pad); border-color: var(--rule); color: var(--text); font-family: var(--digits); font-weight: 700; font-size: 1.4rem; border-radius: var(--round); }
+body[data-look="clear"] .num-btn { font-size: 1.75rem; border: 2px solid #000; }
+body[data-look="clear"] .sbox, body[data-look="clear"] #hearts-wrap, body[data-look="clear"] #symbols-open, body[data-look="clear"] .cand-btn, body[data-look="clear"] .icon-btn:not(#home-btn) { border: 2px solid #000; }
+body[data-look] .num-btn:hover { background: var(--twin); border-color: var(--bold); }
+body[data-look] .num-btn.num-selected { background: var(--pick); color: var(--text); border-color: var(--pick-ring); box-shadow: none; }
+body[data-look="calm"] .num-btn.num-selected { color: #fff; }
+body[data-look] .num-btn[data-left]::before, body[data-look] .num-btn.num-selected[data-left]::before { color: var(--soft); font-family: var(--words); font-size: 0.74rem; }
+body[data-look="calm"] .num-btn.num-selected[data-left]::before { color: #fff; }
+body[data-look] .erase-btn { color: var(--heart); }
+body[data-look] .cand-btn, body[data-look] #sound-btn { background: var(--pad); border-color: var(--rule); color: var(--text); border-radius: var(--round); }
+body[data-look] .cand-btn[aria-pressed="true"] { background: var(--act); color: var(--act-ink); border-color: var(--act); box-shadow: none; }
+body[data-look] #header :focus-visible, body[data-look] :is(.num-btn, .cand-btn, #sound-btn):focus-visible { outline-color: var(--mine); }
+body[data-look] :is(#sb-tabs, #sb-levels) .active, body[data-look] .lb-lvl.active, body[data-look] .lang-toggle button.active { background: var(--act); color: var(--act-ink); }
+
+/* choosing a look */
+#looks { margin: auto; width: min(440px, calc(100% - 24px)); padding: 16px; border: 1px solid var(--edge); border-radius: 16px; background: var(--sheet); color: var(--ink); font-family: inherit; }
+#looks::backdrop { background: rgba(0,0,0,.55); }
+#looks h2 { font-size: 1.15rem; margin: 0 0 12px; }
+#looks-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#looks-list button { display: grid; gap: 8px; justify-items: center; padding: 12px 8px; min-height: 44px; border: 2px solid var(--edge); border-radius: 12px; background: none; color: inherit; font: 700 1rem/1.2 system-ui, sans-serif; cursor: pointer; }
+#looks-list button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+#looks-list button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.look-pic { display: grid; grid-template-columns: repeat(3, 34px); border: 2px solid var(--b); border-radius: 4px; overflow: hidden; background: var(--c); }
+.look-pic i { display: grid; place-items: center; height: 34px; font: 700 1.15rem/1 var(--f); color: var(--g); box-shadow: inset 0 0 0 .5px var(--l); }
+.look-pic i.m { color: var(--m); } .look-pic i.p { background: var(--p); }
+.look-pic.paper { --b:#1f1b16; --c:#fbf7ec; --g:#1f1b16; --l:#a89c86; --m:#1b4a9c; --p:#ffd970; --f:Baskerville9,Georgia,serif; }
+.look-pic.clear { --b:#000; --c:#fff; --g:#000; --l:#7b8694; --m:#0a45b0; --p:#ffd500; --f:Atkinson9,sans-serif; } .look-pic.clear i { font-size: 1.6rem; }
+.look-pic.calm { --b:#a7aea6; --c:#262d30; --g:#e6dfd0; --l:#4c575b; --m:#9ad0c2; --p:#4d6a63; --f:Atkinson9,sans-serif; }
+.look-pic.neon { --b:#e8e0ff; --c:#0f0f26; --g:#fff; --l:#ffffff33; --m:#ff00aa; --p:#0a5f45; --f:'Segoe UI',system-ui,sans-serif; } .look-pic.neon i.m:nth-child(8) { color:#0cf; }
+
+/* neon: the violet 9 was too dark on the night grid; calm: digits a little larger, thin light strokes read smaller on dark */
+body:not([data-look], .day) .sd-cell:not(.selected, .highlight) .cell-num[style*="119, 0, 255"] { color: #a970ff !important; }
+body[data-look="calm"] .sd-cell .cell-num { font-size: 1.7rem; }
+
+/* the windows: calendar, rankings, sharing, nickname */
+body[data-look] :is(#home, #scoreboard, #share-card, .modal-card, #about) { background: var(--cell); border-color: var(--rule); color: var(--text); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+body[data-look] .modal { background: rgba(0,0,0,.45); backdrop-filter: none; }
+body[data-look] #home-cal { background: var(--page); border-color: var(--rule); box-shadow: none; }
+body[data-look] #home-weekdays { background: var(--given); color: var(--soft); }
+body[data-look] .home-halo { display: none; }
+body[data-look] :is(.hm-day, #home-month, .home-tag, #home-streak, #sb-sub, #sb-date, #sb-head, .ol-link, #ol-status) { color: var(--text); }
+body[data-look] .hm-day.future { color: var(--rule); }
+body[data-look] .hm-day.today { background: var(--pick); color: var(--text); box-shadow: 0 0 0 2px var(--pick-ring); }
+body[data-look] :is(#home-play, #share-copy, .modal .ov-btn:not(.ghost)) { background: var(--go); color: var(--go-ink); border-radius: var(--round); text-transform: none; }
+body[data-look] :is(#sb-title, #share-title) { background: none; -webkit-text-fill-color: currentColor; color: var(--text); }
+body[data-look] .sb-row { background: var(--given); color: var(--text); } body[data-look] .sb-row.me { background: var(--twin); box-shadow: inset 0 0 0 2px var(--pick-ring); }
+body[data-look] #ol-foot { background: var(--given); }

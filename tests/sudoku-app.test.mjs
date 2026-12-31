@@ -13,6 +13,7 @@ function game({ ua='Android', storage=new Map(), standalone=false } = {}) {
   const {document, Event, HTMLElement, HTMLInputElement} = parseHTML(html);
   const find = selector => document.querySelector(selector);
   const dialog = find('#options');
+  const looks = document.querySelector('#looks'); looks.showModal = () => looks.open = true; looks.close = () => looks.open = false;
   dialog.showModal = () => dialog.open = true;
   dialog.close = () => dialog.open = false;
   dialog.getBoundingClientRect = () => ({});
@@ -114,9 +115,9 @@ test('reload an unfinished random or daily game, preserve preferences, discard c
     const indexes=js('puzzle.flat().flatMap((d,i)=>d?[]:[i])');
     cell(indexes[0]); key(js('solution.flat()')[indexes[0]]);
     cell(indexes[1]); click('#notes-toggle'); key(4);
-    click('#header .theme-toggle'); mode('objects');
+    click('#header .theme-toggle'); click('#looks-list [data-look=calm]'); mode('objects');
     js('timerSecs=127; saveProgress()');
-    const state='JSON.stringify([pack,isDayMode,board,puzzle,notes.flat().map(s=>[...s]),timerSecs,difficulty,dailyMode,notesMode])';
+    const state='JSON.stringify([pack,look,board,puzzle,notes.flat().map(s=>[...s]),timerSecs,difficulty,dailyMode,notesMode])';
     const restored=game({storage});
     assert.equal(restored.js(state),js(state));
     restored.click('#newbtn');
@@ -256,7 +257,7 @@ test('existing histories, best times, daily results and online queue survive upd
   const storage=new Map(entries);
   const {click,mode,js,cell,key:press}=game({storage});
   for(const name of ['objects','letters','seasonal','digits']) mode(name);
-  click('#nick-form [data-lang=en]'); click('#header .theme-toggle');
+  click('#nick-form [data-lang=en]'); click('#header .theme-toggle'); click('#looks-list [data-look=clear]');
   click('[data-diff=medium]'); click('#newbtn');
   const move=js('puzzle.flat().indexOf(0)');
   cell(move); press(js('solution.flat()')[move]);
@@ -371,7 +372,7 @@ test('seasonal mode follows the calendar without resetting cells, marks, scores 
 test('day mode uses the illustrated cutout in every control and generic seasonal titles in all languages', () => {
   const {js,find,mode,click,key,cell,document}=game();
   mode('seasonal');
-  click('#header .theme-toggle');
+  click('#header .theme-toggle'); click('#looks-list [data-look=paper]');
   assert.ok(document.body.classList.contains('day'));
   cell(js('puzzle.flat().indexOf(0)'));
   click('#notes-toggle');
