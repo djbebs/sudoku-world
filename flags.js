@@ -2,11 +2,11 @@
 //
 // The player picks it in "Your nickname" (or from their own line of a ranking). It is kept on the device ('sudoku-flag') and in
 // Firestore flags/{uid} = { c: 'CH', at }, readable by everyone, so it also shows next to the results already in the rankings.
-// Pictures: assets/flags.webp, 20 by 10 (each 60 x 45 with an edge of 2 pixels), made from the free set flag-icons (MIT). Countries: the 195 states in the main table
+// Pictures: assets/flags.webp, 20 by 10 (each 60 x 45 with an edge of 2 pixels), made from the free set flag-icons (MIT). Countries: the European flag, and the 195 states in the main table
 // of Wikipedia's "List of national flags of sovereign states", nothing else. The names come from the browser.
 import { firebaseConfig as cfg } from './firebase-config.js';
 
-const CODES = 'ADAEAFAGALAMAOARATAUAZBABBBDBEBFBGBHBIBJBNBOBRBSBTBWBYBZCACDCFCGCHCICLCMCNCOCRCUCVCYCZDEDJDKDMDODZECEEEGERESETFIFJFMFRGAGBGDGEGHGMGNGQGRGTGWGYHNHRHTHUIDIEILINIQIRISITJMJOJPKEKGKHKIKMKNKPKRKWKZLALBLCLILKLRLSLTLULVLYMAMCMDMEMGMHMKMLMMMNMRMTMUMVMWMXMYMZNANENGNINLNONPNRNZOMPAPEPGPHPKPLPSPTPWPYQARORSRURWSASBSCSDSESGSISKSLSMSNSOSRSSSTSVSYSZTDTGTHTJTLTMTNTOTRTTTVTZUAUGUSUYUZVAVCVEVNVUWSYEZAZMZW'.match(/../g);
+const CODES = 'ADAEAFAGALAMAOARATAUAZBABBBDBEBFBGBHBIBJBNBOBRBSBTBWBYBZCACDCFCGCHCICLCMCNCOCRCUCVCYCZDEDJDKDMDODZECEEEGERESETFIFJFMFRGAGBGDGEGHGMGNGQGRGTGWGYHNHRHTHUIDIEILINIQIRISITJMJOJPKEKGKHKIKMKNKPKRKWKZLALBLCLILKLRLSLTLULVLYMAMCMDMEMGMHMKMLMMMNMRMTMUMVMWMXMYMZNANENGNINLNONPNRNZOMPAPEPGPHPKPLPSPTPWPYQARORSRURWSASBSCSDSESGSISKSLSMSNSOSRSSSTSVSYSZTDTGTHTJTLTMTNTOTRTTTVTZUAUGUSUYUZVAVCVEVNVUWSYEZAZMZWEU'.match(/../g);
 const LS = 'sudoku-flag', SENT = 'sudoku-flag-sent', OPEN = 'wobble-flags-open', CACHE = 'wobble-flags', NAME = 'sudoku-player-name', HOUR = 3600000;
 const local = ['localhost', '127.0.0.1'].includes(location.hostname), emulator = local && new URLSearchParams(location.search).has('emulator');
 const reachable = (!local || emulator) && /^https?:$/.test(location.protocol), robot = navigator.webdriver && !emulator;
@@ -35,7 +35,7 @@ function nameOf(c) {
   try { named[l] ||= new Intl.DisplayNames([l === 'en' ? 'en-GB' : l], { type: 'region' }); return named[l].of(c) || c; } catch { return c; }
 }
 
-const CSS = `.flag{display:inline-block;width:1.35em;aspect-ratio:4/3;margin-right:.45em;vertical-align:-.12em;border-radius:.16em;background:url(${new URL('assets/flags.webp?v=3', import.meta.url).href}) 0 0/2133.333% 1088.889% no-repeat;box-shadow:0 0 0 1px rgba(127,127,150,.45)}
+const CSS = `.flag{display:inline-block;width:1.35em;aspect-ratio:4/3;margin-right:.45em;vertical-align:-.12em;border-radius:.16em;background:url(${new URL('assets/flags.webp?v=4', import.meta.url).href}) 0 0/2133.333% 1088.889% no-repeat;box-shadow:0 0 0 1px rgba(127,127,150,.45)}
 #flag-add{display:inline-grid;place-items:center;width:1.8em;height:1.3em;margin:0 .45em 0 0;padding:0;vertical-align:0;box-sizing:border-box;border:1.5px dashed currentColor;border-radius:.35em;background:none;color:inherit;opacity:.75;font:inherit;font-size:.8em;font-weight:800;line-height:1;cursor:pointer}
 #nick-row{display:flex;gap:10px}#nick-row #nick-input{flex:1;min-width:0}
 #flag-btn{flex:none;width:56px;height:44px;display:grid;place-items:center;padding:0;border:1px solid rgba(127,127,160,.5);border-radius:12px;background:rgba(127,127,160,.16);color:inherit;font-size:22px;cursor:pointer}#flag-add::after{content:'';position:absolute;margin:0;width:44px;height:44px}#flag-btn .flag{margin:0;vertical-align:0}
@@ -132,7 +132,7 @@ function row(c) {
 function fill() {
   const q = flat(find.value.trim()), order = CODES.map(c => [c, nameOf(c)]).sort((a, b) => a[1].localeCompare(b[1], lang())).map(([c]) => c);
   if (q) { list.replaceChildren(...order.filter(c => flat(nameOf(c)).split(/[\s-]+/).some((_, i, w) => w.slice(i).join(' ').startsWith(q)) || flat(nameOf(c)).startsWith(q)).map(row)); return; }
-  const near = [...new Set([mine() || guess, ...(navigator.languages || []).map(l => l.split('-')[1]), 'CH', 'FR', 'PL', 'GB'])].filter(known).slice(0, 6);
+  const near = [...new Set([mine() || guess, ...(navigator.languages || []).map(l => l.split('-')[1]), 'CH', 'FR', 'PL', 'GB', 'EU'])].filter(known).slice(0, 7);
   list.replaceChildren(...(mine() || guess ? [row(null)] : []), ...near.map(row), document.createElement('hr'), ...order.map(row));
   list.scrollTop = 0;
 }
