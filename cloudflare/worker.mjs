@@ -27,6 +27,7 @@ export default {
       const alive = await memory(env).read('alive') || {};
       return Response.json({ ...alive, move: env.MOVE === 'on' }, { headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' } });
     }
+    if (url.pathname === '/country') return Response.json({ c: request.cf?.country || '' }, { headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'private, no-store' } });   // the flag proposed to a new player (flags.js); nothing is kept
     // a folder is its index.html; the home page is the page of all the games. Never a redirection: Chrome refuses one that sudoku-sw.js has kept
     if (url.pathname.endsWith('/') && (request.method === 'GET' || request.method === 'HEAD')) {
       const page = new URL(url); page.pathname += url.pathname === '/' ? 'landing.html' : 'index.html';

@@ -13,6 +13,14 @@ const reachable = (!local || emulator) && /^https?:$/.test(location.protocol), r
 const project = emulator ? 'demo-sudoku' : cfg.projectId, DOCS = `projects/${project}/databases/(default)/documents`, API = `${emulator ? 'http://127.0.0.1:8080' : 'https://firestore.googleapis.com'}/v1/${DOCS}`;
 const $ = id => document.getElementById(id), read = k => { try { return localStorage.getItem(k); } catch { return null; } }, write = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* storage blocked */ } };
 const known = c => typeof c === 'string' && CODES.includes(c), mine = () => { const c = read(LS); return known(c) ? c : null; };
+// A player who has not chosen yet: the country of the connection is proposed in the nickname window, and kept only when the nickname is saved
+const NONE = 'sudoku-flag-none';
+let guess = null;
+async function guessCountry() {
+  if (mine() || read(NONE)) return;
+  const { c } = await (await fetch((location.hostname === 'play.wobble-lab.com' ? '' : 'https://play.wobble-lab.com') + '/country')).json();
+  if (known(c) && !mine() && !read(NONE)) { guess = c; face(); }
+}
 const plain = n => String(n || '').trim().toLowerCase();
 
 const TEXT = {
@@ -112,20 +120,20 @@ function send() {
 // ── choosing: a card behind "Your nickname" ──
 let card, form, btn, list, find;
 const flat = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/[’']/g, ' ');
-function face() { btn.replaceChildren(mine() ? picture(mine()) : '🌍'); btn.title = t('pick'); btn.setAttribute('aria-label', t('pick')); }
+function face() { const c = mine() || guess; btn.replaceChildren(c ? picture(c) : '🌍'); btn.title = t('pick'); btn.setAttribute('aria-label', t('pick')); }
 function row(c) {
   const b = document.createElement('button');
   b.type = 'button';
-  b.setAttribute('aria-pressed', String(c === mine()));
+  b.setAttribute('aria-pressed', String(c === (mine() || guess)));
   b.append(c ? picture(c) : '', c ? nameOf(c) : t('none'));
-  b.onclick = () => { write(LS, c); face(); back(); changed(); send(); };
+  b.onclick = () => { write(LS, c); write(NONE, c ? null : '1'); guess = null; face(); back(); changed(); send(); };
   return b;
 }
 function fill() {
   const q = flat(find.value.trim()), order = CODES.map(c => [c, nameOf(c)]).sort((a, b) => a[1].localeCompare(b[1], lang())).map(([c]) => c);
   if (q) { list.replaceChildren(...order.filter(c => flat(nameOf(c)).split(/[\s-]+/).some((_, i, w) => w.slice(i).join(' ').startsWith(q)) || flat(nameOf(c)).startsWith(q)).map(row)); return; }
-  const near = [...new Set([mine(), ...(navigator.languages || []).map(l => l.split('-')[1]), 'CH', 'FR', 'PL', 'GB'])].filter(known).slice(0, 6);
-  list.replaceChildren(...(mine() ? [row(null)] : []), ...near.map(row), document.createElement('hr'), ...order.map(row));
+  const near = [...new Set([mine() || guess, ...(navigator.languages || []).map(l => l.split('-')[1]), 'CH', 'FR', 'PL', 'GB'])].filter(known).slice(0, 6);
+  list.replaceChildren(...(mine() || guess ? [row(null)] : []), ...near.map(row), document.createElement('hr'), ...order.map(row));
   list.scrollTop = 0;
 }
 function choose() { form.hidden = true; card.hidden = false; card.querySelector('h3').textContent = t('title'); find.value = ''; find.placeholder = t('find'); find.setAttribute('aria-label', t('find')); card.lastChild.textContent = t('back'); fill(); }
@@ -163,7 +171,9 @@ window.WobbleFlags = { tag, learn };
   new MutationObserver(() => { if (modal.hidden) back(); }).observe(modal, { attributes: true, attributeFilter: ['hidden'] });
   new MutationObserver(face).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   addEventListener('wobble-synced', () => { face(); send(); });            // chosen on another device of the player (link.js)
+  addEventListener('wobble-nick', () => { if (guess && !mine()) { write(LS, guess); guess = null; face(); changed(); send(); } });
   addEventListener('online', send);
+  guessCountry().catch(() => { /* offline: no country proposed */ });
   setTimeout(send, 3000);
   changed();
 })().catch(() => { /* offline: the next time the game opens */ });

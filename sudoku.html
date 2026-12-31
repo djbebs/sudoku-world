@@ -879,9 +879,6 @@ body.stack .lb-btn .lb-text { position: absolute; width: 1px; height: 1px; margi
 body.stack .lb-btn > .lb-ico { font-size: calc(22 * var(--u)); }
 body.stack .lb-btn > svg { width: calc(22 * var(--u)); height: calc(22 * var(--u)); }
 body.stack #header .theme-toggle { width: calc(44 * var(--u)); height: calc(44 * var(--u)); font-size: calc(20 * var(--u)); border-radius: calc(11 * var(--u)); }
-body.stack #header .lang-toggle { height: calc(44 * var(--u)); padding: calc(3 * var(--u)); border-radius: calc(11 * var(--u)); }
-body.stack #header .lang-toggle button { min-width: calc(34 * var(--u)); padding: 0 calc(6 * var(--u)); font-size: max(0.72rem, calc(12 * var(--u))); border-radius: calc(8 * var(--u)); }
-body.stack #header .lang-toggle button.is-new::after { top: calc(-7 * var(--u)); padding: calc(1 * var(--u)) calc(4 * var(--u)); border-radius: calc(6 * var(--u)); font-size: max(0.5rem, calc(9 * var(--u))); }
 
 /* row 2 = the three difficulty buttons, filling the width. Row 3 = the daily-challenge group + New Game, under the difficulty buttons:
    they share the line while both fit and New Game drops to a full-width line of its own when they do not (a narrow phone, a long language) */
@@ -897,12 +894,10 @@ body.stack #newbtn { flex: 1 1 auto; margin-left: 0; min-height: calc(36 * var(-
 #add-icon { position: relative; } #add-icon[hidden] { display: none; }
 body.stack .hd-tools { gap: calc(6 * var(--u)); }
 body.stack .lb-btn, body.stack #header .theme-toggle { width: calc(41 * var(--u)); }
-body.stack #header .lang-toggle button { min-width: calc(30 * var(--u)); padding: 0 calc(4 * var(--u)); }
 body.stack h1:not(.long, .two) { font-size: calc(23.5 * var(--u)); }
 /* a narrow phone (below 390px): the three language buttons (EN | FR | PL) get tighter so row 1 keeps its four 44px buttons */
 @media (max-width: 389px) {
   body.stack .lb-btn, body.stack #header .theme-toggle { width: calc(38 * var(--u)); }
-  body.stack #header .lang-toggle button { min-width: calc(25 * var(--u)); padding: 0 calc(2 * var(--u)); }
   body.stack h1:not(.long, .two) { font-size: calc(20 * var(--u)); }
 }
 /* a very narrow phone (320-359px): a slightly smaller logo as well */
@@ -1271,9 +1266,22 @@ body.day #nick-help { color: rgba(44,31,14,0.65); }
 body.day .lb-btn { color: rgba(44,31,14,0.8); }
 body.day .lb-btn:hover { color: #2c1f0e; }
 
+/* The player: flag, nickname and a pencil, which open the nickname window (the languages are there too). A long nickname is cut */
+#me-btn { flex: 0 1 auto; min-width: 0; max-width: 170px; text-transform: none; letter-spacing: 0; font-size: 0.8rem; }
+#me-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.5; }
+#me-btn > svg { width: 13px; height: 13px; opacity: .7; }
+body.stack #me-btn { width: auto; max-width: calc(140 * var(--u)); padding: 0 calc(8 * var(--u)); gap: calc(5 * var(--u)); font-size: calc(13 * var(--u)); }
+body.stack #me-btn > svg { width: calc(13 * var(--u)); height: calc(13 * var(--u)); }
+body.stack .hd-tools:has(#add-icon:not([hidden])) #me-btn { padding: 0 calc(6 * var(--u)); gap: calc(4 * var(--u)); font-size: calc(12 * var(--u)); }
+@media (max-width: 389px) { body.stack #me-btn { padding: 0 calc(6 * var(--u)); gap: calc(4 * var(--u)); font-size: calc(12 * var(--u)); } }
+/* the nickname takes the room that is left, and is cut when there is none */
+#header .hd-id .hd-tools, #header .hd-tools .hd-group:last-child { min-width: 0; flex: 0 1 auto; }
+#header .hd-tools .hd-group:first-child, #header .hd-id > #logo-link, #header .theme-toggle { flex: none; }
+body.side-pad #me-btn { width: auto; max-width: 92px; padding: 0 6px; gap: 4px; font-size: 0.72rem; }
+.nick-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.nick-head .lang-toggle button { min-width: 38px; min-height: 36px; padding: 0 6px; }
+
 /* EN | FR | PL and theme: the same 34px height as the buttons next to them */
-#header .lang-toggle { height: 34px; align-items: stretch; }
-#header .lang-toggle button { padding: 0 10px; }
 #header .theme-toggle { width: 34px; height: 34px; padding: 0; line-height: 1; }
 
 /* a light dimming, no blur: the game stays visible behind the card */
@@ -1512,7 +1520,6 @@ body.tablet:not(.side-pad) .daily-btn,
 body.tablet:not(.side-pad) #newbtn { padding-inline: 8px; min-height: 34px; }
 body.tablet:not(.side-pad) .lb-btn { padding-inline: 7px; }
 body.tablet:not(.side-pad) #share-open:has(+ #add-icon:not([hidden])) .lb-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* room for the phone icon */
-body.tablet:not(.side-pad) #header .lang-toggle button { padding-inline: 8px; }
 
 /* Landscape: a 3 × 3 keypad next to the board frees its full height. */
 body.side-pad #container {
@@ -1523,8 +1530,6 @@ body.side-pad #board-wrap { grid-area: 2 / 1 / 5 / 2; align-self: center; }
 body.side-pad #header { grid-area: 2 / 2; width: auto; margin-bottom: 12px; }
 body.side-pad h1 { font-size: 1.3rem; }
 body.side-pad .hd-tools, body.side-pad .hd-group, body.side-pad .hd-row { gap: 3px; }
-body.side-pad #header .lang-toggle { padding: 2px; }
-body.side-pad #header .lang-toggle button { padding: 0 3px; }
 body.side-pad #header .theme-toggle { width: 30px; padding-inline: 0; }
 body.side-pad .lb-btn { width: 30px; padding: 0; justify-content: center; }
 body.side-pad .lb-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -1610,11 +1615,7 @@ body.tablet:not(.side-pad) .note:nth-child(n+6) .season-art, body.tablet:not(.si
           <button type="button" id="add-icon" class="icon-btn lb-btn" aria-label="Add the icon to your phone" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2.5H8a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V13M10.5 18.5h3M19 3v7M15.5 6.5h7"/></svg></button>
         </div>
         <div class="hd-group">
-          <div class="lang-toggle" role="group" data-i18n-aria="language" aria-label="Language">
-            <button type="button" data-lang="en">EN</button>
-            <button type="button" data-lang="fr">FR</button>
-            <button type="button" data-lang="pl">PL</button>
-          </div>
+          <button type="button" id="me-btn" class="icon-btn lb-btn" aria-haspopup="dialog" data-i18n-title="nickTitle"><span id="me-name"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.500.500a2.100 2.100 0 0 1 0 3L8.500 19 4 20z"/></svg></button>   <!-- the languages are in its window -->
           <button type="button" class="icon-btn theme-toggle" data-i18n-title="theme" data-i18n-aria="theme" title="Toggle theme" aria-label="Toggle theme">☀️</button>
         </div>
       </div>
@@ -1837,7 +1838,10 @@ body.tablet:not(.side-pad) .note:nth-child(n+6) .season-art, body.tablet:not(.si
 
 <div id="nick-modal" class="modal" hidden>
   <form id="nick-form" class="modal-card" role="dialog" aria-modal="true" aria-labelledby="nick-title" autocomplete="off">
-    <h3 id="nick-title" data-i18n="nickTitle">Your nickname</h3>
+    <div class="nick-head">
+      <h3 id="nick-title" data-i18n="nickTitle">Your nickname</h3>
+      <div class="lang-toggle" role="group" data-i18n-aria="language" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="fr">FR</button><button type="button" data-lang="pl">PL</button></div>
+    </div>
     <input id="nick-input" type="text" maxlength="14" autocapitalize="words" enterkeyhint="done" data-i18n-aria="nickTitle">
     <p id="nick-help" data-i18n="nickHelp"></p>
     <div id="nick-same" role="status" hidden>
@@ -3938,6 +3942,7 @@ function applyLang() {
   syncPause();
   updateBest();
   document.querySelectorAll('.lang-toggle button').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  renderMe();
   renderOverlay();
   renderScores(sbHighlight);
   renderOnline();
@@ -4431,6 +4436,13 @@ function openNick() {
   nickModal.hidden = false;
   if (!must || !matchMedia('(pointer: coarse)').matches) input.focus();
 }
+// The button at the top: the flag, the nickname and a pencil
+function renderMe() {
+  const name = knownName(), e = byId('me-name');
+  e.textContent = name || t('nickTitle');
+  byId('me-btn').setAttribute('aria-label', t('nickTitle') + (name ? ': ' + name : ''));
+  if (name && window.WobbleFlags) WobbleFlags.tag(e, name, false);
+}
 function closeNick() {
   if (!knownName()) return;
   nickModal.hidden = true;
@@ -4465,11 +4477,15 @@ function bindNick() {
   byId('nick-change').addEventListener('click', () => { nickSame(''); byId('nick-input').focus(); byId('nick-input').select?.(); });
   byId('nick-input').addEventListener('input', () => { if (!byId('nick-same').hidden) nickSame(''); });
   byId('nick-cancel').addEventListener('click', closeNick);
+  byId('me-btn').addEventListener('click', openNick);
+  for (const e of ['wobble-flags', 'wobble-synced']) addEventListener(e, renderMe);
   nickModal.addEventListener('click', e => { if (e.target === nickModal) closeNick(); });
 }
 async function keepNick(nick) {
   nickModal.hidden = true;
   try { localStorage.setItem('sudoku-player-name', nick); localStorage.setItem('sudoku-nick-asked', '1'); } catch (_) { /* storage blocked */ }
+  renderMe();
+  dispatchEvent(new Event('wobble-nick'));             // flags.js: the flag that was shown is now chosen
   renderOnline();
   const api = onlineApi();
   if (api) { await api.setNickname(nick); renderOnline(); }
@@ -4817,7 +4833,7 @@ setTimeout(bootDone, 300);
 
 <!-- Worldwide leaderboard (optional: the game works without it) — see README.md -->
 <script type="module" src="online.js?v=4"></script>
-<script type="module" src="flags.js?v=3"></script>
+<script type="module" src="flags.js?v=4"></script>
 <script type="module">import { playing } from './live.js?v=2'; playing('sudoku');</script>
 <script type="module" src="link.js?v=5"></script>
 <!-- about:start (written by scripts/about.mjs) -->

@@ -78,7 +78,7 @@ test('four modes change symbols, candidates and keyboard together, with no loss 
   const state = 'JSON.stringify([puzzle,board,notes.flat().map(s=>[...s]),timerSecs,mistakes,bestTimes,selected,dailyDate])';
   const before=js(state);
   for (const lang of ['en','pl','fr']) {
-    click('#header [data-lang='+lang+']');
+    click('#nick-form [data-lang='+lang+']');
     for (const name of ['digits','objects','seasonal','letters']) {
       mode(name);
       assert.equal(js(state),before);
@@ -221,7 +221,7 @@ test('four modes, two helicopters, and translated one-month badges independent o
   const seasonStart=Date.UTC(2026,11,22), seasonEnd=Date.UTC(2027,0,22);
   js('Date.now=()=>'+seasonStart+'; updateFeatureBadges()');
   for(const [lang,label] of [['fr','NOUVEAU'],['en','NEW'],['pl','NOWOŚĆ']]) {
-    click('#header [data-lang='+lang+']');
+    click('#nick-form [data-lang='+lang+']');
     mode('objects');
     assert.equal(tagged().length,5);
     for(const sel of ['#symbols-open','#install-menu','[data-mode=letters]','[data-mode=objects]','[data-mode=seasonal]']) {
@@ -256,7 +256,7 @@ test('existing histories, best times, daily results and online queue survive upd
   const storage=new Map(entries);
   const {click,mode,js,cell,key:press}=game({storage});
   for(const name of ['objects','letters','seasonal','digits']) mode(name);
-  click('#header [data-lang=en]'); click('#header .theme-toggle');
+  click('#nick-form [data-lang=en]'); click('#header .theme-toggle');
   click('[data-diff=medium]'); click('#newbtn');
   const move=js('puzzle.flat().indexOf(0)');
   cell(move); press(js('solution.flat()')[move]);
@@ -384,7 +384,7 @@ test('day mode uses the illustrated cutout in every control and generic seasonal
     ['en',['Summer festival','Harvest','Christmas']],
     ['pl',['Letni festyn','Winobranie','Boże Narodzenie']]
   ]) {
-    click('#header [data-lang='+language+']');
+    click('#nick-form [data-lang='+language+']');
     for(const [i,month] of [7,8,11].entries()) {
       js('refreshSeason(new Date(2027,'+month+',1))');
       assert.equal(js("t('seasonal')"),labels[i]);
@@ -471,7 +471,7 @@ test('pause covers the grid, stops the clock and blocks input; sound choice is r
   assert.equal(storage.get('sudoku-sound'),'off');
   assert.equal(game({storage}).js('soundOn'),false);
 
-  click('#header [data-lang=en]');
+  click('#nick-form [data-lang=en]');
   js('difficulty="medium"; newGame(null,42); timerSecs=402; doWin()');
   js('openShare(ovInfo)');
   assert.match(decodeURIComponent(decodeURIComponent(find('#share-wa').href)),/I solved a Sudoku \(Medium\) in 6:42\. Can you beat me/);

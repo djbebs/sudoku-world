@@ -315,7 +315,7 @@ document.body.insertAdjacentHTML('afterbegin', `
           <button type="button" id="add-icon" class="icon-btn lb-btn" aria-label="Add the icon to your phone" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2.5H8a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V13M10.5 18.5h3M19 3v7M15.5 6.5h7"/></svg></button>
         </div>
         <div class="hd-group">
-          <div class="lang-toggle" role="group" data-i18n-aria="language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="fr">FR</button><button type="button" data-lang="pl">PL</button></div>
+          <button type="button" id="me-btn" class="icon-btn lb-btn" aria-haspopup="dialog" data-i18n-title="nickTitle"><span id="me-name"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.500.500a2.100 2.100 0 0 1 0 3L8.500 19 4 20z"/></svg></button>
           <button type="button" class="icon-btn theme-toggle" data-i18n-title="theme" data-i18n-aria="theme">☀️</button>
         </div>
       </div>
@@ -449,7 +449,10 @@ document.body.insertAdjacentHTML('afterbegin', `
 </div>
 <div id="nick-modal" class="modal" hidden>
   <form id="nick-form" class="modal-card" role="dialog" aria-modal="true" aria-labelledby="nick-title" autocomplete="off">
-    <h3 id="nick-title" data-i18n="nickTitle">Your nickname</h3>
+    <div class="nick-head">
+      <h3 id="nick-title" data-i18n="nickTitle">Your nickname</h3>
+      <div class="lang-toggle" role="group" data-i18n-aria="language" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="fr">FR</button><button type="button" data-lang="pl">PL</button></div>
+    </div>
     <input id="nick-input" type="text" maxlength="14" autocapitalize="words" enterkeyhint="done" data-i18n-aria="nickTitle">
     <p id="nick-help" data-i18n="nickHelp"></p>
     <div id="nick-same" role="status" hidden>
@@ -893,7 +896,7 @@ import('./games-online.js?v=5').then(async m => {
   loadWorld();
 }).catch(() => { /* the ranking of this device is enough */ });
 addEventListener('online', () => { if (online) sendBest(); });
-import('./flags.js?v=3').catch(() => { /* offline: no flags */ });
+import('./flags.js?v=4').catch(() => { /* offline: no flags */ });
 addEventListener('wobble-flags', () => { for (const b in worldLists) window.WobbleFlags.learn(worldLists[b].list); if (!lbModal.hidden) renderScores(); });
 import('./live.js?v=2').then(m => m.playing(GAME.page.replace('.html', ''))).catch(() => { /* offline */ });   // "playing now" on the landing page
 import('./link.js?v=5').catch(() => { /* offline: the results of this device are enough */ });   // the same results on another device
@@ -909,6 +912,12 @@ function openNick() {
   nickSame('');
   nickModal.hidden = false;
   if (!must || !matchMedia('(pointer: coarse)').matches) input.focus();
+}
+function renderMe() {
+  const name = knownName(), e = byId('me-name');
+  e.textContent = name || t('nickTitle');
+  byId('me-btn').setAttribute('aria-label', t('nickTitle') + (name ? ': ' + name : ''));
+  if (name && window.WobbleFlags) WobbleFlags.tag(e, name, false);
 }
 function closeNick() {
   if (!knownName()) return;
@@ -943,11 +952,15 @@ function bindNick() {
   byId('nick-change').addEventListener('click', () => { nickSame(''); byId('nick-input').focus(); byId('nick-input').select?.(); });
   byId('nick-input').addEventListener('input', () => { if (!byId('nick-same').hidden) nickSame(''); });
   byId('nick-cancel').addEventListener('click', closeNick);
+  byId('me-btn').addEventListener('click', openNick);
+  for (const e of ['wobble-flags', 'wobble-synced']) addEventListener(e, renderMe);
   nickModal.addEventListener('click', e => { if (e.target === nickModal) closeNick(); });
 }
 function keepNick(nick) {
   nickModal.hidden = true;
   write('sudoku-player-name', nick);
+  renderMe();
+  dispatchEvent(new Event('wobble-nick'));
   renderNick();
 }
 
@@ -1540,6 +1553,7 @@ function applyLang() {
   ovName.placeholder = t('yourName');
   ovName.setAttribute('aria-label', t('yourName'));
   document.querySelectorAll('.lang-toggle button').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  renderMe();
   syncSound();
   syncPause();
   updateBest();
