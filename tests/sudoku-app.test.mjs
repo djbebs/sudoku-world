@@ -275,12 +275,14 @@ test('existing histories, best times, daily results and online queue survive upd
   for(const [k,value] of entries) if(k!==key) assert.equal(storage.get(k),value,k);
 });
 
-test('an unreadable local history is never overwritten', () => {
+test('an unreadable local history is never overwritten', async () => {
   const key='sudoku-scores-easy';
   const storage=new Map([[key,'[incomplete']]);
   const {js,find,Event}=game({storage});
   js('newGame(null,42); timerSecs=180; doWin(); ovName.value="Test"');
+  js('nickTaken = async () => false');
   find('#ov-form').dispatchEvent(new Event('submit'));
+  await new Promise(done => setImmediate(done));
   assert.equal(storage.get(key),'[incomplete');
   assert.ok(js('pendingScore !== null'));
   assert.ok(find('#ov-online').textContent.includes('conservés'));
@@ -479,27 +481,55 @@ test('pause covers the grid, stops the clock and blocks input; sound choice is r
   assert.match(decodeURIComponent(decodeURIComponent(find('#share-wa').href)),/Come and lose|The rematch is free too/);
 });
 
-test('a new player chooses a nickname first; one who has a nickname is never asked', async () => {
+test('a new player plays at once and is asked for a nickname on the first win; the name at the top opens the window at any time', async () => {
+  const later = () => new Promise(done => setImmediate(done));
   const a = game();
+  assert.equal(a.find('#nick-modal').hidden, true);
+  a.click('#me-btn');
   assert.equal(a.find('#nick-modal').hidden, false);
-  assert.equal(a.find('#nick-cancel').hidden, true);
-  a.js('closeNick()');
-  assert.equal(a.find('#nick-modal').hidden, false);
-  a.js('nickTaken = async n => n === "Marie"');
-  const type = async n => { a.find('#nick-input').value = n; await a.js('submitNick({ preventDefault() {} })'); };
-  await type('  ');
-  assert.equal(a.find('#nick-modal').hidden, false);
-  await type('Marie');
-  assert.equal(a.find('#nick-same').hidden, false);
-  assert.match(a.find('#nick-same p').textContent, /^Marie existe déjà\. C’est toi/);
+  assert.equal(a.find('#nick-cancel').hidden, false);
+  a.click('#nick-cancel');                                              // it can be closed without choosing one
+  assert.equal(a.find('#nick-modal').hidden, true);
   assert.equal(a.storage.get('sudoku-player-name'), undefined);
+  a.js('nickTaken = async n => n === "Marie"');
+  const win = () => a.js('difficulty="easy"; newGame(null,42); timerSecs=402; doWin(); renderOverlay()');
+  const save = async n => { a.find('#ov-name').value = n; a.find('#ov-form').dispatchEvent(new a.Event('submit')); await later(); };
+  const saved = () => JSON.parse(a.storage.get('sudoku-scores-easy') ?? '[]').map(s => s.name);
+  win();
+  assert.ok(a.find('#ov-form').classList.contains('on'));
+  await save('  ');
+  assert.deepEqual(saved(), []);
+  await save('Marie');                                                  // already in a ranking: "Is it you?"
+  assert.equal(a.find('#nick-modal').hidden, false);
+  assert.match(a.find('#nick-same p').textContent, /^Marie existe déjà\. C’est toi/);
+  assert.deepEqual(saved(), []);
   a.find('#nick-change').click();
   assert.equal(a.find('#nick-same').hidden, true);
-  await type('Marie');
+  a.click('#nick-cancel');
+  await save('Marie');
   a.find('#nick-yes').click();
   assert.equal(a.storage.get('sudoku-player-name'), 'Marie');
   assert.equal(a.find('#nick-modal').hidden, true);
-  assert.equal(game({ storage: a.storage }).find('#nick-modal').hidden, true);
+  assert.deepEqual(saved(), ['Marie']);                                 // the waiting win is saved, once
+  win();
+  assert.equal(a.find('#ov-form').classList.contains('on'), false);     // never asked again
+  assert.deepEqual(saved(), ['Marie', 'Marie']);
+  const b = game({ storage: a.storage });
+  assert.equal(b.find('#nick-modal').hidden, true);
+  assert.equal(b.find('#me-name').textContent, 'Marie');
+});
+
+test('a win waiting for a nickname is also saved from the window at the top; a free nickname needs no question', async () => {
+  const later = () => new Promise(done => setImmediate(done));
+  for (const top of [true, false]) {
+    const a = game();
+    a.js('nickTaken = async () => false; difficulty="easy"; newGame(null,42); timerSecs=402; doWin()');
+    if (top) { a.click('#me-btn'); a.find('#nick-input').value = 'Zoe'; await a.js('submitNick({ preventDefault() {} })'); }
+    else { a.find('#ov-name').value = 'Zoe'; a.find('#ov-form').dispatchEvent(new a.Event('submit')); await later(); }
+    assert.equal(a.find('#nick-modal').hidden, true);
+    assert.deepEqual(JSON.parse(a.storage.get('sudoku-scores-easy')).map(s => [s.name, s.time]), [['Zoe', 402]]);
+    assert.equal(a.find('#me-name').textContent, 'Zoe');
+  }
 });
 
 test('the time of each move is kept with the game, erased squares too; an older saved game has none', () => {

@@ -3414,9 +3414,21 @@ function knownName() {
   const n = (localStorage.getItem('sudoku-player-name') || '').trim();
   return LANGS.some(l => I18N[l].anonymous === n) ? '' : n;
 }
-ovForm.addEventListener('submit', e => {
+// The first win of a new player: this is where the nickname is asked. If it is already in a ranking, the nickname window asks "Is it you?"
+ovForm.addEventListener('submit', async e => {
   e.preventDefault();
-  if (pendingScore) saveWin(ovName.value.trim().slice(0, 14));
+  const ps = pendingScore, nick = cleanNick(ovName.value), btn = ovForm.querySelector('button');
+  if (!ps || btn.disabled) return;
+  if (!nick) { ovName.focus(); return; }
+  btn.disabled = true;
+  const taken = await nickTaken(nick);
+  btn.disabled = false;
+  if (pendingScore !== ps) return;                   // saved from the nickname window, or a new game was started meanwhile
+  if (!taken) { keepNick(nick); return; }
+  openNick();
+  byId('nick-input').value = nick;
+  byId('nick-input').blur();
+  nickSame(nick);
 });
 function saveWin(typed) {
   const ps = pendingScore, name = typed || t('anonymous');
@@ -4428,16 +4440,13 @@ document.getElementById('beat-go').addEventListener('click', () => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkBeaten, 800); });
 
 // ── nickname dialog (the other games use the same functions) ──
-// A new player chooses a nickname before the first game: until there is one, the window stays open
+// Never opened by itself: a new player plays first, and is asked on the win screen. The name at the top opens it at any time
 function openNick() {
-  const must = !knownName(), input = byId('nick-input'), save = byId('nick-save');
+  const input = byId('nick-input');
   input.value = knownName();
-  byId('nick-cancel').hidden = must;
-  save.dataset.i18n = must ? 'play' : 'saveNick';
-  save.textContent = t(save.dataset.i18n);
   nickSame('');
   nickModal.hidden = false;
-  if (!must || !matchMedia('(pointer: coarse)').matches) input.focus();
+  input.focus();
 }
 // The button at the top: the flag, the nickname and a pencil
 function renderMe() {
@@ -4446,10 +4455,7 @@ function renderMe() {
   byId('me-btn').setAttribute('aria-label', t('nickTitle') + (name ? ': ' + name : ''));
   if (name && window.WobbleFlags) WobbleFlags.tag(e, name, false);
 }
-function closeNick() {
-  if (!knownName()) return;
-  nickModal.hidden = true;
-}
+function closeNick() { nickModal.hidden = true; }
 function cleanNick(raw) { return Array.from(String(raw).replace(/[<>\u0000-\u001f\u007f]/g, '').trim()).slice(0, 14).join('').trim(); }
 // "Marie already exists. Is it you?" — '' goes back to the nickname
 function nickSame(name) {
@@ -4490,6 +4496,7 @@ async function keepNick(nick) {
   renderMe();
   dispatchEvent(new Event('wobble-nick'));             // flags.js: the flag that was shown is now chosen
   renderOnline();
+  if (won && pendingScore) saveWin(nick);              // a win was waiting for a nickname
   const api = onlineApi();
   if (api) { await api.setNickname(nick); renderOnline(); }
 }
@@ -4781,7 +4788,6 @@ if (!resumeProgress()) {
 }
 updateDailyBtn();
 applyLang();
-if (!knownName()) openNick();
 // Home-screen installation. The card that offers it is install.js, as in the other games; here is the entry of the 123 menu.
 const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

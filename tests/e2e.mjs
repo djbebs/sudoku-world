@@ -163,9 +163,11 @@ await step('both browsers load the game; the online leaderboard activates (tabs 
   for (const p of [A, B]) assert.equal(await p.$eval('#sb-tabs', el => !el.hidden), true);
 });
 
-await step('first launch asks for a nickname; each player picks a different one (remembered locally)', async () => {
+await step('no window at first launch; each player picks a different one (remembered locally)', async () => {
   for (const [p, nick] of [[A, 'Alice'], [B, 'Bob']]) {
-    await p.waitForSelector('#nick-modal:not([hidden])');             // first-launch prompt
+    assert.equal(await p.$eval('#nick-modal', el => el.hidden), true);
+    await p.click('#me-btn');
+    await p.waitForSelector('#nick-modal:not([hidden])');
     await p.$eval('#nick-input', (el, v) => { el.value = v; }, nick);
     await p.click('#nick-form button[type="submit"]');
     await p.waitForSelector('#nick-modal', { hidden: true });
@@ -213,6 +215,7 @@ await step('the list updates by itself when another player submits (no reload)',
   const C = await ctx.newPage();
   await C.goto(BASE, { waitUntil: 'load' });
   await C.waitForFunction(() => window.SudokuOnline && window.SudokuOnline.available);
+  await C.click('#me-btn');
   await C.waitForSelector('#nick-modal:not([hidden])');
   await C.$eval('#nick-input', (el) => { el.value = 'Carol'; });
   await C.click('#nick-form button[type="submit"]');
@@ -354,8 +357,6 @@ await step('Firebase unreachable (SDK blocked while online): clear message, game
   P.on('request', r => (/gstatic\.com/.test(r.url()) ? r.abort() : r.continue()));
   await P.goto(BASE, { waitUntil: 'load' });
   await P.waitForFunction(() => window.SudokuOnline && window.SudokuOnline.available);
-  await P.waitForSelector('#nick-modal:not([hidden])');
-  await P.click('#nick-cancel');
   await enterGame(P);
   await openLb(P);
   await P.waitForFunction(() => /unavailable/i.test(document.getElementById('ol-status').textContent), { timeout: 15000 });
@@ -421,8 +422,6 @@ await step('the 🏆 button is in the first header row, right of the logo, visib
   D.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_INTERNET_DISCONNECTED|offline/i.test(m.text())) problems.push(`[D] console.error: ${m.text()}`); });
   await D.goto(BASE, { waitUntil: 'load' });
   await D.waitForFunction(() => window.SudokuOnline && window.SudokuOnline.available);
-  await D.waitForSelector('#nick-modal:not([hidden])');
-  await D.click('#nick-cancel');
   await enterGame(D);
   const g = await D.evaluate(() => {
     const r = s => document.querySelector(s).getBoundingClientRect();
@@ -663,8 +662,6 @@ await step('phone 390 px: touch scrolling of the 20 scores keeps the popup open;
   M.on('pageerror', e => problems.push(`[M] pageerror: ${e.message}`));
   await M.goto(BASE, { waitUntil: 'load' });
   await M.waitForFunction(() => window.SudokuOnline && window.SudokuOnline.available);
-  await M.waitForSelector('#nick-modal:not([hidden])');
-  await M.tap('#nick-cancel');
   await enterGame(M);
   await openLb(M, 'hard', true);
   await M.tap('#sb-tab-world');
@@ -800,8 +797,6 @@ await step('subtitles fit on 320 / 375 / 390 / 430 / 768 px (EN, FR and PL, both
   await M.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   await M.goto(BASE, { waitUntil: 'load' });
   await M.waitForFunction(() => window.SudokuOnline && window.SudokuOnline.available);
-  await M.waitForSelector('#nick-modal:not([hidden])');
-  await M.tap('#nick-cancel');
   await enterGame(M);
   await openLb(M, 'daily', true);
   const heights = {};
@@ -1079,8 +1074,6 @@ await step('Messenger on a phone: its own link opens the app; when nothing opens
   M.on('pageerror', e => problems.push(`[Mmessenger] pageerror: ${e.message}`));
   await M.goto(BASE, { waitUntil: 'load' });
   await M.waitForFunction(() => window.SudokuOnline && window.SudokuOnline.available);
-  await M.waitForSelector('#nick-modal:not([hidden])');
-  await M.tap('#nick-cancel');
   await enterGame(M);
   for (const lang of ['en', 'pl', 'fr']) {
     await setLang(M, lang, true);
@@ -1209,8 +1202,6 @@ await step('phone 390 px (EN, FR and PL), touch: buttons fit, popup fits, share 
   M.on('pageerror', e => problems.push(`[Mshare] pageerror: ${e.message}`));
   await M.goto(BASE, { waitUntil: 'load' });
   await M.waitForFunction(() => window.SudokuOnline && window.SudokuOnline.available);
-  await M.waitForSelector('#nick-modal:not([hidden])');
-  await M.tap('#nick-cancel');
   await enterGame(M);
   const fits = () => M.evaluate(() => {
     const r = id => document.getElementById(id).getBoundingClientRect(), s = r('share-open'), l = r('lb-open');
