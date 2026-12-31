@@ -39,14 +39,14 @@ export async function visits({ state, mail, owners = [], zone = 'Europe/Zurich',
   const found = await ask(`/sync/${GROUP}:runQuery`, { structuredQuery: { from: [{ collectionId: 'devices' }], where: where('at', 'GREATER_THAN', { timestampValue: new Date(now - 150000).toISOString() }), limit: 200 } }, { Authorization: 'Bearer ' + s.memo.id });
   const today = dayOf(now, zone);
   if (s.day !== today) { s.day = today; s.sent = 0; }
-  const live = found.filter(r => r.document).map(r => ({ uid: r.document.name.split('/').pop().split('_')[0], ...plain(r.document.fields) })).filter(p => NAMES[p.z] && !settings.hidden.has(p.uid));
+  const live = found.filter(r => r.document).map(r => ({ uid: r.document.name.split('/').pop().split('_')[0], ...plain(r.document.fields) })).map(p => { const [z, ...n] = String(p.z).split('|'); return { ...p, z, name: n.join('').replace(/[\r\n<>]/g, '').trim().slice(0, 14) }; }).filter(p => NAMES[p.z] && !settings.hidden.has(p.uid));
   log.playing = live.length;
   let looked = 0;
   for (const p of live) {
     const isNew = !(now - (s.seen[p.uid] || 0) < AWAY);
     if (!isNew) { s.seen[p.uid] = Math.max(s.seen[p.uid], p.at); continue; }
     if (++looked > 4) break;                                               // the others at the next minute: a run is short
-    const name = await nickname(p.uid, p.z, now);
+    const name = p.name || await nickname(p.uid, p.z, now);            // a game opened before the nickname was sent: looked for in the rankings
     if (!own.has(name.toLowerCase())) {
       log.started++;
       const line = `${name || 'Someone'} started playing ${NAMES[p.z]}`;

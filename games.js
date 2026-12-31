@@ -895,7 +895,7 @@ import('./games-online.js?v=5').then(async m => {
 addEventListener('online', () => { if (online) sendBest(); });
 import('./flags.js?v=3').catch(() => { /* offline: no flags */ });
 addEventListener('wobble-flags', () => { for (const b in worldLists) window.WobbleFlags.learn(worldLists[b].list); if (!lbModal.hidden) renderScores(); });
-import('./live.js?v=1').then(m => m.playing(GAME.page.replace('.html', ''))).catch(() => { /* offline */ });   // "playing now" on the landing page
+import('./live.js?v=2').then(m => m.playing(GAME.page.replace('.html', ''))).catch(() => { /* offline */ });   // "playing now" on the landing page
 import('./link.js?v=5').catch(() => { /* offline: the results of this device are enough */ });   // the same results on another device
 
 // ── nickname ──

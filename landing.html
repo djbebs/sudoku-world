@@ -349,7 +349,7 @@ async function leave(){
 let live,looking=false;
 async function look(){
  if(open!==null||document.hidden||looking)return;looking=true;
- try{live??=await import('./live.js?v=1');const c=await live.count();if(c&&open===null){playersNow=c;showNow()}}catch{}   // offline: the last numbers fade at the next look
+ try{live??=await import('./live.js?v=2');const c=await live.count();if(c&&open===null){playersNow=c;showNow()}}catch{}   // offline: the last numbers fade at the next look
  looking=false}
 setTimeout(look,1200);setInterval(look,30000);document.addEventListener('visibilitychange',look);
 const wanted=()=>G.findIndex(g=>'#'+g[0]===location.hash);

@@ -26,6 +26,12 @@ test('one email per visit, none for the owner, again after half an hour away', a
   live = [['lili', 'piano', T + 35 * MIN]]; s = await go(s, T + 35 * MIN, m); assert.equal(m.length, 2);         // 25 minutes later: the same visit
   live = [['lili', 'piano', T + 80 * MIN]]; s = await go(s, T + 80 * MIN, m); assert.equal(m[2], 'Lili started playing Piano');
 });
+test('a new player without any result has a name too', async () => {
+  const m = [];
+  live = [['new1', 'sudoku|Zoé', T], ['new2', '2048|Bertrand', T], ['new3', 'piano|', T]];
+  await go({}, T, m);
+  assert.deepEqual(m, ['Zoé started playing Sudoku', 'Someone started playing Piano']);
+});
 test('an email that fails is tried again; after twenty a day, one summary in the evening', async () => {
   const m = [];
   live = [['lili', 'sudoku', T]];
