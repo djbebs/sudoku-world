@@ -229,8 +229,8 @@ const splashTime = (() => {
 })();
 
 // ── the way back to all the games ──
-// The blue blob of the landing page sits on the name of the game: a tap on the name goes there. During the first visits a small
-// label says so for a few seconds, until the player has used it once.
+// The blue blob of the landing page sits on the name of the game: a tap on the name goes there. A small label says so for a
+// few seconds: during the first visits until the player has used it once, and at the end of a game (at most every five minutes).
 addEventListener('DOMContentLoaded', async () => {
   const link = document.getElementById('logo-link'), word = link?.querySelector('h1');
   if (!word) return;
@@ -257,21 +257,43 @@ addEventListener('DOMContentLoaded', async () => {
   while (document.getElementById('splash')) await wait(200);
   await wait(900);
   hop();
+  let shown = false, last = 0;
+  const say = async ms => {
+    if (shown) return;
+    shown = true; last = Date.now();
+    const tip = document.createElement('span'), lang = document.documentElement.lang;
+    tip.id = 'home-tip';
+    tip.setAttribute('aria-hidden', 'true');
+    tip.textContent = '‹ ' + ({ fr: 'Tous les jeux', pl: 'Wszystkie gry' }[lang] || 'All games');
+    link.append(tip);
+    if (!calm) tip.animate?.([{ transform: 'translateY(-6px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+    await wait(1200); hop();
+    await wait(ms - 1200);
+    const end = calm ? null : tip.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
+    if (end) await end.finished.catch(() => {});
+    tip.remove();
+    shown = false;
+  };
+  const windowOpen = () => document.hidden || document.querySelector('.modal:not([hidden]), dialog[open]');
+  // A game is over: once the result has been read (and the star of a Daily has flown to the calendar), while it is still on screen
+  const result = document.getElementById('overlay');
+  let over = false;
+  if (result) new MutationObserver(async () => {
+    const now = result.classList.contains('on');
+    if (now === over) return;
+    over = now;
+    if (!now || Date.now() - last < 300000) return;
+    await wait(2800);
+    while (over && windowOpen()) await wait(500);
+    if (over) { hop(); say(7000); }
+  }).observe(result, { attributes: true, attributeFilter: ['class'] });
+
   const seen = +read('home-tip') || 0;
   if (read('home-used') || seen >= 4) return;
   while (document.querySelector('.modal:not([hidden])')) await wait(500);   // the nickname first
   write('home-tip', seen + 1);
-  const tip = document.createElement('span'), lang = document.documentElement.lang;
-  tip.id = 'home-tip';
-  tip.setAttribute('aria-hidden', 'true');
-  tip.textContent = '‹ ' + ({ fr: 'Tous les jeux', pl: 'Wszystkie gry' }[lang] || 'All games');
-  link.append(tip);
-  if (!calm) tip.animate?.([{ transform: 'translateY(-6px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.3,1.5,.5,1)' });
-  await wait(1200); hop();
-  await wait(2600);
-  const end = calm ? null : tip.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
-  if (end) await end.finished.catch(() => {});
-  tip.remove();
+  await say(3800);
+  last = 0;                                                                 // the first end of a game shows it again
 });
 
 // ── the new address ── see move.js
