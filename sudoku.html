@@ -323,6 +323,8 @@ h1 {
 .sd-cell.given      { background: rgba(255,255,255,0.04); }
 .sd-cell.selected   { background: rgba(0,230,118,0.50) !important; box-shadow: inset 0 0 0 2px #00e676, 0 0 10px rgba(0,230,118,0.4); z-index: 1; }
 .sd-cell.highlight  { background: rgba(0,230,118,0.28); }
+/* On a green square every symbol is white: the player's blue 8, violet 9 or pink 1 could hardly be read there */
+body:not(.day) .sd-cell:is(.selected, .highlight) .cell-num { color: #fff !important; text-shadow: none !important; }
 
 /* ── CELL NUMBER ── */
 .cell-num {
@@ -1447,6 +1449,7 @@ body.stack #game-bar #hearts-wrap { padding-inline: 1px; }
 .note:nth-child(n+6) { grid-row: 3; grid-column: span 3; }
 #symbols-open .symbol-icon { width: 1.65em; height: 1.65em; }
 body:not(.day) .sd-cell:not(.given) .symbol-icon { color: var(--tone); }
+body:not(.day) .sd-cell:is(.selected, .highlight):not(.given) .cell-num .symbol-icon { color: #fff; }
 body.day .sd-cell:not(.given) .symbol-icon { color: #005c69; }
 .num-btn.num-selected { color: #fff; }
 /* How many of this symbol are still to be placed */
