@@ -22,6 +22,7 @@ async function say(what) {
 // In a game
 export function playing(game) {
   if (!possible || !GAMES.includes(game)) return;
+  import('./diary.js?v=1').then(m => m.keep(game)).catch(() => { /* offline */ });     // the owner's report of the day
   let used = Date.now(), said = 0, on = false;
   for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { used = Date.now(); }, { passive: true, capture: true });
   const look = () => {

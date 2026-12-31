@@ -28,6 +28,7 @@
 !/move.html
 !/flags.js
 !/nick.js
+!/diary.js
 !/slow.js
 !/coach.js
 !/link-core.js
@@ -137,6 +138,7 @@
 /cloudflare/*
 !/cloudflare/worker.mjs
 !/cloudflare/visits.mjs
+!/cloudflare/diary.mjs
 !/cloudflare/wrangler.jsonc
 
 # Tests (never node_modules)
@@ -146,6 +148,7 @@
 !/tests/push.test.mjs
 !/tests/link.test.mjs
 !/tests/coach.test.mjs
+!/tests/diary.test.mjs
 !/tests/visits.test.mjs
 !/tests/rules.test.mjs
 !/tests/share.test.mjs

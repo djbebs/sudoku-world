@@ -20,6 +20,11 @@ const RANK = {
   fr: 'Classement mondial : un pseudo suffit.',
   pl: 'Światowy ranking: wystarczy pseudonim.',
 };
+const NOTED = {
+  en: 'The maker of the games receives a daily report: nicknames, time played and results. It is used for nothing else.',
+  fr: 'L’auteur des jeux reçoit un bilan chaque jour : pseudos, temps de jeu et résultats. Rien d’autre n’en est fait.',
+  pl: 'Autor gier dostaje codzienne podsumowanie: pseudonimy, czas gry i wyniki. Nie służy ono do niczego innego.',
+};
 const TONGUES = { en: 'Available in English, French and Polish.', fr: 'Disponible en français, anglais et polonais.', pl: 'Dostępna po polsku, angielsku i francusku.' };
 
 // [title, description, first sentence, rules, good to know]
@@ -104,7 +109,7 @@ const rootUrl = g => SITE + g + '.html', langUrl = (g, l) => SITE + l + '/' + (g
 const full = title => title + ' · ' + BRAND;
 
 const gameText = (g, l, h = 'h2') => { const [title, , first, rules, good] = GAMES[g].text[l], sub = h === 'h1' ? 'h2' : 'h3';
-  return `<${h}>${esc(title)}</${h}><p>${esc(first)} ${esc(FREE[l])}</p><${sub}>${UI[l].how}</${sub}>${ul(rules)}<${sub}>${UI[l].good}</${sub}>${ul([...good, RANK[l], TONGUES[l]])}`; };
+  return `<${h}>${esc(title)}</${h}><p>${esc(first)} ${esc(FREE[l])}</p><${sub}>${UI[l].how}</${sub}>${ul(rules)}<${sub}>${UI[l].good}</${sub}>${ul([...good, RANK[l], TONGUES[l], NOTED[l]])}`; };
 const list = (l, href) => '<ul>' + ids.map(g => `<li><a href="${href(g)}"><b>${esc(at(g, l))}</b></a>${colon(l)}${esc(GAMES[g].text[l][2])}</li>`).join('') + '</ul>';
 const homeText = l => `<h2>${esc(HOME[l][0])}</h2><p>${esc(HOME[l][2])} ${esc(TONGUES[l].replace('Dostępna', 'Dostępne').replace('Disponible', 'Disponibles'))}</p><h3>${UI[l].games}</h3>${list(l, g => g + '.html')}`;
 

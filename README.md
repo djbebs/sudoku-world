@@ -227,7 +227,7 @@ A human who opens one of these pages is sent straight to the game (`sudoku.html?
 
 **Images.** Two images, because the slogan is part of the picture. They are 1200×630 **JPEG**, not PNG: WhatsApp skips preview images above ~300 KB, and a PNG with glowing gradients is several times heavier (these are ~145 KB). They reuse the real neon Sudoku logo, untouched, next to a discreet 9×9 board drawn like the game's and the slogan in the game's own title gradient. Editable source (kept local, not published): `assets-src/og-share.html?lang=en|fr`, rendered with Chrome at 1200×630. The logo in the popup and on the share pages is `assets/logo-sudoku.png`, the original trimmed and resized to 320×320.
 
-**No ads, no tracking.** No Meta Pixel, no Facebook SDK, no analytics, no ad code, no sign-in: `tests/share.test.mjs` scans every published page for them. The only third-party code is the Firebase SDK that powers the optional worldwide leaderboard.
+**No ads, no third-party tracking.** The owner gets a daily report of who played (see "Report of the day"), which the players can read in "Rules and info". No Meta Pixel, no Facebook SDK, no analytics, no ad code, no sign-in: `tests/share.test.mjs` scans every published page for them. The only third-party code is the Firebase SDK that powers the optional worldwide leaderboard.
 
 **WhatsApp caches previews for a long time, per exact URL.** To see a changed preview, share a URL it has never seen — add a throw-away query parameter, which the site ignores:
 
@@ -278,7 +278,7 @@ Requirements: Node 22+, **Java 11+** (the Firestore emulator), Google Chrome (se
 * **Reset a leaderboard:** delete the documents with that `board` value (console, or a small script with the Admin SDK on your own machine — never ship admin credentials in the site).
 * **Change limits:** edit the constants in `online-core.js` **and** the matching numbers in `firestore.rules` (`minTime`, `cluesOk`, `21600`), then `firebase deploy --only firestore` and re-run the tests.
 * **Firebase SDK version:** bump the `SDK` URL constant at the top of `online.js`, run the tests.
-* **Privacy:** the only data stored is the chosen nickname, an anonymous ID and the scores. There are no emails or tracking cookies from this feature. To honour a deletion request, remove the player's documents in `scores` and `players` (and the user under Authentication → Users).
+* **Privacy:** the only data stored is the chosen nickname, an anonymous ID and the scores. The notes of the report of the day live one day. There are no emails or tracking cookies from this feature. To honour a deletion request, remove the player's documents in `scores` and `players` (and the user under Authentication → Users).
 * **Keep secrets out of the site:** service-account keys and Admin credentials must never be placed in this repository.
 
 ## 2048, Minesweeper, Spectrum Flux and Tic-Tac-Toe
@@ -297,5 +297,6 @@ preview is in the language of the message; a player is sent straight to the game
 ## play.wobble-lab.com
 
 - `scripts/site.mjs` makes `dist/`; `cloudflare/worker.mjs` serves it and runs two jobs: emails "someone started playing" (`visits.mjs`) and notifications "someone beat you" (`scripts/messenger.mjs`).
+- **Report of the day** (`cloudflare/diary.mjs`), one email at 23:59 Zurich time: every player, time really played (page on screen and used in the last 3 minutes), games won, failed and not finished. `diary.js` (loaded by `live.js`) reads the variables of the page and sends notes to `/diary`: nickname, a random number for the browser, seconds, level, time, result. No IP address, no device. The Worker deletes the notes once the email has left; an email that fails is tried again every minute.
 - `.github/workflows/cloudflare.yml` publishes at each change, once the secrets `CLOUDFLARE_API_TOKEN` and `OWNER_EMAIL` exist. State: https://play.wobble-lab.com/alive
 - `move.js`, `move.html`: players of the old address take their results along. `MOVE` in `cloudflare/wrangler.jsonc` opens it to everybody; before that, only a browser that opened the old address once with `?move=try`. Never set a custom domain in GitHub Pages: it would redirect everybody before their results are copied.
