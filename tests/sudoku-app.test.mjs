@@ -31,7 +31,7 @@ function game({ ua='Android', storage=new Map(), standalone=false } = {}) {
     localStorage, matchMedia, document, HTMLInputElement, console, URLSearchParams, URL, Math,
     navigator:{language:'fr', userAgent:ua, standalone}, location:new URL('sudoku.html',base),
     CSS:{supports:()=>true}, getComputedStyle:()=>({paddingTop:'0',paddingBottom:'0',paddingLeft:'0',paddingRight:'0'}), innerWidth:375, innerHeight:812, isSecureContext:true,
-    addEventListener: events.addEventListener.bind(events),
+    addEventListener: events.addEventListener.bind(events), dispatchEvent: events.dispatchEvent.bind(events), Event,
     requestAnimationFrame: fn => fn(), setInterval:()=>1, clearInterval(){}, setTimeout(){}, clearTimeout(){},
   });
   sandbox.window = sandbox;
