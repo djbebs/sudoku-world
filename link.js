@@ -5,7 +5,7 @@
 // The joining itself is in link-core.js: it never erases anything. The game in progress and the settings stay on each device.
 // Firestore: pair/{code} and sync/{group}/devices/{uid}_{device}. The button stays hidden until the Firestore rules know them.
 import { firebaseConfig as cfg } from './firebase-config.js';
-import { pack, merge, prepare, raw, starCount, newCode, newGroup, newDevice, readCode } from './link-core.js?v=2';
+import { pack, merge, prepare, raw, starCount, newCode, newGroup, newDevice, readCode } from './link-core.js?v=3';
 
 const KEY = 'wobble-link', OPEN = 'wobble-link-open', NAME = 'sudoku-player-name', FLAG = 'sudoku-flag';
 const local = ['localhost', '127.0.0.1'].includes(location.hostname), emulator = local && new URLSearchParams(location.search).has('emulator');

@@ -71,7 +71,7 @@ test('tap a cell first, then select from grid or keypad and repeat, erase, switc
 });
 
 test('four modes change symbols, candidates and keyboard together, with no loss of state', () => {
-  const {js, find, click, cell, key, mode, document, Event} = game();
+  const {js, find, click, cell, key, mode, document, Event} = game({ storage: new Map([['sudoku-player-name', 'Lili']]) });
   const i = js('puzzle.flat().indexOf(0)');
   cell(i); click('#notes-toggle'); key(1); key(6);
   js('timerSecs=42; mistakes=1; bestTimes.easy=99');
@@ -477,4 +477,59 @@ test('pause covers the grid, stops the clock and blocks input; sound choice is r
   assert.match(decodeURIComponent(decodeURIComponent(find('#share-wa').href)),/I solved a Sudoku \(Medium\) in 6:42\. Can you beat me/);
   js('window.removeEventListener=()=>{}; closeShare(); openShare()');
   assert.match(decodeURIComponent(decodeURIComponent(find('#share-wa').href)),/Come and lose|The rematch is free too/);
+});
+
+test('a new player chooses a nickname first; one who has a nickname is never asked', async () => {
+  const a = game();
+  assert.equal(a.find('#nick-modal').hidden, false);
+  assert.equal(a.find('#nick-cancel').hidden, true);
+  a.js('closeNick()');
+  assert.equal(a.find('#nick-modal').hidden, false);
+  a.js('nickTaken = async n => n === "Marie"');
+  const type = async n => { a.find('#nick-input').value = n; await a.js('submitNick({ preventDefault() {} })'); };
+  await type('  ');
+  assert.equal(a.find('#nick-modal').hidden, false);
+  await type('Marie');
+  assert.equal(a.find('#nick-same').hidden, false);
+  assert.match(a.find('#nick-same p').textContent, /^Marie existe déjà\. C’est toi/);
+  assert.equal(a.storage.get('sudoku-player-name'), undefined);
+  a.find('#nick-change').click();
+  assert.equal(a.find('#nick-same').hidden, true);
+  await type('Marie');
+  a.find('#nick-yes').click();
+  assert.equal(a.storage.get('sudoku-player-name'), 'Marie');
+  assert.equal(a.find('#nick-modal').hidden, true);
+  assert.equal(game({ storage: a.storage }).find('#nick-modal').hidden, true);
+});
+
+test('the time of each move is kept with the game, erased squares too; an older saved game has none', () => {
+  const storage = new Map([['sudoku-player-name', 'Lili']]), a = game({ storage });
+  a.js('newGame(null, 42)');
+  const holes = a.js('puzzle.flat()').flatMap((v, i) => v ? [] : [i]), answer = a.js('solution.flat()');
+  const put = (i, secs) => { a.js(`timerSecs += ${secs}; selectedNum = null; selected = { r: ${Math.floor(i / 9)}, c: ${i % 9} }; onNumInput(${answer[i]})`); };
+  put(holes[0], 0); put(holes[1], 7);
+  a.js('onNumInput(0)');
+  put(holes[2], 30);
+  const log = [[holes[0], answer[holes[0]], 0], [holes[1], answer[holes[1]], 7], [holes[1], 0, 0], [holes[2], answer[holes[2]], 30]];
+  assert.deepEqual(JSON.parse(a.js('JSON.stringify(moveLog)')), log);
+  const again = game({ storage });
+  assert.deepEqual(JSON.parse(again.js('JSON.stringify(moveLog)')), log);
+  assert.equal(again.js('thinking()'), 0);
+  const saved = JSON.parse(storage.get('sudoku-progress-v1'));
+  delete saved.moves;
+  storage.set('sudoku-progress-v1', JSON.stringify(saved));
+  const old = game({ storage });
+  assert.equal(old.js('moveLog'), null);
+  assert.equal(old.js('board.flat().filter(Boolean).length'), 2);
+});
+
+test('a Daily whose answers were seen saves nothing: no star, no score, no statistics, and older results stay', () => {
+  const storage = new Map([['sudoku-player-name', 'Lili'], ['sudoku-best-easy', '100']]), a = game({ storage });
+  a.js('startDailyChallenge()');
+  storage.set(`sudoku-daily-${a.js('dailyDate')}-seen`, '1');
+  const before = [...storage].filter(([k]) => k !== 'sudoku-progress-v1');
+  a.js('timerSecs = 300; won = false; doWin()');
+  assert.deepEqual([...storage].filter(([k]) => k !== 'sudoku-progress-v1'), before);
+  assert.equal(a.js('ovInfo.trained'), true);
+  assert.equal(game({ storage }).js('dailyMode'), false);
 });

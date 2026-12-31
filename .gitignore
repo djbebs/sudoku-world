@@ -27,6 +27,9 @@
 !/move.js
 !/move.html
 !/flags.js
+!/nick.js
+!/slow.js
+!/coach.js
 !/link-core.js
 !/games.css
 !/install.js
@@ -142,6 +145,7 @@
 !/tests/core.test.mjs
 !/tests/push.test.mjs
 !/tests/link.test.mjs
+!/tests/coach.test.mjs
 !/tests/visits.test.mjs
 !/tests/rules.test.mjs
 !/tests/share.test.mjs

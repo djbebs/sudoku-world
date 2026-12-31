@@ -91,6 +91,9 @@ const I18N = {
     nickTitle: "Your nickname",
     cancel: "Cancel",
     saveNick: "Save",
+    nickYes: "Yes",
+    nickChange: "Change",
+    nickSame: n => '“' + n + '” already exists. Is it you?',
   },
   fr: {
     newLabel: "NOUVEAU",
@@ -165,6 +168,9 @@ const I18N = {
     nickTitle: "Votre pseudo",
     cancel: "Annuler",
     saveNick: "Enregistrer",
+    nickYes: "Oui",
+    nickChange: "Changer",
+    nickSame: n => n + ' existe déjà. C’est toi' + NBSP + '?',
   },
   pl: {
     newLabel: "NOWOŚĆ",
@@ -239,6 +245,9 @@ const I18N = {
     nickTitle: "Twój pseudonim",
     cancel: "Anuluj",
     saveNick: "Zapisz",
+    nickYes: "Tak",
+    nickChange: "Zmień",
+    nickSame: n => '„' + n + '” już istnieje. To ty?',
   },
 };
 const OWN = {
@@ -443,9 +452,16 @@ document.body.insertAdjacentHTML('afterbegin', `
     <h3 id="nick-title" data-i18n="nickTitle">Your nickname</h3>
     <input id="nick-input" type="text" maxlength="14" autocapitalize="words" enterkeyhint="done" data-i18n-aria="nickTitle">
     <p id="nick-help" data-i18n="nickHelp"></p>
-    <div class="modal-btns">
+    <div id="nick-same" role="status" hidden>
+      <p></p>
+      <div class="modal-btns">
+        <button type="button" class="ov-btn ghost" id="nick-yes" data-i18n="nickYes">Yes</button>
+        <button type="button" class="ov-btn" id="nick-change" data-i18n="nickChange">Change</button>
+      </div>
+    </div>
+    <div class="modal-btns" id="nick-btns">
       <button type="button" class="ov-btn ghost" id="nick-cancel" data-i18n="cancel">Cancel</button>
-      <button type="submit" class="ov-btn" data-i18n="saveNick">Save</button>
+      <button type="submit" class="ov-btn" id="nick-save" data-i18n="saveNick">Save</button>
     </div>
   </form>
 </div>
@@ -880,16 +896,60 @@ addEventListener('online', () => { if (online) sendBest(); });
 import('./flags.js?v=3').catch(() => { /* offline: no flags */ });
 addEventListener('wobble-flags', () => { for (const b in worldLists) window.WobbleFlags.learn(worldLists[b].list); if (!lbModal.hidden) renderScores(); });
 import('./live.js?v=1').then(m => m.playing(GAME.page.replace('.html', ''))).catch(() => { /* offline */ });   // "playing now" on the landing page
-import('./link.js?v=4').catch(() => { /* offline: the results of this device are enough */ });   // the same results on another device
+import('./link.js?v=5').catch(() => { /* offline: the results of this device are enough */ });   // the same results on another device
 
 // ── nickname ──
 function renderNick() { const n = read('sudoku-player-name'); byId('ol-nick').textContent = n ? t('olPlaying')(n) : t('olNoNick'); }
 function openNick() {
-  byId('nick-input').value = read('sudoku-player-name') || '';
+  const must = !knownName(), input = byId('nick-input'), save = byId('nick-save');
+  input.value = knownName();
+  byId('nick-cancel').hidden = must;
+  save.dataset.i18n = must ? 'play' : 'saveNick';
+  save.textContent = t(save.dataset.i18n);
+  nickSame('');
   nickModal.hidden = false;
-  byId('nick-input').focus();
+  if (!must || !matchMedia('(pointer: coarse)').matches) input.focus();
 }
-function closeNick() { nickModal.hidden = true; }
+function closeNick() {
+  if (!knownName()) return;
+  nickModal.hidden = true;
+}
+function cleanNick(raw) { return Array.from(String(raw).replace(/[<>\u0000-\u001f\u007f]/g, '').trim()).slice(0, 14).join('').trim(); }
+function nickSame(name) {
+  byId('nick-same').hidden = !name;
+  byId('nick-help').hidden = byId('nick-btns').hidden = !!name;
+  if (name) byId('nick-same').firstElementChild.textContent = t('nickSame')(name);
+}
+function nickTaken(nick) {
+  return Promise.race([import('./nick.js?v=1').then(m => m.taken(nick)), new Promise(done => setTimeout(done, 3500))]).catch(() => false);
+}
+async function submitNick(e) {
+  e.preventDefault();
+  const input = byId('nick-input'), save = byId('nick-save'), nick = cleanNick(input.value);
+  if (!nick) { input.focus(); return; }
+  if (save.disabled) return;
+  if (nick.toLowerCase() !== knownName().toLowerCase()) {
+    save.disabled = true;
+    const taken = await nickTaken(nick);
+    save.disabled = false;
+    if (cleanNick(input.value) !== nick) return;     // changed meanwhile
+    if (taken) { input.blur(); nickSame(nick); return; }
+  }
+  keepNick(nick);
+}
+function bindNick() {
+  byId('nick-form').addEventListener('submit', submitNick);
+  byId('nick-yes').addEventListener('click', () => keepNick(cleanNick(byId('nick-input').value)));
+  byId('nick-change').addEventListener('click', () => { nickSame(''); byId('nick-input').focus(); byId('nick-input').select?.(); });
+  byId('nick-input').addEventListener('input', () => { if (!byId('nick-same').hidden) nickSame(''); });
+  byId('nick-cancel').addEventListener('click', closeNick);
+  nickModal.addEventListener('click', e => { if (e.target === nickModal) closeNick(); });
+}
+function keepNick(nick) {
+  nickModal.hidden = true;
+  write('sudoku-player-name', nick);
+  renderNick();
+}
 
 // ══════════════════════════════════════════════════════════════
 // POPUPS (same code as Sudoku)
@@ -960,16 +1020,7 @@ document.querySelectorAll('#sb-tabs button').forEach(b => b.addEventListener('cl
 byId('ol-refresh').addEventListener('click', () => loadWorld(true));
 byId('sb-play-past').addEventListener('click', () => { const day = lbPastDay; closeLb(); newGame(day); closeHome(); });
 byId('ol-nick').addEventListener('click', openNick);
-byId('nick-form').addEventListener('submit', e => {
-  e.preventDefault();
-  const nick = byId('nick-input').value.replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 14);
-  if (!nick) return;
-  write('sudoku-player-name', nick);
-  closeNick();
-  renderNick();
-});
-byId('nick-cancel').addEventListener('click', closeNick);
-nickModal.addEventListener('click', e => { if (e.target === nickModal) closeNick(); });
+bindNick();
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (!nickModal.hidden) return closeNick();
@@ -1573,5 +1624,6 @@ function startKit(r) {
   byId('share-logo').src = GAME.logo;
   if (!resumeProgress()) { if (!HAS_DAILY || read(dailyKey(getDailyDateStr(), 'done'))) newGame(); else startDaily(); }
   applyLang();
+  if (!knownName()) openNick();
   requestAnimationFrame(() => document.body.classList.remove('booting'));
 }

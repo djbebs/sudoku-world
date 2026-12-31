@@ -9,6 +9,8 @@
 - Players pick a nickname (14 characters max), identified by an anonymous Firebase ID. No registration.
 - The ranking lives in a popup opened by the **🏆 Leaderboard** button (first header row, right of the logo). Two levels of navigation: **This device** | **Worldwide** (live, updates by itself), then **Easy | Medium | Hard | Daily**. A line under the difficulty pills says what the list is: **This device** → *My game history* / *Historique de mes parties* (every game saved here, so the same player can appear several times), **Worldwide** → *Best score per player* / *Meilleur score par joueur* (one row per player and difficulty: only the personal best is kept, top 20). Daily also names its UTC day on a second line. Browsing them never touches the game being played (the timer keeps running). The popup closes with a click outside, a click on an empty spot of the card, the ✕, or Esc; tabs, pills, buttons and a list that scrolls never close it. The last tab and difficulty are remembered for the session.
 - **Playing now**: the landing page shows how many people are playing, and which game (`live.js`; the total and a green number per game, without oneself).
+- **A nickname first**: a new player chooses one before the first game (Sudoku and every game; once, never asked again). If it is already in a ranking, the window asks "Is it you?" (`nick.js`, reads only).
+- **Slow moves** (Sudoku): at the end of a game, "See 3 slow moves" replays the moves that took the player much longer than usual (at least 8 s and twice their own pace, 5 at most) on their own grid, a few words per step, and the player places the number. `coach.js` finds the simplest explanation (easy: one place or one number; medium: corridor, pair, trio; hard: "let's try"), `slow.js` is the window and the words. The seconds of each move are kept in the saved game (`moves`). For today's Daily the player is warned: once the answers are seen (`sudoku-daily-<date>-seen`), that day gives no score, star or streak.
 - **Flags**: 👤 → the flag button puts the flag of a country next to the nickname in every ranking (`flags.js`, `assets/flags.webp` made from flag-icons, MIT; Firestore `flags/`).
 - **Linked devices**: 👤 → "Link another device" shows a six-letter code for the other device; stars, records and games are then the same on both (`link.js`, `link-core.js`, Firestore `pair/` and `sync/`).
 - A **Share** button (first header row, next to 🏆, plus a discreet invitation on the win screen) opens a popup with **Facebook**, **Messenger**, **WhatsApp** and **Copy link**, in French or English. The game is free, with no ads. See "Sharing and link preview" below.
@@ -239,7 +241,7 @@ Use a new number each time (`?v=3`, …). Send it to yourself ("Messages to your
 
 ## 7. Behaviour reference
 
-* **First launch** (online configured): a dialog asks for a nickname once (skippable). Change it any time from **👤** on the calendar screen or **✎** under the Worldwide list. Changing it renames your existing leaderboard entries (your three personal bests and today's/yesterday's Daily).
+* **First launch**: a dialog asks for a nickname once, before the first game. Change it any time from **👤** on the calendar screen or **✎** under the Worldwide list. Changing it renames your existing leaderboard entries (your three personal bests and today's/yesterday's Daily).
 * **Saving a score** (win screen → *Save score*) records it locally as before **and** posts it worldwide; the win screen shows `🌍 Worldwide: #n`, or that it was not a personal best, or that it is queued.
 * **Daily Challenge** results are grouped by the puzzle's UTC date (kept even if midnight UTC passes mid-game; accepted up to one day later).
 * The calendar now follows UTC dates too.
@@ -258,6 +260,7 @@ Requirements: Node 22+, **Java 11+** (the Firestore emulator), Google Chrome (se
 
 | Suite | Covers |
 |---|---|
+| `coach.test.mjs` | Slow moves: on real grids of the three levels, every move explained and every step checked on its own; which moves are slow |
 | `core.test.mjs` | UTC date, board/doc ids, nickname cleaning, ordering, personal-best rule, validation limits, offline queue |
 | `share.test.mjs` | The link-preview tags read from the raw HTML of the 4 pages (every `og:*` / `twitter:*` tag, absolute https URLs, locales), the two share images (real 1200×630 JPEG, under 300 KB), the FR / EN share pages (no meta refresh, redirect, hreflang), the exact FR / EN texts and share links in `sudoku.html`, and the "no ads, no tracking" scan of every published page |
 | `rules.test.mjs` | Firestore rules: signed-out writes, wrong uid/doc id, extra/missing fields, client timestamps, nickname rules (incl. emoji), time/mistakes/clues bounds, board/date rules, duplicate prevention, improvement-only updates, 10 s rate limit, rename-only updates, no deletes, private `players` |

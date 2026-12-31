@@ -6,7 +6,7 @@
 //                and the old address goes on working. Both addresses are then linked like two devices of one player (link.js).
 //   move.html    unpacks the results. An empty browser takes everything; one that already has results only gets the better ones.
 //   new address  a welcome card: install the new icon, switch the bell on again, and remove the old icon by hand.
-import { merge, pack, prepare, totals, starCount, newDevice } from './link-core.js?v=2';
+import { merge, pack, prepare, totals, starCount, newDevice } from './link-core.js?v=3';
 
 const local = ['localhost', '127.0.0.1'].includes(location.hostname), test = local && new URLSearchParams(location.search).get('move');      // tests: ?move=<the other address>
 const OLD = local ? null : 'https://djbebs.github.io/sudoku-world/', NEW = local ? test : 'https://play.wobble-lab.com/';
@@ -54,7 +54,7 @@ const mineKeys = () => { const out = {}; for (let i = 0; i < localStorage.length
 async function parcel() {
   try { window.saveProgress?.(); } catch { /* the grid saved a moment ago is there */ }
   let g = null;
-  try { g = await Promise.race([import('./link.js?v=4').then(m => m.offer()), wait(9000).then(() => null)]); } catch { /* not linked: the results travel all the same */ }
+  try { g = await Promise.race([import('./link.js?v=5').then(m => m.offer()), wait(9000).then(() => null)]); } catch { /* not linked: the results travel all the same */ }
   prepare(localStorage);
   let bell = null;
   try { if (read('sudoku-push') && Notification.permission === 'granted') bell = (await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription())?.toJSON().keys.auth || '1'; } catch { /* no bell */ }
@@ -202,7 +202,7 @@ export async function start() {
   if (onOld) {
     if (/[?&]move=try/.test(location.search)) { write('wobble-try', '1'); [LATER, MOVED, SHOWN, THERE].forEach(k => write(k, null)); }      // the owner tries it before everybody (MOVE in cloudflare/wrangler.jsonc)
     if (read(HOME) || await alive()) { write(HOME, '1'); if (Date.now() - Math.max(+read(LATER) || 0, read(MOVED) ? +read(SHOWN) || 0 : 0) < FOUR_DAYS || !await alive()) return;
-      if (read(MOVED) && read('wobble-link')) await Promise.race([import('./link.js?v=4').then(m => m.offer()).catch(() => {}), wait(6000)]);      // is the new icon there?
+      if (read(MOVED) && read('wobble-link')) await Promise.race([import('./link.js?v=5').then(m => m.offer()).catch(() => {}), wait(6000)]);      // is the new icon there?
       await wait(2500); await calmMoment();
       if (!card) { write(SHOWN, String(Date.now())); offer(); }      // after the move: once every four days, no more
     }
@@ -210,9 +210,9 @@ export async function start() {
   }
   const q = new URLSearchParams(location.search), g = q.get('home');
   if (g && navigator.standalone && !read('wobble-link') && /^[A-HJKMNP-Z2-9]{32}$/.test(g)) {
-    try { await (await import('./link.js?v=4')).join(g); write(WELCOME, JSON.stringify({ name: read('sudoku-player-name') || '', stars: starCount(pack(localStorage)), bell: q.get('bell') ? 1 : 0, at: Date.now() })); location.reload(); return; } catch { /* offline: at the next opening */ }
+    try { await (await import('./link.js?v=5')).join(g); write(WELCOME, JSON.stringify({ name: read('sudoku-player-name') || '', stars: starCount(pack(localStorage)), bell: q.get('bell') ? 1 : 0, at: Date.now() })); location.reload(); return; } catch { /* offline: at the next opening */ }
   }
-  if (standalone && !read(INSTALLED)) { write(INSTALLED, '1'); if (read('wobble-link')) import('./link.js?v=4').then(m => m.offer()).catch(() => {}); }      // the old address is told
+  if (standalone && !read(INSTALLED)) { write(INSTALLED, '1'); if (read('wobble-link')) import('./link.js?v=5').then(m => m.offer()).catch(() => {}); }      // the old address is told
   const w = parse(read(WELCOME));
   if (!w || Date.now() - w.at > 14 * 86400000) return;
   await wait(1200); await calmMoment();

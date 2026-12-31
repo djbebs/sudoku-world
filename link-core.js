@@ -10,7 +10,7 @@ const KINDS = [
   [`sudoku-best-${LEVEL}|sudoku-daily-${DAY}-best|sudoku-late-${DAY}`, 'best', low],
   [`(?:mines|flux)-(?:best-${LEVEL}|daily-${DAY}-best|late-${DAY})|ms-best-(?:easy|medium)`, 'best', low],
   [`(?:g2048|piano|ttt2)-(?:best-${LEVEL}|daily-${DAY}-best|late-${DAY})|2048-best-v3|g2048-best-tile`, 'best', high],
-  [`(?:sudoku|g2048|mines|flux|piano|ttt2)-daily-${DAY}-done`, 'done'],
+  [`(?:sudoku|g2048|mines|flux|piano|ttt2)-daily-${DAY}-done|sudoku-daily-${DAY}-seen`, 'done'],
   [`(?:sudoku|g2048|mines|flux|piano|ttt2)-scores-(?:${LEVEL}|daily-${DAY})`, 'list'],
   ['piano-songs', 'map', high],
   ['sudoku-stats-v1|mines-stats|flux-stats', 'stats', low],
