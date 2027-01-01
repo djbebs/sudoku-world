@@ -2,12 +2,12 @@
 //
 // Loaded by sudoku.html when a game ends. The explanations come from coach.js. Shows a window of its own: the game, its scores and its
 // clock are never touched. The only thing written is 'sudoku-daily-<date>-seen': the answers of today's Daily have been shown, so its
-// result does not count any more that day (the player is told before).
+// result does not count any more that day (the game says so at the end of that replay). Only offered once the grid is finished.
 const TEXT = {
   en: {
     open: n => n > 1 ? `See ${n} slow moves` : 'See 1 slow move', title: n => n > 1 ? `${n} slow moves` : '1 slow move',
-    see: 'See', next: 'Next', back: 'Back', more: 'Next move', end: 'Done', yes: 'Yes!', close: 'Close', retry: 'Try again',
-    ask: 'See the answers?', lost: 'Today’s result will no longer count.', won: 'Today’s time will no longer change.', level: { g: 'Easy', o: 'Medium', r: 'Hard' },
+    see: 'See', next: 'Next', back: 'Back', more: 'Next move', end: 'Done', yes: 'Yes!', close: 'Close',
+    level: { g: 'Easy', o: 'Medium', r: 'Hard' },
     name: { last: 'Last square', place: 'Only one place', cell: 'Only one number', way: 'The corridor', pair: 'The pair', trio: 'The trio', try: 'Let’s try' },
     step: {
       last: () => 'Only one square left here.', left: v => `Only ${v} is left. Place it!`, what: () => 'Which number goes here?', around: () => 'The 8 others are already around.',
@@ -24,8 +24,8 @@ const TEXT = {
   },
   fr: {
     open: n => n > 1 ? `Revoir ${n} coups lents` : 'Revoir 1 coup lent', title: n => n > 1 ? `${n} coups lents` : '1 coup lent',
-    see: 'Voir', next: 'Suivant', back: 'Retour', more: 'Coup suivant', end: 'Terminer', yes: 'Oui !', close: 'Fermer', retry: 'Réessayer',
-    ask: 'Voir les réponses ?', lost: 'Le résultat du jour ne comptera plus.', won: 'Le temps du jour ne changera plus.', level: { g: 'Facile', o: 'Moyen', r: 'Difficile' },
+    see: 'Voir', next: 'Suivant', back: 'Retour', more: 'Coup suivant', end: 'Terminer', yes: 'Oui !', close: 'Fermer',
+    level: { g: 'Facile', o: 'Moyen', r: 'Difficile' },
     name: { last: 'Dernière case', place: 'Une seule place', cell: 'Un seul chiffre', way: 'Le couloir', pair: 'La paire', trio: 'Le trio', try: 'Essayons' },
     step: {
       last: () => 'Il ne reste qu’une case ici.', left: v => `Il reste ${v}. À poser !`, what: () => 'Quel chiffre va ici ?', around: () => 'Les 8 autres sont déjà autour.',
@@ -42,8 +42,8 @@ const TEXT = {
   },
   pl: {
     open: n => n === 1 ? 'Zobacz 1 wolny ruch' : n < 5 ? `Zobacz ${n} wolne ruchy` : `Zobacz ${n} wolnych ruchów`, title: n => n === 1 ? '1 wolny ruch' : n < 5 ? `${n} wolne ruchy` : `${n} wolnych ruchów`,
-    see: 'Zobacz', next: 'Dalej', back: 'Wróć', more: 'Następny ruch', end: 'Koniec', yes: 'Tak!', close: 'Zamknij', retry: 'Spróbuj jeszcze raz',
-    ask: 'Pokazać odpowiedzi?', lost: 'Dzisiejszy wynik nie będzie się już liczył.', won: 'Dzisiejszy czas już się nie zmieni.', level: { g: 'Łatwy', o: 'Średni', r: 'Trudny' },
+    see: 'Zobacz', next: 'Dalej', back: 'Wróć', more: 'Następny ruch', end: 'Koniec', yes: 'Tak!', close: 'Zamknij',
+    level: { g: 'Łatwy', o: 'Średni', r: 'Trudny' },
     name: { last: 'Ostatnie pole', place: 'Jedno miejsce', cell: 'Jedna cyfra', way: 'Korytarz', pair: 'Para', trio: 'Trójka', try: 'Spróbujmy' },
     step: {
       last: () => 'Zostało tu tylko jedno pole.', left: v => `Zostaje ${v}. Wpisz!`, what: () => 'Jaka cyfra tu pasuje?', around: () => 'Pozostałe 8 jest już wokół.',
@@ -69,7 +69,7 @@ export function slowest({ puzzle, moves, tail }) {
   const g = [...puzzle], all = [];
   moves.forEach(([i, v, s]) => { if (v) all.push({ s, g: [...g], want: i }); g[i] = v; });
   const times = all.map(m => m.s).sort((a, b) => a - b), usual = times.length ? times[times.length >> 1] : 0;
-  if (tail) all.push({ s: tail, g, want: undefined });                    // lost while looking for this one
+  if (tail) all.push({ s: tail, g, want: undefined });
   return all.filter(m => m.s >= Math.max(LEAST, 2 * usual)).sort((a, b) => b.s - a.s).slice(0, MOST);
 }
 function explainAll(list) {
@@ -81,9 +81,8 @@ function explainAll(list) {
   });
 }
 
-let game, list = [], move = 0, step = 0, placed = false, modal, card, wanted = 0;
-const seenKey = () => 'sudoku-daily-' + game.daily + '-seen', store = k => { try { return localStorage.getItem(k); } catch { return null; } };
-const mustAsk = () => !!game.daily && game.daily === getDailyDateStr() && !store(seenKey());
+let game, list = [], move = 0, step = 0, placed = false, modal, card;
+const seenKey = () => 'sudoku-daily-' + game.daily + '-seen';
 const el = (html, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; d.innerHTML = html; return d; };
 
 function board(m, x, ok) {
@@ -118,12 +117,9 @@ function showList() {
   card.querySelectorAll('.sl-list button').forEach(b => { b.onclick = () => begin(+b.dataset.i); });
   on('sl-go', () => begin(0)); on('sl-no', close);
 }
-function begin(i) {
-  wanted = i;
-  if (!mustAsk()) return start(i);
-  draw(`<p>${game.won ? T().won : T().lost}</p>` + row(['sl-yes', T().see, 1], ['sl-not', game.won ? T().back : T().retry]), nb(T().ask));
-  on('sl-yes', () => { try { localStorage.setItem(seenKey(), '1'); } catch { /* storage blocked */ } start(wanted); });
-  on('sl-not', () => { if (game.won) return showList(); close(); startDailyChallenge(); });
+function begin(i) {                                                       // no question asked: a Daily played again after this says "Practice: not counted today" at its end
+  if (game.daily && game.daily === getDailyDateStr()) try { localStorage.setItem(seenKey(), '1'); } catch { /* storage blocked */ }
+  start(i);
 }
 function start(i) { move = i; step = 0; showStep(); }
 function showStep() {

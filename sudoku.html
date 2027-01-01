@@ -2607,7 +2607,7 @@ function restoreMoves(saved, cells) {
 function offerSlow() {
   if (!moveLog || !moveLog.length) return;
   const info = ovInfo;
-  import('./slow.js?v=1').then(m => m.offer({
+  import('./slow.js?v=2').then(m => m.offer({
     puzzle: puzzle.flat(), moves: moveLog, tail: won ? 0 : thinking(), won, daily: dailyMode ? dailyDate : null,
   }, () => ovInfo === info)).catch(() => { /* offline: the result alone */ });
 }
@@ -3145,8 +3145,7 @@ function doGameOver() {
   ovInfo = { kind: 'lose' };
   overlay.classList.add('on', 'lose');
   overlay.classList.remove('win');
-  renderOverlay();
-  offerSlow();
+  renderOverlay();   // no slow moves here: they show answers, and the player may continue this grid
   playLose();
   buzz(250);
 }
@@ -4050,7 +4049,7 @@ function getDailyKey(suffix) {
 }
 
 function isDailyDone() { return !!localStorage.getItem(getDailyKey('done')); }
-// The answers of that Daily were shown to the player (slow.js, after a warning): it can still be played, its result does not count any more
+// The answers of that Daily were shown to the player (slow.js): it can still be played, its result does not count any more
 function isDailySeen(day = getDailyDateStr()) { return !!localStorage.getItem('sudoku-daily-' + day + '-seen'); }
 
 function updateDailyBtn() {
