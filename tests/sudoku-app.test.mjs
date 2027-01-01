@@ -46,7 +46,7 @@ function game({ ua='Android', storage=new Map(), standalone=false } = {}) {
   return {js, find, cell, key, click, mode, storage, events, document, Event};
 }
 
-test('tap a cell first, then select from grid or keypad and repeat, erase, switch sources', () => {
+test('tap a cell first, then a key; a number of the grid only lights up; a key held fills several squares; erase', () => {
   const {js,find,cell,key} = game();
   js('newGame(null, 42)');
   const holes = js('puzzle.flat()'), answers = js('solution.flat()');
@@ -55,14 +55,20 @@ test('tap a cell first, then select from grid or keypad and repeat, erase, switc
   cell(targets[0]); key(n);
   assert.equal(js('board.flat()')[targets[0]],n);
   cell(holes.indexOf(n));
-  assert.equal(js('selectedNum'),n);
+  assert.equal(js('selectedNum'),null);
   assert.equal(js('document.querySelectorAll(".highlight,.sd-cell.selected").length'),holes.filter(d=>d===n).length+1);
   assert.equal(find('.num-selected').dataset.v,String(n));
+  cell(targets[1]);
+  assert.equal(js('board.flat()')[targets[1]],0);                     // exploring places nothing
+  cell(targets[1]); key(n);
+  assert.equal(js('selectedNum'),n);
   cell(targets[1]); cell(targets[2]);
   assert.ok(targets.slice(0,3).every(i=>js('board.flat()')[i]===n));
   const other = holes.findIndex(v=>v && v!==n);
   cell(other);
-  assert.equal(js('selectedNum'),holes[other]);
+  assert.equal(js('selectedNum'),null);                               // the key is let go
+  for (const i of holes.flatMap((v,i)=>v?[]:[i])) if (!js('board.flat()')[i]) cell(i);
+  assert.equal(js('mistakes'),0);
   cell(targets[0]); key(0);
   assert.equal(js('board.flat()')[targets[0]],0);
   assert.equal(js('mistakes'),0);

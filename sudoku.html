@@ -2803,12 +2803,10 @@ function renderAll() {
 // ══════════════════════════════════════════════════════════════
 // INPUT — CELL CLICK
 // ══════════════════════════════════════════════════════════════
-function selectSymbol(v, source = null) {
+function selectSymbol(v) {   // a key of the keypad, held for the next empty squares; the same key again releases it
   if (gameOver || won || outOfHearts()) return;
-  const sameCell = source && selected?.r === source.r && selected.c === source.c;
-  const release = (selectedNum === v && (!source || sameCell)) || (sameCell && completedDigits.has(v));
-  selected = release ? null : source;
-  selectedNum = release || completedDigits.has(v) ? null : v;
+  selected = null;
+  selectedNum = selectedNum === v || completedDigits.has(v) ? null : v;
   updateAllClasses();
 }
 
@@ -2816,9 +2814,12 @@ function onCellClick(r, c) {
   if (paused || gameOver || won || outOfHearts()) return;
   startTimerIfNeeded();
   const value = getCellVal(r, c);
-  // A filled square is a source, never a placement target, even during a streak.
+  // A filled square only lights up its number and lets go of the key that was held: somebody who explores the grid
+  // must never fill a square by accident. Only the keypad places numbers.
   if (value) {
-    selectSymbol(value, {r, c});
+    selected = puzzle[r][c] && !selectedNum && selected?.r === r && selected.c === c ? null : {r, c};   // one placed by the player stays chosen, ready for ✕
+    selectedNum = null;
+    updateAllClasses();
     return;
   }
   const repeat = selectedNum !== null;
