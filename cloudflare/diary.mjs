@@ -16,10 +16,10 @@ export function note(old, x, now) {
   for (const r of Array.isArray(x.r) ? x.r.slice(0, 8) : []) {
     if (!r || !/^[a-z0-9]{9}$/.test(r.id) || !['on', 'win', 'lose', 'end'].includes(r.st)) continue;
     const was = p.r[r.id];
-    if (was && was.st !== 'on' && r.st === 'on') continue;                 // an old note that arrives late
+    if (was && (was.h && !r.h || was.st !== 'on' && r.st === 'on' && !(r.h && !was.h))) continue;                 // an old note that arrives late
     if (!was && Object.keys(p.r).length >= MOST) { p.more = (p.more || 0) + 1; continue; }
     const out = { g: x.g, at: was?.at || now - int(r.t, 1800) * 1000, st: r.st, l: Object.hasOwn(LEVELS, r.l) ? r.l : '', y: ['d', 'l'].includes(r.y) ? r.y : '', t: int(r.t, 86400) };
-    for (const [k, max] of [['m', 3], ['p', 100], ['v', 1e7], ['x', 131072], ['w', 999], ['lo', 999], ['n', 999]]) if (r[k] !== undefined) out[k] = int(r[k], max);
+    for (const [k, max] of [['m', 999], ['h', 1], ['p', 100], ['v', 1e7], ['x', 131072], ['w', 999], ['lo', 999], ['n', 999]]) if (r[k] !== undefined) out[k] = int(r[k], max);
     if (r.q) out.q = word(r.q, 40);
     p.r[r.id] = out;
   }
@@ -41,20 +41,24 @@ function told(r) {
   if (r.g === 'tictactoe') return [many(r.w || 0, 'gagnée'), many(r.lo || 0, 'perdue'), ...(r.n ? [many(r.n, 'nulle')] : [])].join(', ');
   if (r.g === '2048') { const s = `score ${num(r.v || 0)}, plus grande tuile ${r.x || 0}`; return r.st === 'on' ? `pas terminé (${s})` : `${r.st === 'win' ? 'réussi' : 'terminé'} : ${s}`; }
   if (r.g === 'piano') { const q = r.q ? `« ${r.q} » ` : ''; return q + (r.st === 'on' ? 'pas terminé' : r.x ? `réussi : ${many(r.x, 'étoile')} sur 3, ${num(r.v || 0)} points` : `échoué : aucune étoile, ${num(r.v || 0)} points`); }
+  if (r.h) return `${r.st === 'win' ? 'fini' : 'pas terminé'} après ${long(r.t)} (continué après 3 erreurs, ${many(r.m || 3, 'erreur')}` + (r.st === 'win' ? ')' : `, grille remplie à ${r.p || 0} %)`);
   if (r.st === 'win') return `réussi en ${long(r.t)}` + (r.m === undefined ? '' : r.m ? `, ${many(r.m, 'erreur')}` : ', sans erreur');
   if (r.st === 'lose') return `échoué après ${long(r.t)}` + (r.g === 'sudoku' ? ` (3 erreurs, grille remplie à ${r.p || 0} %)` : r.g === 'minesweeper' ? ' (une mine)' : '');
   return `pas terminé après ${long(r.t)}` + (r.p === undefined ? '' : ` (grille remplie à ${r.p} %)`);
 }
 const lost = r => r.st === 'lose' || (r.st === 'end' && r.g === 'piano');
 function tally(list) {
-  const o = { win: 0, lose: 0, on: 0, end: 0 };
-  for (const r of list) if (r.g === 'tictactoe') { o.win += r.w || 0; o.lose += r.lo || 0; o.end += r.n || 0; } else o[lost(r) ? 'lose' : r.st]++;
+  const o = { win: 0, helped: 0, lose: 0, on: 0, end: 0 };
+  for (const r of list) if (r.g === 'tictactoe') { o.win += r.w || 0; o.lose += r.lo || 0; o.end += r.n || 0; } else o[lost(r) ? 'lose' : r.h && r.st === 'win' ? 'helped' : r.st]++;
   return o;
 }
-const counts = o => [o.win && many(o.win, 'réussie'), o.lose && many(o.lose, 'échouée'), o.end && many(o.end, 'terminée'), o.on && `${o.on} pas ${o.on > 1 ? 'terminées' : 'terminée'}`].filter(Boolean).join(', ');
+const counts = o => [o.win && many(o.win, 'réussie'), o.helped && `${many(o.helped, 'finie')} après 3 erreurs`, o.lose && many(o.lose, 'échouée'), o.end && many(o.end, 'terminée'), o.on && `${o.on} pas ${o.on > 1 ? 'terminées' : 'terminée'}`].filter(Boolean).join(', ');
 
+// owners: nicknames left out, like the devices that opened ?me=1 (live.js), which send nothing
 // players: { number of the browser: what note() made }. The browsers with the same nickname are one player
-export function report(players, { day, zone, site }) {
+export function report(players, { day, zone, site, owners = [] }) {
+  const own = new Set(owners.map(n => n.trim().toLowerCase()).filter(Boolean));
+  players = Object.fromEntries(Object.entries(players).filter(([, p]) => !own.has(p.n.toLowerCase())));
   const time = at => new Intl.DateTimeFormat('fr-CH', { hour: '2-digit', minute: '2-digit', timeZone: zone }).format(at), by = new Map();
   for (const [d, p] of Object.entries(players)) {
     const k = p.n ? 'n:' + p.n.toLowerCase() : 'd:' + d, q = by.get(k);
@@ -76,7 +80,7 @@ export function report(players, { day, zone, site }) {
     when: `${p.v > 1 ? `${p.v} visites, ` : ''}de ${time(p.first)} à ${time(p.last)}`,
     games: Object.entries(p.g).filter(([, s]) => s).sort((a, b) => b[1] - a[1]).map(([g, s]) => `${GAMES[g]} ${long(s)}`).join(' · '),
     result: counts(tally(p.list)) || 'a ouvert le jeu sans jouer',
-    lines: p.list.map(r => ({ at: time(r.at), what: GAMES[r.g] + (r.y === 'd' ? ', Défi du jour' : r.y === 'l' ? ', ancien défi' : r.l ? ' ' + (r.g === 'piano' && r.l === 'hard' ? 'Difficile' : LEVELS[r.l]) : ''), how: told(r), c: r.g === 'tictactoe' ? '#555' : lost(r) ? '#c0264a' : r.st === 'win' ? '#0a7d46' : '#555' })),
+    lines: p.list.map(r => ({ at: time(r.at), what: GAMES[r.g] + (r.y === 'd' ? ', Défi du jour' : r.y === 'l' ? ', ancien défi' : r.l ? ' ' + (r.g === 'piano' && r.l === 'hard' ? 'Difficile' : LEVELS[r.l]) : ''), how: told(r), c: r.g === 'tictactoe' ? '#555' : lost(r) ? '#c0264a' : r.st === 'win' ? (r.h ? '#9a6a00' : '#0a7d46') : '#555' })),
     more: p.more ? `et ${many(p.more, 'autre partie', 'autres parties')}` : '',
   }));
   const head = `${many(all.length, 'joueur')}, ${long(total)} de jeu`, parts = counts(o) || 'aucune partie commencée';

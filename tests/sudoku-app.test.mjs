@@ -564,3 +564,27 @@ test('a Daily whose answers were seen saves nothing: no star, no score, no stati
   assert.equal(a.js('ovInfo.trained'), true);
   assert.equal(game({ storage }).js('dailyMode'), false);
 });
+
+for (const start of ["difficulty='easy'; newGame(null, 42)", "difficulty='hard'; newGame(null, 42)", 'startDailyChallenge()']) test('continue after three mistakes, kept on this device only: ' + start, () => {
+  const storage = new Map([['sudoku-player-name', 'Lili']]), g = game({storage}), {js,cell,key,click,find} = g;
+  js("window.SudokuOnline={}; var sent=0; submitOnline=()=>{sent++}");
+  js(start);
+  const todo = js('solution.flat().flatMap((v,i) => puzzle.flat()[i] ? [] : [[i,v]])'), wrong = () => js(`selected={r:${Math.floor(todo[0][0]/9)},c:${todo[0][0]%9}}; onNumInput(${todo[0][1]%9+1})`);
+  wrong(); wrong(); wrong();
+  js('doGameOver()');
+  assert.ok(find('#overlay').classList.contains('lose'));
+  click('#ov-continue');
+  assert.equal(js('gameOver'), false);
+  assert.ok(!find('#overlay').classList.contains('on'));
+  wrong(); wrong();
+  assert.equal(js('mistakes'), 5); assert.match(find('#hearts-label').textContent, /5$/);
+  const again = game({storage}); assert.equal(again.js('helped && mistakes'), 5);       // closed and opened again
+  const before = JSON.stringify([...storage].filter(([k]) => /-scores-|-best|-done|stats|late/.test(k)));
+  for (const [i,v] of todo) js(`selected={r:${Math.floor(i/9)},c:${i%9}}; selectedNum=null; onNumInput(${v})`);
+  assert.equal(js('won'), true); assert.equal(js('sent'), 0);
+  assert.equal(JSON.stringify([...storage].filter(([k]) => /-scores-|-best|-done|stats|late/.test(k))), before);
+  const kept = [...storage].filter(([k]) => k.startsWith('sudoku-helped-'));
+  assert.equal(kept.length, 1); assert.equal(JSON.parse(kept[0][1])[0].mistakes, 5);
+  js('newGame(null, 43)'); assert.equal(js('helped'), false);
+  js('mistakes=3'); assert.equal(js('outOfHearts()'), true);
+});

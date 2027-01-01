@@ -758,6 +758,7 @@ body.day #sb-stats dt { color: rgba(44,31,14,0.75); }
   box-shadow: inset 0 0 0 1px rgba(0,230,118,0.55);
 }
 .sb-rank { font-weight: 900; color: rgba(255,255,255,0.4); }
+.sb-aided { margin-top: 8px; font-size: 0.78rem; font-weight: 700; opacity: 0.7; text-align: center; }
 .sb-row:nth-child(1) .sb-rank { color: #ffcc00; }
 .sb-row:nth-child(2) .sb-rank { color: #c8d0d8; }
 .sb-row:nth-child(3) .sb-rank { color: #e08a4a; }
@@ -840,7 +841,16 @@ body.day #hearts-wrap { background: #ddd5c8; border-color: rgba(80,50,20,0.1); }
 /* Secondary overlay button (win screen only: opens the leaderboard popup) */
 .ov-btn.ghost { background: rgba(255,255,255,0.12); }
 body.day .ov-btn.ghost { background: rgba(80,50,20,0.14); color: #2c1f0e; }
-#ov-scores { display: none; }
+#ov-scores, #ov-continue { display: none; }
+#overlay.lose #ov-continue { display: inline-block; }
+#overlay.lose #ov-msg, #ov-msg small { color: rgba(255,255,255,0.8); }
+body.day #overlay.lose #ov-msg, body.day #ov-msg small { color: rgba(44,31,14,0.8); }
+body[data-look] #overlay.lose #ov-msg, body[data-look] #ov-msg small { color: var(--text); }
+#overlay.lose .ov-btns { flex-direction: column; align-items: stretch; }
+#overlay.lose #ov-newgame { background: rgba(255,255,255,0.12); color: #fff; }
+body.day #overlay.lose #ov-newgame { background: rgba(80,50,20,0.14); color: #2c1f0e; }
+body[data-look] #overlay.lose #ov-newgame { background: var(--given); color: var(--text); }
+#ov-msg small { display: inline-block; max-width: 300px; line-height: 1.4; }
 #overlay.win #ov-scores { display: inline-block; }
 
 /* ── PHONE / NARROW WINDOW: scoreboard stacked under the game, page scrolls ── */
@@ -1682,6 +1692,7 @@ body.tablet:not(.side-pad) .note:nth-child(n+6) .season-art, body.tablet:not(.si
       <div id="ov-online" role="status" aria-live="polite"></div>
       <div class="ov-btns">
         <button class="ov-btn ghost" id="ov-scores" data-i18n="sbTitle">Scoreboard</button>
+        <button type="button" class="ov-btn" id="ov-continue" data-i18n="continueGrid">Continue this grid</button>
         <button class="ov-btn" id="ov-newgame" data-i18n="newGame">New Game</button>
       </div>
       <button type="button" class="ov-btn ghost" id="ov-slow" hidden></button>   <!-- the slow moves of this game: slow.js -->
@@ -1968,7 +1979,7 @@ const I18N = {
     won: 'You Won!', lost: 'Game Over',
     winMsg: (time, m) => 'Time: ' + time + '  ·  Mistakes: ' + m,
     newBest: 'New best time!',
-    loseMsg: '3 mistakes — better luck next time!',
+    loseMsg: '3 mistakes.<br>Continue? The score stays on this device only.', continueGrid: 'Continue this grid', helpedWin: 'Saved on this device only. Stay under 3 mistakes to enter the world ranking.', helpedList: 'Finished after 3 mistakes',
     yourName: 'Your name', save: 'Save score', anonymous: 'Anonymous',
     savedTop:  n => '✓ Saved — you are #' + n + '!',
     savedRank: n => '✓ Saved — rank #' + n,
@@ -2041,7 +2052,7 @@ const I18N = {
     won: 'Victoire' + NBSP + '!', lost: 'Perdu' + NBSP + '!',
     winMsg: (time, m) => 'Temps' + NBSP + ': ' + time + '  ·  Erreurs' + NBSP + ': ' + m,
     newBest: 'Nouveau record' + NBSP + '!',
-    loseMsg: '3 erreurs — ce sera mieux la prochaine fois' + NBSP + '!',
+    loseMsg: '3 erreurs.<br>Continuer' + NBSP + '? Le score restera seulement sur cet appareil.', continueGrid: 'Continuer la grille', helpedWin: 'Enregistré seulement sur cet appareil. Reste sous 3 erreurs pour entrer au classement mondial.', helpedList: 'Finies après 3 erreurs',
     yourName: 'Votre nom', save: 'Enregistrer', anonymous: 'Anonyme',
     savedTop:  n => '✓ Enregistré — vous êtes n°' + n + NBSP + '!',
     savedRank: n => '✓ Enregistré — rang n°' + n,
@@ -2114,7 +2125,7 @@ const I18N = {
     won: 'Wygrana!', lost: 'Koniec gry',
     winMsg: (time, m) => 'Czas: ' + time + '  ·  Błędy: ' + m,
     newBest: 'Nowy rekord!',
-    loseMsg: '3 błędy — następnym razem pójdzie lepiej!',
+    loseMsg: '3 błędy.<br>Grać dalej? Wynik zostanie tylko na tym urządzeniu.', continueGrid: 'Dokończ planszę', helpedWin: 'Zapisano tylko na tym urządzeniu. Zrób mniej niż 3 błędy, aby wejść do światowego rankingu.', helpedList: 'Ukończone po 3 błędach',
     yourName: 'Twoja nazwa', save: 'Zapisz wynik', anonymous: 'Anonim',
     savedTop:  n => '✓ Zapisano — jesteś #' + n + '!',
     savedRank: n => '✓ Zapisano — miejsce #' + n,
@@ -2475,6 +2486,8 @@ let selectedNum = null;   // symbol armed for repeated placements
 let notesMode   = false;
 let completedDigits = new Set();
 let mistakes    = 0;
+let helped      = false;  // the player chose to continue after the third mistake: no limit any more, the score stays on this device
+const outOfHearts = () => !helped && mistakes >= 3;
 let timerSecs   = 0;
 let timerIv     = null;
 let timerStarted= false;
@@ -2603,7 +2616,7 @@ function clearProgress() {
   try { localStorage.removeItem(progressKey); } catch (_) {}
 }
 function saveProgress() {
-  if (!timerStarted || won || gameOver || mistakes >= 3) return;
+  if (!timerStarted || won || gameOver || outOfHearts()) return;
   if (!mistakes && !board.some(row => row.some(Boolean)) && !notes.some(row => row.some(set => set.size))) {
     clearProgress();
     return;
@@ -2611,7 +2624,7 @@ function saveProgress() {
   try {
     localStorage.setItem(progressKey, JSON.stringify({
       day: dailyMode ? dailyDate : null, late: lateDay, difficulty, seed: gameSeed,
-      cells: board.flat(), marks: notes.flat().map(ns => [...ns]), mistakes, timerSecs, notesMode,
+      cells: board.flat(), marks: notes.flat().map(ns => [...ns]), mistakes, helped, timerSecs, notesMode,
       moves: moveLog, moveAt, awaySecs,
     }));
   } catch (_) { /* A full store should not interrupt a game. */ }
@@ -2627,7 +2640,7 @@ function resumeProgress() {
       (late !== null && (day !== null || !/^\d{4}-\d{2}-\d{2}$/.test(late) || late >= getDailyDateStr() || seed !== strToSeed('sudoku-daily-' + late))) ||
       !Number.isInteger(seed) || seed < 0 || seed > 0xffffffff ||
       !Number.isSafeInteger(saved.timerSecs) || saved.timerSecs < 0 ||
-      ![0,1,2].includes(saved.mistakes) ||
+      !(saved.helped === true ? Number.isInteger(saved.mistakes) && saved.mistakes >= 3 : [0,1,2].includes(saved.mistakes)) ||
       !Array.isArray(cells) || cells.length !== 81 || !Array.isArray(marks) || marks.length !== 81) return false;
   const valid = n => Number.isInteger(n) && n >= 1 && n <= 9;
   const generated = generatePuzzleSeeded(day || late ? 'medium' : saved.difficulty,
@@ -2646,6 +2659,7 @@ function resumeProgress() {
     notes[r][c] = new Set(marks[i]);
   }
   mistakes = saved.mistakes;
+  helped = saved.helped === true;
   timerSecs = saved.timerSecs;
   notesMode = saved.notesMode === true;
   restoreMoves(saved, cells);
@@ -2678,7 +2692,7 @@ function newGame(restored = null, seed = Math.floor(Math.random() * 4294967296),
   ctx.clearRect(0, 0, BSIZ, BSIZ);
   canvas.style.cssText = '';
   clearSplatTimers();
-  overlay.classList.remove('on', 'win');
+  overlay.classList.remove('on', 'win', 'lose');
   scrollToTopIfStacked();
 
   const gen = restored || generatePuzzleSeeded(lateDay ? 'medium' : difficulty, mulberry32(seed));
@@ -2690,6 +2704,7 @@ function newGame(restored = null, seed = Math.floor(Math.random() * 4294967296),
   selected     = null;
   notesMode    = false;
   mistakes     = 0;
+  helped       = false;
   timerSecs    = 0;
   timerStarted = false;
   gameOver     = false;
@@ -2789,7 +2804,7 @@ function renderAll() {
 // INPUT — CELL CLICK
 // ══════════════════════════════════════════════════════════════
 function selectSymbol(v, source = null) {
-  if (gameOver || won || mistakes >= 3) return;
+  if (gameOver || won || outOfHearts()) return;
   const sameCell = source && selected?.r === source.r && selected.c === source.c;
   const release = (selectedNum === v && (!source || sameCell)) || (sameCell && completedDigits.has(v));
   selected = release ? null : source;
@@ -2798,7 +2813,7 @@ function selectSymbol(v, source = null) {
 }
 
 function onCellClick(r, c) {
-  if (paused || gameOver || won || mistakes >= 3) return;
+  if (paused || gameOver || won || outOfHearts()) return;
   startTimerIfNeeded();
   const value = getCellVal(r, c);
   // A filled square is a source, never a placement target, even during a streak.
@@ -2815,7 +2830,7 @@ function onCellClick(r, c) {
 // A vacant selected square takes priority over arming a new symbol. In pencil
 // mode keep the target available for several candidates in the same square.
 function onKeyValue(v) {
-  if (paused || gameOver || won || mistakes >= 3 || completedDigits.has(v)) return;
+  if (paused || gameOver || won || outOfHearts() || completedDigits.has(v)) return;
   if (!v) {
     selectedNum = null;
     onNumInput(0);
@@ -2831,7 +2846,7 @@ function onKeyValue(v) {
 // INPUT — NUMBER ENTRY
 // ══════════════════════════════════════════════════════════════
 function onNumInput(v) {
-  if (paused || gameOver || won || mistakes >= 3 || !selected) return;
+  if (paused || gameOver || won || outOfHearts() || !selected) return;
   startTimerIfNeeded();
 
   const {r, c} = selected;
@@ -2920,7 +2935,7 @@ function doError(r, c) {
   el.style.animation = 'errflash 0.55s ease-out forwards, shake 0.38s ease-out';
   setTimeout(() => { el.style.animation = ''; }, 620);
 
-  if (mistakes >= 3) {
+  if (outOfHearts()) {
     clearProgress();
     const lostBoard = board;
     setTimeout(() => { if (board === lostBoard) doGameOver(); }, 450);
@@ -2941,6 +2956,7 @@ function doWin() {
   won = true;
   clearProgress();
   stopTimer();
+  if (helped) { finishHelped(); return; }
   if (lateDay) { finishLate(); return; }
   if (dailyMode && isDailySeen(dailyDate)) {
     ovInfo = { kind: 'win', time: timerSecs, mistakes, newBest: false, rank: null, trained: true, share: { day: dailyDate } };
@@ -3080,9 +3096,32 @@ function finishLate() {
   showWin();
 }
 
+// Finished after "Continue this grid": kept apart from the real scores, in a list of this device that nothing else reads.
+// No record, star, statistics, world ranking or notification.
+const helpedKeyFor = (level, day) => 'sudoku-helped-' + (level === 'daily' ? 'daily-' + day : level);
+function finishHelped() {
+  const noted = !lateDay && !(dailyMode && isDailySeen(dailyDate));
+  if (noted) pendingScore = { key: helpedKeyFor(dailyMode ? 'daily' : difficulty, dailyDate), time: timerSecs, hearts: 0, mistakes, helped: true };
+  ovInfo = { kind: 'win', time: timerSecs, mistakes, newBest: false, rank: null, helped: noted, late: !!lateDay, trained: !noted && !lateDay };
+  if (noted && knownName()) saveWin(knownName());
+  showWin();
+}
+function continueGrid() {
+  if (!gameOver || ovInfo?.kind !== 'lose') return;
+  gameOver = false;
+  helped = true;
+  ovInfo = null;
+  document.getElementById('ov-slow').hidden = true;
+  overlay.classList.remove('on', 'lose');
+  updateHearts();
+  saveProgress();
+  if (!timerIv) runTimer();
+}
+
 function showWin() {
   setTimeout(() => {
     if (!won) return;   // a new game was started during the delay
+    overlay.classList.remove('lose');
     overlay.classList.add('on', 'win');
     renderOverlay();
     offerSlow();
@@ -3103,7 +3142,7 @@ function doGameOver() {
   gameOver = true;
   stopTimer();
   ovInfo = { kind: 'lose' };
-  overlay.classList.add('on');
+  overlay.classList.add('on', 'lose');
   overlay.classList.remove('win');
   renderOverlay();
   offerSlow();
@@ -3120,10 +3159,11 @@ function renderOverlay() {
     let html = t('winMsg')(fmtTime(ovInfo.time), ovInfo.mistakes);
     if (ovInfo.newBest) html += '<br><span style="color:#ffdd00;font-weight:800">\u2605 ' + t('newBest') + '</span>';
     if (ovInfo.trained) html += '<br><small>' + t('trained') + '</small>';
+    if (ovInfo.helped) html += '<br><small>' + t('helpedWin') + '</small>';
     if (ovInfo.late) html += '<br><small>' + t('latePuzzle') + '</small>';
     ovMsg.innerHTML = html;   // only numbers and fixed strings \u2014 no user input
   } else {
-    ovMsg.textContent = t('loseMsg');
+    ovMsg.innerHTML = t('loseMsg');   // fixed translated string
   }
   ovForm.classList.toggle('on', win && !!pendingScore);
   // Rank shown in "You are #N": once the worldwide leaderboard is in play, only the WORLDWIDE rank counts
@@ -3408,6 +3448,15 @@ function renderScores(highlightId) {
   sbEmpty.style.display = list.length ? 'none' : 'block';
   sbList.textContent = '';
   list.forEach((s, i) => sbList.appendChild(scoreRowEl(i + 1, s.name, s.time, s.hearts, s.id === highlightId)));
+  // Below, apart: the grids finished after "Continue this grid"
+  const aided = loadScores(helpedKeyFor(level, pastDaily ? lbPastDay : getDailyDateStr())).sort(cmpScore).slice(0, 5);
+  if (aided.length) {
+    sbEmpty.style.display = 'none';
+    const head = document.createElement('li');
+    head.className = 'sb-aided';
+    head.textContent = t('helpedList');
+    sbList.append(head, ...aided.map(s => scoreRowEl('·', s.name, s.time, 0, s.id === highlightId)));
+  }
   syncOnline();   // the worldwide tab follows the ranking on screen (difficulty / daily date)
 }
 
@@ -3441,6 +3490,7 @@ function saveWin(typed) {
     // Only the displayed leaderboard is limited to SCORE_SHOW entries.
     const history = JSON.parse(localStorage.getItem(ps.key) ?? '[]');
     if (!Array.isArray(history)) throw new Error('Invalid score history');
+    if (ps.helped) entry.mistakes = ps.mistakes;
     history.push(entry);
     rank = history.filter(isScore).sort(cmpScore).indexOf(entry) + 1;
     if (typed) localStorage.setItem('sudoku-player-name', typed);
@@ -3451,6 +3501,7 @@ function saveWin(typed) {
   }
   pendingScore = null;
 
+  if (ps.helped) { renderOverlay(); renderScores(entry.id); return; }   // never sent anywhere
   ovInfo.rank = rank;
   renderOverlay();
   renderScores(entry.id);
@@ -3513,6 +3564,7 @@ function updateBest() {
 function updateHearts() {
   // Lose from the right: index 2, 1, 0
   heartEls.forEach((el, i) => el.classList.toggle('lost', i >= (3 - mistakes)));
+  document.getElementById('hearts-label').textContent = t('mistakes') + (helped ? ' ' + mistakes : '');   // no hearts left: the number says it
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -3832,6 +3884,7 @@ document.getElementById('sound-btn').addEventListener('click', () => {
   playPlace();   // a short sound says it is back on (silent when it was just switched off)
 });
 document.getElementById('newbtn').addEventListener('click', () => newGame());
+document.getElementById('ov-continue').addEventListener('click', continueGrid);
 document.getElementById('ov-newgame').addEventListener('click', () => newGame());
 
 // Keyboard
@@ -3975,6 +4028,7 @@ function applyLang() {
   ovName.setAttribute('aria-label', t('yourName'));
   syncSound();
   syncPause();
+  updateHearts();
   updateBest();
   document.querySelectorAll('.lang-toggle button').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
   renderMe();
@@ -4016,7 +4070,7 @@ function startDailyChallenge(restored = null) {
   ctx.clearRect(0, 0, BSIZ, BSIZ);
   canvas.style.cssText = '';
   clearSplatTimers();
-  overlay.classList.remove('on', 'win');
+  overlay.classList.remove('on', 'win', 'lose');
   scrollToTopIfStacked();
 
   dailyDate = getDailyDateStr();   // the puzzle's date (also its online leaderboard), even if midnight UTC passes mid-game
@@ -4027,7 +4081,7 @@ function startDailyChallenge(restored = null) {
   board    = Array.from({length:9}, () => Array(9).fill(0));
   notes    = Array.from({length:9}, () => Array.from({length:9}, () => new Set()));
 
-  selected=null; notesMode=false; mistakes=0; timerSecs=0;
+  selected=null; notesMode=false; mistakes=0; helped=false; timerSecs=0;
   timerStarted=false; gameOver=false; won=false;
   completedRows=new Set(); completedCols=new Set(); completedBoxes=new Set(); completedDigits=new Set();
   resetMoves();

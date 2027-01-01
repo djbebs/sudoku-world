@@ -48,3 +48,15 @@ test('notes made up by a stranger do no harm', () => {
   assert.match(report({ [A]: p }, at).text, /et 50 autres parties/);
   assert.ok(JSON.stringify(p).length < 20000);
 });
+test('continued after three mistakes: one game, told apart; the owner is left out', () => {
+  let p; const add = (r, m) => { p = note(p, { d: A, n: 'Lili', g: 'sudoku', s: 60, r: [{ id: id(1), l: 'easy', y: '', ...r }] }, T + m * MIN); };
+  add({ st: 'lose', t: 60, m: 3, h: 0, p: 10 }, 1);
+  add({ st: 'on', t: 90, m: 4, h: 1, p: 30 }, 2);
+  assert.match(report({ [A]: p }, at).text, /pas terminé après 1 min 30 s \(continué après 3 erreurs, 4 erreurs, grille remplie à 30 %\)/);
+  add({ st: 'win', t: 300, m: 5, h: 1, p: 100 }, 5);
+  add({ st: 'on', t: 90, m: 4, h: 1, p: 30 }, 6); add({ st: 'lose', t: 60, m: 3, h: 0, p: 10 }, 6);      // late notes
+  const r = report({ [A]: p, [B]: { ...p, n: 'Bertrand' } }, { ...at, owners: ['bertrand', ''] });
+  assert.match(r.text, /fini après 5 min \(continué après 3 erreurs, 5 erreurs\)/);
+  assert.match(r.text, /Parties : 1 finie après 3 erreurs\n/);
+  assert.match(r.subject, /1 joueur,/); assert.ok(!r.text.includes('Bertrand'));
+});

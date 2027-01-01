@@ -76,7 +76,7 @@ export default {
         const day = due(event.scheduledTime, env.ZONE), last = await m.read('reported');
         if (!last) await m.save('reported', day);                        // the first one comes at the next 23:59
         else if (last !== day) try {
-          const notes = await m.take(day), r = report(notes.players, { day: notes.day, zone: env.ZONE, site: env.SITE });
+          const notes = await m.take(day), r = report(notes.players, { day: notes.day, zone: env.ZONE, site: env.SITE, owners: (env.OWNER_NAMES || '').split(',') });
           await mail(r.subject, r.text, r.html);
           await m.sent(notes.day); alive.report = Date.now();
         } catch (e) { alive.reportError = String(e.code || e.message).slice(0, 80); console.log('report', e.message); }   // again in a minute, nothing is lost

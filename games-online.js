@@ -14,7 +14,8 @@ const emulator = local && new URLSearchParams(location.search).has('emulator');
 const cfg = emulator ? { apiKey: 'demo-key', authDomain: 'localhost', projectId: 'demo-sudoku', appId: 'demo-app' } : firebaseConfig;
 // Results posted by automatic tests on 2026-12-23, not by players: never shown (the rules let nobody delete a result)
 const ROBOTS = new Set(['7OPczNUbsBf6uy5r07md4NzAmcv2', '9U9XfkKJvsNGYX6PMZO6CW4kUFx1', 'IAQxgbFiDrgoPMdMpWlKkrT3Bws2']);
-const robot = navigator.webdriver && !emulator;      // a test browser may look at the real rankings, never write there
+const testing = (() => { try { return /[?&]test=1/.test(location.search) || sessionStorage.getItem('wobble-test') === '1'; } catch { return false; } })();   // live.js: ?test=1
+const robot = (navigator.webdriver || testing) && !emulator;      // a test browser may look at the real rankings, never write there
 export const configured = (!local || emulator) && /^https?:$/.test(location.protocol) && !!cfg.apiKey && !/^YOUR_/.test(cfg.apiKey);
 export { cleanNickname };
 

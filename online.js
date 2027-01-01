@@ -48,7 +48,8 @@ function onePerName(list) {
   }
   return [...seen.values()];
 }
-const robot = navigator.webdriver && !useEmulator;      // a test browser may look at the real ranking, never write there
+const testing = (() => { try { return /[?&]test=1/.test(location.search) || sessionStorage.getItem('wobble-test') === '1'; } catch { return false; } })();   // live.js: ?test=1
+const robot = (navigator.webdriver || testing) && !useEmulator;      // a test browser may look at the real ranking, never write there
 
 // ── errors → what the UI should say ───────────────────────────────────────────
 function classify(err) {
@@ -358,6 +359,7 @@ if (available && !robot && canPush && config.pushKeys) setTimeout(() => { if (lo
 // Daily totals only, in visits/{UTC day}: how many devices opened the game, how many of them had been here before, how many
 // played. No identifier, no nickname, nothing about the visitor. One small request a day per device, without loading the SDK.
 async function countToday(field, more = []) {
+  try { if (localStorage.getItem('wobble-me')) return; } catch { /* storage blocked */ }      // a device of the owner (live.js)
   if (!extras || robot) return;
   const day = core.utcDateStr(), key = 'sudoku-count-' + field;
   try {

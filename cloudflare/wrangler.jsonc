@@ -16,6 +16,6 @@
 		"SENDER": "games@wobble-lab.com",
 		"ZONE": "Europe/Zurich",
 		"MOVE": "off",               // "on": every player of the old address is offered the new one (move.js)
-		"OWNER_NAMES": "Bertrand"    // no email when these nicknames play
+		"OWNER_NAMES": "Bertrand"    // no email when these nicknames play, and not in the report of the day
 	}
 }

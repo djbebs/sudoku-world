@@ -9,12 +9,12 @@ const draw = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), b => (b
 const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
 
 // The game on screen, or null before its first move: { k: which game, l: level, y: 'd' Daily / 'l' a past one, st: on, win, lose or end, t: its clock, … }
-/* global timerStarted, dailyMode, dailyDate, lateDay, gameSeed, difficulty, won, gameOver, mistakes, timerSecs, puzzle, board, playing, over, level, ovInfo, score, topTile */
+/* global helped, timerStarted, dailyMode, dailyDate, lateDay, gameSeed, difficulty, won, gameOver, mistakes, timerSecs, puzzle, board, playing, over, level, ovInfo, score, topTile */
 function sudoku() {
   if (!timerStarted) return null;
   const holes = puzzle.flat().filter(v => !v).length, done = board.flat().filter(Boolean).length;
   return { k: (dailyMode ? 'd' + dailyDate : lateDay ? 'l' + lateDay : difficulty) + gameSeed, l: dailyMode || lateDay ? '' : difficulty, y: dailyMode ? 'd' : lateDay ? 'l' : '',
-    st: won ? 'win' : gameOver ? 'lose' : 'on', t: timerSecs, m: mistakes, p: Math.floor(done / holes * 100) };
+    st: won ? 'win' : gameOver ? 'lose' : 'on', t: timerSecs, m: mistakes, h: typeof helped !== 'undefined' && helped ? 1 : 0, p: Math.floor(done / holes * 100) };
 }
 function other(game) {
   if (!playing && !over) return null;
@@ -34,6 +34,7 @@ function tictactoe() {
 }
 
 export function keep(game) {
+  if (read('wobble-me')) return;                                          // a device of the owner (live.js, ?me=1)
   let me;
   try { me = JSON.parse(read(LS)); } catch { /* unreadable */ }
   if (!me || !/^[a-z0-9]{9}$/.test(me.d)) me = { d: draw(), cur: {} };
@@ -52,9 +53,10 @@ export function keep(game) {
     try { s = game === 'sudoku' ? sudoku() : game === 'tictactoe' ? tictactoe() : other(game); } catch { /* the page changed: only the time is told */ }
     if (!s) return;
     let c = me.cur[game];
-    if (!c || c.k !== s.k || (c.end && s.st === 'on')) {
+    if (c && c.k === s.k && s.h && !c.h) { c.h = 1; c.end = false; urgent = true; }      // "Continue this grid" after the third mistake: the same game goes on
+    if (!c || c.k !== s.k || (c.h && !s.h) || (c.end && s.st === 'on')) {
       if (s.st !== 'on') return;                                          // the end of a game that was never seen
-      c = me.cur[game] = { k: s.k, id: draw(), a: 0, end: false };
+      c = me.cur[game] = { k: s.k, id: draw(), a: 0, end: false, h: s.h || 0 };
       urgent = true; save();
     }
     if (c.end) return;
